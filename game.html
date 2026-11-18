@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background-color: #f4f7fc;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #9ea1d4;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #ffd54a;
+        }
+
+        .hint {
+            color: #888;
+            font-size: 14px;
+            margin: 0 0 16px;
+        }
+
+        /* the game screen */
+        #game {
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            border: 4px solid #333;
+            border-radius: 18px;
+            background-color: #e8c7e8;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* the buttons in the top left corner */
+        #top-left {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            display: flex;
+            gap: 10px;
+        }
+
+        #back-link {
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #settings-button {
+            background-color: #b6a6d9;
+        }
+
+        #settings-button:hover {
+            background-color: #9b89c4;
+        }
+
+        /* language toggle, same spot as the main page */
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .controls {
+            margin-top: 14px;
+        }
+
+        #sound-toggle {
+            background-color: #b6a6d9;
+        }
+
+        #sound-toggle:hover {
+            background-color: #9b89c4;
+        }
+
+        /* ---------- the settings window ---------- */
+        #settings-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(90, 80, 100, 0.45);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #settings-overlay.hidden {
+            display: none;
+        }
+
+        #settings-panel {
+            background-color: #fffdf5;
+            border: 4px solid #b6a6d9;
+            border-radius: 22px;
+            padding: 22px 26px 26px;
+            max-width: 620px;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+        }
+
+        #settings-panel h2 {
+            color: #9ea1d4;
+            margin: 0 0 6px;
+        }
+
+        #settings-panel h3 {
+            color: #555;
+            font-size: 16px;
+            margin: 18px 0 10px;
+            border-bottom: 3px solid #ffcbcb;
+            padding-bottom: 5px;
+            text-align: left;
+        }
+
+        .swatch-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .swatch-wrap {
+            width: 88px;
+            font-size: 11px;
+            color: #666;
+            line-height: 1.3;
+        }
+
+        .swatch {
+            width: 78px;
+            height: 50px;
+            border-radius: 12px;
+            border: 3px solid #ddd;
+            padding: 0;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto 5px;
+            background-color: #eee;
+        }
+
+        .swatch:hover {
+            border-color: #b6a6d9;
+            background-color: #eee;
+        }
+
+        .swatch.selected {
+            border-color: #f2879f;
+            box-shadow: 0 0 0 3px rgba(242, 135, 159, 0.3);
+        }
+
+        .swatch canvas {
+            display: block;
+            border-radius: 9px;
+        }
+
+        #settings-done {
+            margin-top: 22px;
+            background-color: #f2879f;
+            padding: 12px 34px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        #settings-done:hover {
+            background-color: #d96d85;
+        }
+    </style>
+    <title data-en="Horse Jump Game" data-ko="말 점프 게임">Horse Jump Game</title>
+</head>
+<body>
+
+    <div id="top-left">
+        <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+        <button id="settings-button" onclick="openSettings()"><i class="bi bi-gear-fill"></i> <span data-en="Settings" data-ko="설정">Settings</span></button>
+    </div>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-stars"></i> <span data-en="Horse Jump!" data-ko="말 점프!">Horse Jump!</span> <i class="bi bi-stars"></i></h1>
+    <p class="hint" data-en="Press SPACE (or tap the screen) to jump over the obstacles!" data-ko="스페이스바를 누르거나 화면을 눌러서 장애물을 뛰어넘으세요!">Press SPACE (or tap the screen) to jump over the obstacles!</p>
+
+    <canvas id="game" width="900" height="420"></canvas>
+
+    <div class="controls">
+        <button id="sound-toggle" onclick="toggleSound()"><i class="bi bi-volume-up-fill"></i> <span id="sound-label" data-en="Sound: On" data-ko="소리: 켜짐">Sound: On</span></button>
+    </div>
+
+    <!-- the settings window -->
+    <div id="settings-overlay" class="hidden">
+        <div id="settings-panel">
+            <h2><i class="bi bi-gear-fill"></i> <span data-en="Settings" data-ko="설정">Settings</span></h2>
+
+            <h3 data-en="Background" data-ko="배경 하늘">Background</h3>
+            <div class="swatch-row" id="sky-row"></div>
+
+            <h3 data-en="Horse Colour" data-ko="말 색깔">Horse Colour</h3>
+            <div class="swatch-row" id="horse-row"></div>
+
+            <h3 data-en="Obstacles" data-ko="장애물">Obstacles</h3>
+            <div class="swatch-row" id="obstacle-row"></div>
+
+            <button id="settings-done" onclick="closeSettings()"><span data-en="Done" data-ko="완료">Done</span></button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const GROUND_Y = 330;      // where the horse's feet touch the ground
+
+        let currentLang = 'en';    // must exist before the first frame is drawn
+        let state = 'ready';       // 'ready' | 'playing' | 'over'
+        let frame = 0;
+        let score = 0;
+        let best = 0;
+        let speed = 6;
+        let spawnTimer = 0;
+        let obstacles = [];
+        let clouds = [];
+        let stars = [];
+        let soundOn = true;
+        let paused = false;        // true while the settings window is open
+
+        const horse = { x: 110, y: GROUND_Y, vy: 0, onGround: true };
+
+        const GRAVITY = 0.65;
+        const JUMP_POWER = -13.5;
+
+        /* ---------- all the things you can change in settings ---------- */
+        const SKIES = {
+            day: {
+                name: { en: 'Daytime Blue', ko: '파란 낮 하늘' },
+                stops: ['#8ed2f0', '#d6f0fb'],
+                sun: true, stars: false,
+                ground: '#9adf85', groundDash: '#7cc96a', cloud: '#ffffff'
+            },
+            sunset: {
+                name: { en: 'Purple & Pink', ko: '보라 분홍 하늘' },
+                stops: ['#b9a5de', '#f58fc2'],
+                sun: false, stars: false,
+                ground: '#f7e14f', groundDash: '#e0c93c', cloud: '#bde8f5'
+            },
+            orange: {
+                name: { en: 'Yellow & Orange', ko: '노랑 주황 하늘' },
+                stops: ['#ffe08a', '#ff9a6b'],
+                sun: true, stars: false,
+                ground: '#edc278', groundDash: '#d6a75e', cloud: '#fff3dd'
+            },
+            night: {
+                name: { en: 'Night Sky', ko: '밤하늘' },
+                stops: ['#0c1130', '#2b3f70'],
+                sun: false, stars: true,
+                ground: '#3b4a70', groundDash: '#2c3a5b', cloud: '#5a6a96'
+            },
+            fantasy: {
+                name: { en: 'Fantasy Pastel', ko: '환상 파스텔' },
+                stops: ['#c9f5e9', '#e2d4f7', '#ffd6ea'],
+                sun: false, stars: false,
+                ground: '#ffeaa7', groundDash: '#f3d583', cloud: '#ffffff'
+            }
+        };
+
+        const HORSES = {
+            brown:   { name: { en: 'Brown', ko: '갈색' },        body: '#eaa86a', line: '#6b4423', hair: '#9a9a9a', leg: '#c98a4b', spots: false },
+            black:   { name: { en: 'Black', ko: '검은색' },      body: '#50505a', line: '#20202a', hair: '#2e2e38', leg: '#41414b', spots: false },
+            white:   { name: { en: 'White', ko: '흰색' },        body: '#f8f3ea', line: '#9a8f82', hair: '#d8cfc0', leg: '#e8e0d4', spots: false },
+            pink:    { name: { en: 'Light Pink', ko: '연분홍' }, body: '#f8c7d5', line: '#c07f95', hair: '#e8a3bb', leg: '#eeb4c6', spots: false },
+            gray:    { name: { en: 'Gray', ko: '회색' },         body: '#bdbdc5', line: '#6f6f7a', hair: '#8d8d97', leg: '#aaaab3', spots: false },
+            spotted: { name: { en: 'Brown Spotted', ko: '점박이 갈색' }, body: '#eec98f', line: '#6b4423', hair: '#8a6a45', leg: '#d8ad72', spots: true }
+        };
+
+        /* Widths matter a lot: the horse's hit box adds about 40px on top of the
+           obstacle's own width, and the jump only stays high for so long. Keep
+           everything at or under about 62 wide or it cannot be cleared. */
+        const OBSTACLES = {
+            fence:  { name: { en: 'Fences', ko: '울타리' },   w: [28, 38], h: [42, 62] },
+            barrel: { name: { en: 'Barrels', ko: '통' },      w: [32, 42], h: [38, 52] },
+            car:    { name: { en: 'Cars', ko: '자동차' },     w: [52, 62], h: [34, 42] },
+            star:   { name: { en: 'Stars', ko: '별' },        w: [40, 50], h: [40, 50] },
+            cloud:  { name: { en: 'Clouds', ko: '구름' },     w: [50, 62], h: [32, 42] },
+            hay:    { name: { en: 'Hay Bales', ko: '건초 더미' }, w: [44, 54], h: [38, 48] }
+        };
+
+        let settings = { sky: 'sunset', horse: 'brown', obstacle: 'fence' };
+
+        function loadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('horseGameSettings') || '{}');
+                if (SKIES[saved.sky]) settings.sky = saved.sky;
+                if (HORSES[saved.horse]) settings.horse = saved.horse;
+                if (OBSTACLES[saved.obstacle]) settings.obstacle = saved.obstacle;
+            } catch (e) {
+                /* the defaults are fine */
+            }
+        }
+
+        function saveSettings() {
+            try {
+                localStorage.setItem('horseGameSettings', JSON.stringify(settings));
+            } catch (e) {
+                /* not being able to save is fine */
+            }
+        }
+
+        loadSettings();
+
+        /* remember the best score between visits */
+        try {
+            best = parseInt(localStorage.getItem('horseGameBest') || '0', 10) || 0;
+        } catch (e) {
+            best = 0;
+        }
+
+        /* ---------- little sound effects ---------- */
+        let audioCtx = null;
+
+        function beep(freq, duration, type) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.value = freq;
+                gain.gain.value = 0.07;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                /* no sound is fine */
+            }
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            const icon = document.querySelector('#sound-toggle .bi');
+            const label = document.getElementById('sound-label');
+            icon.className = soundOn ? 'bi bi-volume-up-fill' : 'bi bi-volume-mute-fill';
+            label.setAttribute('data-en', soundOn ? 'Sound: On' : 'Sound: Off');
+            label.setAttribute('data-ko', soundOn ? '소리: 켜짐' : '소리: 꺼짐');
+            label.textContent = label.getAttribute('data-' + currentLang);
+        }
+
+        /* ---------- starting / resetting ---------- */
+        function resetGame() {
+            score = 0;
+            speed = 6;
+            obstacles = [];
+            spawnTimer = 90;
+            horse.y = GROUND_Y;
+            horse.vy = 0;
+            horse.onGround = true;
+        }
+
+        function makeClouds() {
+            clouds = [];
+            for (let i = 0; i < 4; i++) {
+                clouds.push({
+                    x: Math.random() * W,
+                    y: 40 + Math.random() * 120,
+                    scale: 0.7 + Math.random() * 0.6,
+                    drift: 0.15 + Math.random() * 0.25
+                });
+            }
+        }
+        makeClouds();
+
+        /* a star field for the night sky */
+        function makeStars() {
+            stars = [];
+            for (let i = 0; i < 60; i++) {
+                stars.push({
+                    x: Math.random() * W,
+                    y: Math.random() * (GROUND_Y - 30),
+                    r: 0.8 + Math.random() * 1.6,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        makeStars();
+
+        /* one button does everything: start, jump, play again */
+        function action() {
+            if (paused) return;
+            if (state === 'ready') {
+                resetGame();
+                state = 'playing';
+                beep(660, 0.12);
+            } else if (state === 'playing') {
+                if (horse.onGround) {
+                    horse.vy = JUMP_POWER;
+                    horse.onGround = false;
+                    beep(620, 0.12);
+                }
+            } else if (state === 'over') {
+                resetGame();
+                state = 'playing';
+                beep(660, 0.12);
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Escape' && paused) {
+                closeSettings();
+                return;
+            }
+            if (e.code === 'Space' || e.code === 'ArrowUp' || e.key === ' ') {
+                e.preventDefault();   // stop the page from scrolling
+                action();
+            }
+        });
+
+        canvas.addEventListener('mousedown', action);
+        canvas.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            action();
+        }, { passive: false });
+
+        /* ---------- obstacles ---------- */
+        function spawnObstacle() {
+            const kind = OBSTACLES[settings.obstacle];
+            obstacles.push({
+                x: W + 20,
+                w: kind.w[0] + Math.random() * (kind.w[1] - kind.w[0]),
+                h: kind.h[0] + Math.random() * (kind.h[1] - kind.h[0]),
+                type: settings.obstacle,
+                passed: false
+            });
+        }
+
+        /* obstacles need to be far enough apart that a jump can clear them */
+        function nextGap() {
+            return speed * 55 + 90 + Math.random() * 180;
+        }
+
+        /* ---------- updating ---------- */
+        function update() {
+            /* clouds drift no matter what, so the page feels alive */
+            clouds.forEach(function (c) {
+                c.x -= c.drift;
+                if (c.x < -90) {
+                    c.x = W + 60;
+                    c.y = 40 + Math.random() * 120;
+                }
+            });
+
+            if (state !== 'playing' || paused) return;
+
+            /* the horse falls back down */
+            horse.vy += GRAVITY;
+            horse.y += horse.vy;
+            if (horse.y >= GROUND_Y) {
+                horse.y = GROUND_Y;
+                horse.vy = 0;
+                horse.onGround = true;
+            }
+
+            /* the game slowly gets faster */
+            speed = Math.min(6 + score * 0.08, 11);
+
+            spawnTimer -= speed;
+            if (spawnTimer <= 0) {
+                spawnObstacle();
+                spawnTimer = nextGap();
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                o.x -= speed;
+
+                /* score goes up once the horse clears an obstacle */
+                if (!o.passed && o.x + o.w < horse.x - 20) {
+                    o.passed = true;
+                    score++;
+                    beep(880, 0.07);
+                }
+
+                if (o.x + o.w < -40) obstacles.splice(i, 1);
+
+                if (hits(o)) gameOver();
+            }
+        }
+
+        /* a forgiving hit box, so it stays fun */
+        function hits(o) {
+            const hl = horse.x - 18;
+            const hr = horse.x + 22;
+            const ht = horse.y - 46;
+            const hb = horse.y - 4;
+
+            const ol = o.x + 4;
+            const or = o.x + o.w - 4;
+            const ot = GROUND_Y - o.h;
+            const ob = GROUND_Y;
+
+            return hl < or && hr > ol && ht < ob && hb > ot;
+        }
+
+        function gameOver() {
+            state = 'over';
+            if (score > best) {
+                best = score;
+                try {
+                    localStorage.setItem('horseGameBest', String(best));
+                } catch (e) {
+                    /* not being able to save is fine */
+                }
+            }
+            beep(330, 0.18);
+            setTimeout(function () { beep(220, 0.28); }, 150);
+        }
+
+        /* ---------- drawing the sky ---------- */
+        function skyGradient(c, theme) {
+            const grad = c.createLinearGradient(0, 0, 0, GROUND_Y);
+            theme.stops.forEach(function (stop, i) {
+                grad.addColorStop(i / (theme.stops.length - 1), stop);
+            });
+            return grad;
+        }
+
+        function drawSky(theme) {
+            ctx.fillStyle = skyGradient(ctx, theme);
+            ctx.fillRect(0, 0, W, GROUND_Y);
+
+            if (theme.stars) {
+                stars.forEach(function (s) {
+                    const twinkle = 0.55 + 0.45 * Math.sin(frame * 0.05 + s.phase);
+                    ctx.globalAlpha = twinkle;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        function drawSun(theme) {
+            ctx.fillStyle = theme === SKIES.orange ? '#fff1b8' : '#fff6b0';
+            ctx.beginPath();
+            ctx.arc(110, 78, 30, 0, Math.PI * 2);
+            ctx.fill();
+            /* a soft glow around it */
+            ctx.globalAlpha = 0.35;
+            ctx.beginPath();
+            ctx.arc(110, 78, 42, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function drawMoon(theme) {
+            ctx.fillStyle = theme.stars ? '#fdf6d8' : '#bde8f5';
+            ctx.beginPath();
+            ctx.arc(110, 80, 32, 0, Math.PI * 2);
+            ctx.fill();
+            /* bite a circle out with the sky colour, making a crescent */
+            ctx.fillStyle = skyGradient(ctx, theme);
+            ctx.beginPath();
+            ctx.arc(126, 70, 28, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function drawCloud(c, theme) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.scale(c.scale, c.scale);
+            ctx.fillStyle = theme.cloud;
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.arc(26, 6, 16, 0, Math.PI * 2);
+            ctx.arc(-24, 8, 14, 0, Math.PI * 2);
+            ctx.fillRect(-24, 2, 50, 18);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawGround(theme) {
+            ctx.fillStyle = theme.ground;
+            ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(0, GROUND_Y);
+            ctx.lineTo(W, GROUND_Y);
+            ctx.stroke();
+
+            /* little dashes that slide by, so you can feel the speed */
+            ctx.strokeStyle = theme.groundDash;
+            ctx.lineWidth = 4;
+            ctx.lineCap = 'round';
+            const shift = state === 'playing' && !paused ? (frame * speed) % 90 : 0;
+            for (let x = -90; x < W + 90; x += 90) {
+                const px = x - shift;
+                ctx.beginPath();
+                ctx.moveTo(px, GROUND_Y + 34);
+                ctx.lineTo(px + 26, GROUND_Y + 34);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(px + 45, GROUND_Y + 66);
+                ctx.lineTo(px + 71, GROUND_Y + 66);
+                ctx.stroke();
+            }
+        }
+
+        /* ---------- drawing the horse ---------- */
+        /* one leg: hip -> knee -> hoof */
+        function drawLeg(c, hipX, angle) {
+            const kneeX = hipX + Math.sin(angle) * 9;
+            const hoofX = hipX + Math.sin(angle) * 18;
+            c.beginPath();
+            c.moveTo(hipX, -26);
+            c.lineTo(kneeX, -13);
+            c.lineTo(hoofX, 0);
+            c.stroke();
+        }
+
+        /* drawn from the feet up, so it works in the game and in a preview */
+        function drawHorseShape(c, coat, opts) {
+            const inAir = opts.inAir;
+            const running = opts.running;
+            const phase = opts.phase;
+
+            /* back legs first, so they sit behind the body */
+            c.strokeStyle = coat.leg;
+            c.lineWidth = 7;
+            c.lineCap = 'round';
+            if (inAir) {
+                drawLeg(c, -20, -1.0);
+                drawLeg(c, -13, -0.6);
+                drawLeg(c, 13, 0.95);
+                drawLeg(c, 20, 0.6);
+            } else if (running) {
+                drawLeg(c, -20, Math.sin(phase) * 0.8);
+                drawLeg(c, -13, Math.sin(phase + 2.1) * 0.8);
+                drawLeg(c, 13, Math.sin(phase + 3.1) * 0.8);
+                drawLeg(c, 20, Math.sin(phase + 1.1) * 0.8);
+            } else {
+                drawLeg(c, -20, 0.12);
+                drawLeg(c, -13, -0.12);
+                drawLeg(c, 13, 0.12);
+                drawLeg(c, 20, -0.12);
+            }
+
+            /* tail */
+            c.strokeStyle = coat.hair;
+            c.lineWidth = 9;
+            c.beginPath();
+            c.moveTo(-28, -40);
+            c.quadraticCurveTo(-46, -36, -44, -16);
+            c.stroke();
+
+            /* body */
+            c.fillStyle = coat.body;
+            c.strokeStyle = coat.line;
+            c.lineWidth = 3;
+            c.beginPath();
+            c.ellipse(0, -33, 30, 19, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+
+            /* spots, kept inside the body shape */
+            if (coat.spots) {
+                c.save();
+                c.beginPath();
+                c.ellipse(0, -33, 30, 19, 0, 0, Math.PI * 2);
+                c.clip();
+                c.fillStyle = '#9c6b38';
+                [[-14, -38, 7, 5], [2, -28, 9, 6], [16, -40, 6, 4.5], [-4, -42, 5, 4]].forEach(function (s) {
+                    c.beginPath();
+                    c.ellipse(s[0], s[1], s[2], s[3], 0.3, 0, Math.PI * 2);
+                    c.fill();
+                });
+                c.restore();
+            }
+
+            /* neck */
+            c.fillStyle = coat.body;
+            c.strokeStyle = coat.line;
+            c.lineWidth = 3;
+            c.beginPath();
+            c.moveTo(12, -44);
+            c.lineTo(24, -70);
+            c.lineTo(38, -66);
+            c.lineTo(28, -36);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            /* head */
+            c.save();
+            c.translate(34, -72);
+            c.rotate(-0.35);
+            c.beginPath();
+            c.ellipse(0, 0, 17, 10, 0, 0, Math.PI * 2);
+            c.fill();
+            c.stroke();
+            c.restore();
+
+            /* ear */
+            c.beginPath();
+            c.moveTo(26, -80);
+            c.lineTo(29, -90);
+            c.lineTo(34, -80);
+            c.closePath();
+            c.fill();
+            c.stroke();
+
+            /* mane */
+            c.strokeStyle = coat.hair;
+            c.lineWidth = 7;
+            c.beginPath();
+            c.moveTo(24, -80);
+            c.quadraticCurveTo(14, -66, 14, -46);
+            c.stroke();
+
+            /* eye */
+            c.fillStyle = '#3b2415';
+            c.beginPath();
+            c.arc(40, -76, 2.6, 0, Math.PI * 2);
+            c.fill();
+        }
+
+        function drawHorse(coat) {
+            const bob = state === 'playing' && horse.onGround && !paused ? Math.sin(frame * 0.3) * 1.5 : 0;
+            ctx.save();
+            ctx.translate(horse.x, horse.y + bob);
+            drawHorseShape(ctx, coat, {
+                inAir: !horse.onGround,
+                running: state === 'playing' && !paused,
+                phase: frame * 0.32
+            });
+            ctx.restore();
+        }
+
+        /* ---------- drawing the obstacles ---------- */
+        /* every shape sits on groundY and fills a w x h box */
+        function drawObstacleShape(c, type, x, groundY, w, h) {
+            const top = groundY - h;
+
+            if (type === 'fence') {
+                c.fillStyle = '#ffffff';
+                c.strokeStyle = '#333';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.rect(x, top, 6, h);
+                c.fill();
+                c.stroke();
+                c.beginPath();
+                c.rect(x + w - 6, top, 6, h);
+                c.fill();
+                c.stroke();
+
+                const rails = h > 55 ? 3 : 2;
+                for (let i = 0; i < rails; i++) {
+                    const ry = top + 6 + i * ((h - 14) / rails);
+                    c.fillStyle = '#ffffff';
+                    c.beginPath();
+                    c.rect(x - 2, ry, w + 4, 9);
+                    c.fill();
+                    c.stroke();
+                    c.fillStyle = '#e8705f';
+                    c.fillRect(x + w / 2 - 5, ry + 1, 10, 7);
+                }
+
+            } else if (type === 'barrel') {
+                c.fillStyle = '#e09a56';
+                c.strokeStyle = '#8a5223';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.roundRect(x, top, w, h, 10);
+                c.fill();
+                c.stroke();
+                /* metal hoops */
+                c.lineWidth = 3;
+                [0.28, 0.68].forEach(function (f) {
+                    c.beginPath();
+                    c.moveTo(x + 1, top + h * f);
+                    c.lineTo(x + w - 1, top + h * f);
+                    c.stroke();
+                });
+                /* a lighter stave down the middle */
+                c.fillStyle = 'rgba(255,255,255,0.3)';
+                c.fillRect(x + w * 0.42, top + 4, w * 0.16, h - 8);
+
+            } else if (type === 'car') {
+                const bodyH = h * 0.6;
+                const bodyTop = top + h * 0.28;
+                /* roof */
+                c.fillStyle = '#7fb8d9';
+                c.strokeStyle = '#3f6d8a';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.roundRect(x + w * 0.22, top, w * 0.52, h * 0.42, 7);
+                c.fill();
+                c.stroke();
+                /* main body */
+                c.beginPath();
+                c.roundRect(x, bodyTop, w, bodyH, 9);
+                c.fill();
+                c.stroke();
+                /* window */
+                c.fillStyle = '#d9f0fb';
+                c.beginPath();
+                c.roundRect(x + w * 0.27, top + 4, w * 0.4, h * 0.26, 4);
+                c.fill();
+                /* wheels */
+                c.fillStyle = '#44444c';
+                const wheelY = groundY - 5;
+                [0.26, 0.74].forEach(function (f) {
+                    c.beginPath();
+                    c.arc(x + w * f, wheelY, 7, 0, Math.PI * 2);
+                    c.fill();
+                });
+                /* headlight */
+                c.fillStyle = '#ffe9a8';
+                c.beginPath();
+                c.arc(x + 6, bodyTop + bodyH * 0.45, 3.5, 0, Math.PI * 2);
+                c.fill();
+
+            } else if (type === 'star') {
+                const cx = x + w / 2;
+                const cy = top + h / 2;
+                const outer = Math.min(w, h) / 2;
+                const inner = outer * 0.45;
+                c.fillStyle = '#ffd54a';
+                c.strokeStyle = '#d9a128';
+                c.lineWidth = 3;
+                c.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const r = i % 2 === 0 ? outer : inner;
+                    const a = -Math.PI / 2 + i * Math.PI / 5;
+                    const px = cx + Math.cos(a) * r;
+                    const py = cy + Math.sin(a) * r;
+                    if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+                }
+                c.closePath();
+                c.fill();
+                c.stroke();
+                /* a little shine */
+                c.fillStyle = 'rgba(255,255,255,0.6)';
+                c.beginPath();
+                c.arc(cx - outer * 0.25, cy - outer * 0.3, outer * 0.16, 0, Math.PI * 2);
+                c.fill();
+
+            } else if (type === 'cloud') {
+                /* one continuous outline: three bumps sitting on a flat base,
+                   so stroking it doesn't draw lines through the middle */
+                const by = groundY;
+                const r1 = h * 0.34, cx1 = x + w * 0.25, cy1 = by - r1 * 1.15;
+                const r2 = h * 0.44, cx2 = x + w * 0.52, cy2 = by - r2 * 1.25;
+                const r3 = h * 0.30, cx3 = x + w * 0.78, cy3 = by - r3 * 1.15;
+
+                c.fillStyle = '#ffffff';
+                c.strokeStyle = '#9ec6dd';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.moveTo(cx1 - r1, by);
+                c.arc(cx1, cy1, r1, Math.PI, Math.PI * 1.78, false);
+                c.arc(cx2, cy2, r2, Math.PI * 1.15, Math.PI * 1.88, false);
+                c.arc(cx3, cy3, r3, Math.PI * 1.2, Math.PI * 2, false);
+                c.lineTo(cx3 + r3, by);
+                c.closePath();
+                c.fill();
+                c.stroke();
+
+            } else if (type === 'hay') {
+                const cx = x + w / 2;
+                const cy = top + h / 2;
+                c.fillStyle = '#e6c76a';
+                c.strokeStyle = '#a8862f';
+                c.lineWidth = 3;
+                c.beginPath();
+                c.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+                c.fill();
+                c.stroke();
+                /* swirl lines, clipped inside the bale */
+                c.save();
+                c.beginPath();
+                c.ellipse(cx, cy, w / 2, h / 2, 0, 0, Math.PI * 2);
+                c.clip();
+                c.strokeStyle = '#c9a44a';
+                c.lineWidth = 2.5;
+                [0.65, 0.4, 0.18].forEach(function (f) {
+                    c.beginPath();
+                    c.ellipse(cx, cy, (w / 2) * f, (h / 2) * f, 0, 0, Math.PI * 2);
+                    c.stroke();
+                });
+                c.restore();
+            }
+        }
+
+        function drawScore() {
+            const dark = SKIES[settings.sky].stars;
+            ctx.fillStyle = dark ? '#ffffff' : '#2b2b2b';
+            ctx.font = 'bold 34px Comfortaa, sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText(String(score), W - 28, 56);
+
+            ctx.font = 'bold 15px Comfortaa, sans-serif';
+            ctx.fillStyle = dark ? '#cdd6ef' : '#5a4a5a';
+            ctx.fillText((currentLang === 'en' ? 'Best ' : '최고 ') + best, W - 28, 80);
+            ctx.textAlign = 'left';
+        }
+
+        /* a soft panel behind the start / game over message */
+        function drawPanel(lines) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.strokeStyle = '#9ea1d4';
+            ctx.lineWidth = 4;
+            const boxW = 440;
+            const boxH = 60 + lines.length * 34;
+            const boxX = W / 2 - boxW / 2;
+            const boxY = 95;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            lines.forEach(function (line, i) {
+                ctx.fillStyle = i === 0 ? '#9ea1d4' : '#444';
+                ctx.font = (i === 0 ? 'bold 28px' : '17px') + ' Comfortaa, sans-serif';
+                ctx.fillText(line, W / 2, boxY + 48 + i * 34);
+            });
+            ctx.textAlign = 'left';
+            ctx.restore();
+        }
+
+        function draw() {
+            const theme = SKIES[settings.sky];
+            const coat = HORSES[settings.horse];
+
+            drawSky(theme);
+            if (theme.sun) {
+                drawSun(theme);
+            } else {
+                drawMoon(theme);
+            }
+            clouds.forEach(function (c) { drawCloud(c, theme); });
+            drawGround(theme);
+            obstacles.forEach(function (o) {
+                drawObstacleShape(ctx, o.type, o.x, GROUND_Y, o.w, o.h);
+            });
+            drawHorse(coat);
+            drawScore();
+
+            if (state === 'ready') {
+                drawPanel(currentLang === 'en'
+                    ? ['Horse Jump!', 'Press SPACE or tap to start', 'Jump over the obstacles!']
+                    : ['말 점프!', '스페이스바나 화면을 눌러 시작하세요', '장애물을 뛰어넘으세요!']);
+            } else if (state === 'over') {
+                drawPanel(currentLang === 'en'
+                    ? ['Game Over!', 'You jumped ' + score + ' obstacles', 'Press SPACE or tap to play again']
+                    : ['게임 오버!', '장애물을 ' + score + '개 넘었어요', '스페이스바나 화면을 눌러 다시 하기']);
+            }
+        }
+
+        function loop() {
+            frame++;
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+        loop();
+
+        /* ---------- the settings window ---------- */
+        function openSettings() {
+            paused = true;
+            buildSettingsUI();
+            document.getElementById('settings-overlay').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            paused = false;
+            document.getElementById('settings-overlay').classList.add('hidden');
+        }
+
+        /* clicking the dark area outside the panel closes it too */
+        document.getElementById('settings-overlay').addEventListener('mousedown', function (e) {
+            if (e.target === this) closeSettings();
+        });
+
+        function makeSwatch(row, isSelected, label, onPick, paint) {
+            const wrap = document.createElement('div');
+            wrap.className = 'swatch-wrap';
+
+            const btn = document.createElement('button');
+            btn.className = 'swatch' + (isSelected ? ' selected' : '');
+            btn.title = label;
+            btn.onclick = onPick;
+            paint(btn);
+
+            const text = document.createElement('span');
+            text.textContent = label;
+
+            wrap.appendChild(btn);
+            wrap.appendChild(text);
+            row.appendChild(wrap);
+        }
+
+        function buildSettingsUI() {
+            /* backgrounds */
+            const skyRow = document.getElementById('sky-row');
+            skyRow.innerHTML = '';
+            Object.keys(SKIES).forEach(function (key) {
+                const theme = SKIES[key];
+                makeSwatch(skyRow, settings.sky === key, theme.name[currentLang],
+                    function () { settings.sky = key; saveSettings(); buildSettingsUI(); },
+                    function (btn) {
+                        btn.style.background = 'linear-gradient(to bottom, ' + theme.stops.join(', ') + ')';
+                    });
+            });
+
+            /* horse colours */
+            const horseRow = document.getElementById('horse-row');
+            horseRow.innerHTML = '';
+            Object.keys(HORSES).forEach(function (key) {
+                const coat = HORSES[key];
+                makeSwatch(horseRow, settings.horse === key, coat.name[currentLang],
+                    function () { settings.horse = key; saveSettings(); buildSettingsUI(); },
+                    function (btn) {
+                        if (coat.spots) {
+                            btn.style.background =
+                                'radial-gradient(circle at 30% 38%, #9c6b38 6px, transparent 7px),' +
+                                'radial-gradient(circle at 62% 62%, #9c6b38 7px, transparent 8px),' +
+                                'radial-gradient(circle at 80% 30%, #9c6b38 5px, transparent 6px),' +
+                                coat.body;
+                        } else {
+                            btn.style.background = coat.body;
+                        }
+                    });
+            });
+
+            /* obstacle types, each drawn on a mini canvas */
+            const obsRow = document.getElementById('obstacle-row');
+            obsRow.innerHTML = '';
+            Object.keys(OBSTACLES).forEach(function (key) {
+                const kind = OBSTACLES[key];
+                makeSwatch(obsRow, settings.obstacle === key, kind.name[currentLang],
+                    function () {
+                        settings.obstacle = key;
+                        saveSettings();
+                        /* swap anything already on screen, so the change shows right away */
+                        obstacles.forEach(function (o) {
+                            o.type = key;
+                            o.w = kind.w[0] + Math.random() * (kind.w[1] - kind.w[0]);
+                            o.h = kind.h[0] + Math.random() * (kind.h[1] - kind.h[0]);
+                        });
+                        buildSettingsUI();
+                    },
+                    function (btn) {
+                        const mini = document.createElement('canvas');
+                        mini.width = 72;
+                        mini.height = 44;
+                        const mc = mini.getContext('2d');
+                        mc.fillStyle = '#f7f2ff';
+                        mc.fillRect(0, 0, 72, 44);
+                        /* draw the shape small, sitting on the bottom */
+                        const sw = Math.min(kind.w[1], 52);
+                        const sh = Math.min(kind.h[1], 32);
+                        drawObstacleShape(mc, key, 36 - sw / 2, 40, sw, sh);
+                        btn.appendChild(mini);
+                    });
+            });
+        }
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            const nextLabel = currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+            document.getElementById('lang-toggle').textContent = nextLabel;
+
+            /* the settings labels need redoing in the new language */
+            buildSettingsUI();
+        }
+    </script>
+
+</body>
+</html>

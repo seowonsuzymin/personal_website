@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background-color: #f4f7fc;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #9ea1d4;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        .hint {
+            color: #888;
+            font-size: 14px;
+            margin: 0 0 16px;
+        }
+
+        /* the game screen */
+        #game {
+            width: 100%;
+            max-width: 820px;
+            height: auto;
+            border: 4px solid #b6a6d9;
+            border-radius: 18px;
+            background-color: #efe3f7;
+            cursor: none;
+            touch-action: none;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* language toggle, same spot as the other pages */
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* back to the main page */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        .controls {
+            margin-top: 14px;
+        }
+
+        #sound-toggle {
+            background-color: #b6a6d9;
+        }
+
+        #sound-toggle:hover {
+            background-color: #9b89c4;
+        }
+    </style>
+    <title data-en="Block Breaker" data-ko="블록 깨기">Block Breaker</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-heart-fill"></i> <span data-en="Block Breaker" data-ko="블록 깨기">Block Breaker</span> <i class="bi bi-heart-fill"></i></h1>
+    <p class="hint" data-en="Move your mouse (or arrow keys) to move the paddle. Press SPACE to launch the ball!" data-ko="마우스나 화살표 키로 막대를 움직이세요. 스페이스바를 누르면 공이 날아가요!">Move your mouse (or arrow keys) to move the paddle. Press SPACE to launch the ball!</p>
+
+    <canvas id="game" width="820" height="560"></canvas>
+
+    <div class="controls">
+        <button id="sound-toggle" onclick="toggleSound()"><i class="bi bi-volume-up-fill"></i> <span id="sound-label" data-en="Sound: On" data-ko="소리: 켜짐">Sound: On</span></button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+
+        let currentLang = 'en';    // must exist before the first frame is drawn
+        let state = 'ready';       // 'ready' | 'playing' | 'over' | 'win'
+        let frame = 0;
+        let score = 0;
+        let best = 0;
+        let lives = 3;
+        const MAX_LIVES = 6;       // more hearts than this would overflow the corner
+        let level = 1;
+        let soundOn = true;
+        let bricks = [];
+        let sparkles = [];
+        let popups = [];
+        let confetti = [];
+        let cheer = 0;             // which encouraging message the win screen shows
+
+        /* kind words for the celebration screen between levels */
+        const CHEERS = [
+            { en: 'Amazing job!',                ko: '정말 잘했어요!' },
+            { en: "You're a superstar!",         ko: '최고예요!' },
+            { en: 'Wonderful playing!',          ko: '멋지게 해냈어요!' },
+            { en: "You're getting better!",      ko: '점점 더 잘하고 있어요!' },
+            { en: 'Fantastic work!',             ko: '환상적이에요!' },
+            { en: 'Keep it up, you rock!',       ko: '이대로 쭉 가요!' },
+            { en: 'Brilliant! Nothing stops you!', ko: '훌륭해요! 멈출 수 없어요!' },
+            { en: 'Wow, so skillful!',           ko: '와, 정말 잘하네요!' }
+        ];
+
+        /* ---------- how each level gets harder ---------- */
+        /* the paddle shrinks, but never below a size you can still play with */
+        function paddleWidthFor(lv) {
+            return Math.max(130 - (lv - 1) * 8, 72);
+        }
+
+        /* the ball is allowed to get faster every level */
+        function speedCapFor(lv) {
+            return Math.min(11 + (lv - 1) * 0.6, 16);
+        }
+
+        /* pastel colours for the rows of blocks */
+        const ROW_COLORS = [
+            { fill: '#ffc2d1', edge: '#e890a7' },
+            { fill: '#ffd9a0', edge: '#e0ab66' },
+            { fill: '#fff3a3', edge: '#d9c85c' },
+            { fill: '#c9f0c9', edge: '#8cc98c' },
+            { fill: '#bfe3fa', edge: '#7fb8d9' },
+            { fill: '#d9c7f2', edge: '#a888d6' },
+            { fill: '#ffd4ec', edge: '#e79bc8' }
+        ];
+
+        const paddle = { x: W / 2, y: H - 46, w: 130, h: 16, speed: 9 };
+        const ball = { x: W / 2, y: paddle.y - 16, vx: 0, vy: 0, r: 13, stuck: true };
+
+        const keys = { left: false, right: false };
+
+        /* remember the best score between visits */
+        try {
+            best = parseInt(localStorage.getItem('blockGameBest') || '0', 10) || 0;
+        } catch (e) {
+            best = 0;
+        }
+
+        /* ---------- little sound effects ---------- */
+        let audioCtx = null;
+
+        function beep(freq, duration, type) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type || 'sine';
+                osc.frequency.value = freq;
+                gain.gain.value = 0.06;
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                /* no sound is fine */
+            }
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            const icon = document.querySelector('#sound-toggle .bi');
+            const label = document.getElementById('sound-label');
+            icon.className = soundOn ? 'bi bi-volume-up-fill' : 'bi bi-volume-mute-fill';
+            label.setAttribute('data-en', soundOn ? 'Sound: On' : 'Sound: Off');
+            label.setAttribute('data-ko', soundOn ? '소리: 켜짐' : '소리: 꺼짐');
+            label.textContent = label.getAttribute('data-' + currentLang);
+        }
+
+        /* ---------- the shapes the wall can be built in ---------- */
+        /* level 1 is the plain full wall, then these cycle round */
+        const PATTERNS = ['full', 'checker', 'columns', 'pyramid', 'diamond'];
+
+        function hasBlock(pattern, r, c, rows, cols) {
+            if (pattern === 'checker') return (r + c) % 4 !== 0;
+            if (pattern === 'columns') return c % 4 !== 2;
+            if (pattern === 'pyramid') {
+                const inset = Math.max(0, r - 2);
+                return c >= inset && c < cols - inset;
+            }
+            if (pattern === 'diamond') {
+                const midR = (rows - 1) / 2;
+                const midC = (cols - 1) / 2;
+                return Math.abs(r - midR) / (rows / 2) + Math.abs(c - midC) / (cols / 2) <= 1.15;
+            }
+            return true;    // 'full'
+        }
+
+        /* ---------- building the wall of blocks ---------- */
+        function buildBricks() {
+            bricks = [];
+            const rows = Math.min(4 + level, 7);
+            const cols = 9;
+            const sideGap = 40;
+            const gap = 8;
+            const bw = (W - sideGap * 2 - gap * (cols - 1)) / cols;
+            const bh = 26;
+            const pattern = PATTERNS[(level - 1) % PATTERNS.length];
+
+            /* tough blocks need two hits, and show up more as you go */
+            const toughChance = level < 2 ? 0 : Math.min(0.1 + (level - 2) * 0.07, 0.4);
+
+            for (let r = 0; r < rows; r++) {
+                for (let c = 0; c < cols; c++) {
+                    if (!hasBlock(pattern, r, c, rows, cols)) continue;   // leave a gap
+                    const tough = Math.random() < toughChance;
+                    bricks.push({
+                        x: sideGap + c * (bw + gap),
+                        y: 78 + r * (bh + gap),
+                        w: bw,
+                        h: bh,
+                        color: ROW_COLORS[r % ROW_COLORS.length],
+                        hp: tough ? 2 : 1,
+                        maxHp: tough ? 2 : 1,
+                        /* a few blocks get a heart on them, just for cuteness */
+                        heart: !tough && (r + c) % 5 === 0,
+                        star: false
+                    });
+                }
+            }
+
+            /* hide a few star blocks in the wall - breaking one is an extra life.
+               they always break in one hit, so they stay a treat and not a chore */
+            let stars = Math.min(3, bricks.length);
+            let guard = 400;
+            while (stars > 0 && guard-- > 0) {
+                const pick = bricks[Math.floor(Math.random() * bricks.length)];
+                if (!pick.star) {
+                    pick.star = true;
+                    pick.heart = false;
+                    pick.hp = 1;
+                    pick.maxHp = 1;
+                    stars--;
+                }
+            }
+        }
+
+        function resetBall() {
+            ball.stuck = true;
+            ball.x = paddle.x;
+            ball.y = paddle.y - ball.r - 3;
+            ball.vx = 0;
+            ball.vy = 0;
+        }
+
+        function launchBall() {
+            if (!ball.stuck) return;
+            const speed = Math.min(5.4 + (level - 1) * 0.55, speedCapFor(level));
+            ball.stuck = false;
+            ball.vx = (Math.random() < 0.5 ? -1 : 1) * speed * 0.55;
+            ball.vy = -Math.sqrt(Math.max(speed * speed - ball.vx * ball.vx, 1));
+            beep(700, 0.1);
+        }
+
+        function startGame() {
+            score = 0;
+            lives = 3;
+            level = 1;
+            sparkles = [];
+            popups = [];
+            confetti = [];
+            buildBricks();
+            paddle.w = paddleWidthFor(level);
+            paddle.x = W / 2;
+            resetBall();
+            state = 'playing';
+        }
+
+        function nextLevel() {
+            level++;
+            confetti = [];
+            buildBricks();
+            paddle.w = paddleWidthFor(level);   // a little smaller every level
+            paddle.x = W / 2;
+            resetBall();
+            state = 'playing';
+            beep(880, 0.12);
+            setTimeout(function () { beep(1100, 0.16); }, 130);
+        }
+
+        /* a shower of confetti for the celebration screen */
+        function startCelebration() {
+            cheer = Math.floor(Math.random() * CHEERS.length);
+            confetti = [];
+            for (let i = 0; i < 90; i++) {
+                confetti.push({
+                    x: Math.random() * W,
+                    y: -20 - Math.random() * H,
+                    vy: 1.4 + Math.random() * 2.2,
+                    vx: (Math.random() - 0.5) * 1.2,
+                    size: 5 + Math.random() * 6,
+                    spin: (Math.random() - 0.5) * 0.2,
+                    angle: Math.random() * Math.PI,
+                    color: ROW_COLORS[Math.floor(Math.random() * ROW_COLORS.length)].fill
+                });
+            }
+            beep(880, 0.12);
+            setTimeout(function () { beep(1100, 0.12); }, 120);
+            setTimeout(function () { beep(1320, 0.2); }, 240);
+        }
+
+        /* one button does everything: start, launch, play again */
+        function action() {
+            if (state === 'ready' || state === 'over') {
+                startGame();
+            } else if (state === 'win') {
+                nextLevel();
+            } else if (state === 'playing') {
+                launchBall();
+            }
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Space' || e.key === ' ') {
+                e.preventDefault();   // stop the page from scrolling
+                action();
+            }
+            if (e.code === 'ArrowLeft') keys.left = true;
+            if (e.code === 'ArrowRight') keys.right = true;
+        });
+
+        document.addEventListener('keyup', function (e) {
+            if (e.code === 'ArrowLeft') keys.left = false;
+            if (e.code === 'ArrowRight') keys.right = false;
+        });
+
+        /* the canvas is stretched by CSS, so convert screen x into canvas x */
+        function toCanvasX(clientX) {
+            const rect = canvas.getBoundingClientRect();
+            return (clientX - rect.left) * (W / rect.width);
+        }
+
+        canvas.addEventListener('mousemove', function (e) {
+            paddle.x = toCanvasX(e.clientX);
+        });
+
+        canvas.addEventListener('mousedown', action);
+
+        canvas.addEventListener('touchstart', function (e) {
+            e.preventDefault();
+            if (e.touches[0]) paddle.x = toCanvasX(e.touches[0].clientX);
+            action();
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', function (e) {
+            e.preventDefault();
+            if (e.touches[0]) paddle.x = toCanvasX(e.touches[0].clientX);
+        }, { passive: false });
+
+        /* ---------- sparkles when a block pops ---------- */
+        function popSparkles(x, y, color, count) {
+            for (let i = 0; i < (count || 7); i++) {
+                sparkles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4 - 1,
+                    life: 1,
+                    color: color
+                });
+            }
+        }
+
+        /* a little message that floats up, for the extra life */
+        function popMessage(x, y, text) {
+            popups.push({ x: x, y: y, text: text, life: 1 });
+        }
+
+        /* ---------- updating ---------- */
+        function update() {
+            /* sparkles keep floating even between rounds */
+            for (let i = sparkles.length - 1; i >= 0; i--) {
+                const s = sparkles[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.12;
+                s.life -= 0.035;
+                if (s.life <= 0) sparkles.splice(i, 1);
+            }
+
+            /* floating "+1 life" messages drift upward and fade */
+            for (let i = popups.length - 1; i >= 0; i--) {
+                const p = popups[i];
+                p.y -= 0.8;
+                p.life -= 0.016;
+                if (p.life <= 0) popups.splice(i, 1);
+            }
+
+            /* confetti keeps raining while the celebration screen is up */
+            confetti.forEach(function (f) {
+                f.y += f.vy;
+                f.x += f.vx;
+                f.angle += f.spin;
+                if (f.y > H + 20) {
+                    f.y = -20;
+                    f.x = Math.random() * W;
+                }
+            });
+
+            if (state !== 'playing') return;
+
+            /* move the paddle with the arrow keys too */
+            if (keys.left) paddle.x -= paddle.speed;
+            if (keys.right) paddle.x += paddle.speed;
+
+            /* keep the paddle on screen */
+            const half = paddle.w / 2;
+            if (paddle.x < half) paddle.x = half;
+            if (paddle.x > W - half) paddle.x = W - half;
+
+            /* a waiting ball rides along on top of the paddle */
+            if (ball.stuck) {
+                ball.x = paddle.x;
+                ball.y = paddle.y - ball.r - 3;
+                return;
+            }
+
+            ball.x += ball.vx;
+            ball.y += ball.vy;
+
+            /* side walls */
+            if (ball.x - ball.r < 0) {
+                ball.x = ball.r;
+                ball.vx = Math.abs(ball.vx);
+                beep(520, 0.05);
+            }
+            if (ball.x + ball.r > W) {
+                ball.x = W - ball.r;
+                ball.vx = -Math.abs(ball.vx);
+                beep(520, 0.05);
+            }
+
+            /* ceiling */
+            if (ball.y - ball.r < 0) {
+                ball.y = ball.r;
+                ball.vy = Math.abs(ball.vy);
+                beep(520, 0.05);
+            }
+
+            /* the paddle */
+            if (ball.vy > 0 &&
+                ball.y + ball.r >= paddle.y &&
+                ball.y - ball.r <= paddle.y + paddle.h &&
+                ball.x >= paddle.x - half - ball.r &&
+                ball.x <= paddle.x + half + ball.r) {
+
+                ball.y = paddle.y - ball.r;
+                /* where it lands on the paddle decides the bounce angle */
+                const hit = (ball.x - paddle.x) / half;      // -1 .. 1
+                const speed = Math.min(Math.hypot(ball.vx, ball.vy) + 0.04, speedCapFor(level));
+                const angle = hit * 1.05;                    // up to about 60 degrees
+                ball.vx = Math.sin(angle) * speed;
+                ball.vy = -Math.cos(angle) * speed;
+
+                /* never let the ball fly perfectly straight up, otherwise it can
+                   bounce in one column forever and the game stops being fun */
+                const minVx = speed * 0.2;
+                if (Math.abs(ball.vx) < minVx) {
+                    const dir = ball.vx !== 0 ? Math.sign(ball.vx) : (Math.random() < 0.5 ? -1 : 1);
+                    ball.vx = dir * minVx;
+                    ball.vy = -Math.sqrt(Math.max(speed * speed - ball.vx * ball.vx, 1));
+                }
+                beep(620, 0.07);
+            }
+
+            /* the blocks */
+            for (let i = bricks.length - 1; i >= 0; i--) {
+                const b = bricks[i];
+                const nearestX = Math.max(b.x, Math.min(ball.x, b.x + b.w));
+                const nearestY = Math.max(b.y, Math.min(ball.y, b.y + b.h));
+                const dx = ball.x - nearestX;
+                const dy = ball.y - nearestY;
+
+                if (dx * dx + dy * dy <= ball.r * ball.r) {
+                    /* bounce off whichever side it hit */
+                    const overlapX = (ball.r + b.w / 2) - Math.abs(ball.x - (b.x + b.w / 2));
+                    const overlapY = (ball.r + b.h / 2) - Math.abs(ball.y - (b.y + b.h / 2));
+                    if (overlapX < overlapY) {
+                        ball.vx = -ball.vx;
+                    } else {
+                        ball.vy = -ball.vy;
+                    }
+
+                    const bx = b.x + b.w / 2;
+                    const by = b.y + b.h / 2;
+
+                    /* a tough block only cracks on the first hit */
+                    if (b.hp > 1) {
+                        b.hp--;
+                        popSparkles(bx, by, b.color.edge, 4);
+                        score += 5;
+                        beep(430, 0.07, 'square');
+                        break;
+                    }
+
+                    if (b.star) {
+                        /* a star block is worth an extra life */
+                        if (lives < MAX_LIVES) lives++;
+                        popSparkles(bx, by, '#ffd54a', 16);
+                        popMessage(bx, by, currentLang === 'en' ? '+1 Life!' : '생명 +1!');
+                        beep(880, 0.1);
+                        setTimeout(function () { beep(1170, 0.14); }, 110);
+                    } else {
+                        popSparkles(bx, by, b.color.fill);
+                        beep(760 + Math.random() * 180, 0.06, 'triangle');
+                    }
+
+                    bricks.splice(i, 1);
+                    score += b.star ? 50 : 10;
+                    break;      // one block per frame keeps the bounce clean
+                }
+            }
+
+            /* cleared the whole wall */
+            if (bricks.length === 0) {
+                saveBest();
+                state = 'win';
+                startCelebration();
+                return;
+            }
+
+            /* the ball got past the paddle */
+            if (ball.y - ball.r > H) {
+                lives--;
+                beep(300, 0.22);
+                if (lives <= 0) {
+                    saveBest();
+                    state = 'over';
+                } else {
+                    resetBall();
+                }
+            }
+        }
+
+        function saveBest() {
+            if (score > best) {
+                best = score;
+                try {
+                    localStorage.setItem('blockGameBest', String(best));
+                } catch (e) {
+                    /* not being able to save is fine */
+                }
+            }
+        }
+
+        /* ---------- drawing ---------- */
+        function drawBackground() {
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#e9dcf7');
+            grad.addColorStop(1, '#ffe6f0');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, W, H);
+        }
+
+        function drawHeart(x, y, size, color) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(size / 16, size / 16);
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(0, 5);
+            ctx.bezierCurveTo(-2, -1, -9, 0, -9, 5);
+            ctx.bezierCurveTo(-9, 10, -2, 12, 0, 15);
+            ctx.bezierCurveTo(2, 12, 9, 10, 9, 5);
+            ctx.bezierCurveTo(9, 0, 2, -1, 0, 5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /* a five pointed star, drawn around its middle */
+        function drawStar(x, y, radius, fill, edge) {
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const r = i % 2 === 0 ? radius : radius * 0.45;
+                const a = -Math.PI / 2 + i * Math.PI / 5;
+                const px = x + Math.cos(a) * r;
+                const py = y + Math.sin(a) * r;
+                if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill();
+            if (edge) {
+                ctx.strokeStyle = edge;
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            }
+        }
+
+        function drawBricks() {
+            bricks.forEach(function (b) {
+                const cracked = b.maxHp > 1 && b.hp === 1;
+
+                /* star blocks glow gold so they stand out from the pastel wall */
+                if (b.star) {
+                    const pulse = 0.78 + 0.22 * Math.sin(frame * 0.12);
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(255, 196, 60, ' + pulse + ')';
+                    ctx.shadowBlur = 14;
+                    ctx.fillStyle = '#ffd96b';
+                    ctx.strokeStyle = '#e0a52c';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(b.x, b.y, b.w, b.h, 9);
+                    ctx.fill();
+                    ctx.restore();
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = b.color.fill;
+                    ctx.strokeStyle = b.color.edge;
+                    /* tough blocks wear a thicker outline, so you can spot them */
+                    ctx.lineWidth = b.maxHp > 1 ? 4.5 : 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(b.x, b.y, b.w, b.h, 9);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                /* a soft shine along the top */
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.beginPath();
+                ctx.roundRect(b.x + 6, b.y + 4, b.w - 12, 5, 3);
+                ctx.fill();
+
+                /* a crack across a tough block that has been hit once */
+                if (cracked) {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(120, 90, 110, 0.75)';
+                    ctx.lineWidth = 2;
+                    ctx.lineCap = 'round';
+                    const mx = b.x + b.w / 2;
+                    ctx.beginPath();
+                    ctx.moveTo(mx - b.w * 0.26, b.y + 3);
+                    ctx.lineTo(mx - b.w * 0.05, b.y + b.h * 0.5);
+                    ctx.lineTo(mx - b.w * 0.2, b.y + b.h * 0.62);
+                    ctx.lineTo(mx + b.w * 0.1, b.y + b.h - 3);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                if (b.star) {
+                    drawStar(b.x + b.w / 2, b.y + b.h / 2 + 1, 9, '#fffbe8', '#e0a52c');
+                } else if (b.heart && !cracked) {
+                    drawHeart(b.x + b.w / 2, b.y + b.h / 2 - 6, 13, 'rgba(255,255,255,0.85)');
+                }
+            });
+        }
+
+        function drawConfetti() {
+            confetti.forEach(function (f) {
+                ctx.save();
+                ctx.translate(f.x, f.y);
+                ctx.rotate(f.angle);
+                ctx.fillStyle = f.color;
+                ctx.fillRect(-f.size / 2, -f.size / 4, f.size, f.size / 2);
+                ctx.restore();
+            });
+        }
+
+        function drawPopups() {
+            popups.forEach(function (p) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(p.life, 0);
+                ctx.textAlign = 'center';
+                ctx.font = 'bold 20px Comfortaa, sans-serif';
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#ffffff';
+                ctx.strokeText(p.text, p.x, p.y);
+                ctx.fillStyle = '#e0952c';
+                ctx.fillText(p.text, p.x, p.y);
+                ctx.restore();
+            });
+            ctx.textAlign = 'left';
+        }
+
+        function drawPaddle() {
+            ctx.fillStyle = '#f2879f';
+            ctx.strokeStyle = '#d96d85';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(paddle.x - paddle.w / 2, paddle.y, paddle.w, paddle.h, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.beginPath();
+            ctx.roundRect(paddle.x - paddle.w / 2 + 8, paddle.y + 3, paddle.w - 16, 4, 2);
+            ctx.fill();
+        }
+
+        /* the smiley face ball */
+        function drawBall() {
+            const x = ball.x;
+            const y = ball.y;
+            const r = ball.r;
+
+            /* face */
+            ctx.fillStyle = '#fff6c9';
+            ctx.strokeStyle = '#6b5b73';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            /* rosy cheeks */
+            ctx.fillStyle = 'rgba(245, 150, 175, 0.55)';
+            ctx.beginPath();
+            ctx.arc(x - r * 0.52, y + r * 0.2, r * 0.22, 0, Math.PI * 2);
+            ctx.arc(x + r * 0.52, y + r * 0.2, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            /* eyes */
+            ctx.fillStyle = '#4a3b52';
+            ctx.beginPath();
+            ctx.arc(x - r * 0.33, y - r * 0.18, r * 0.15, 0, Math.PI * 2);
+            ctx.arc(x + r * 0.33, y - r * 0.18, r * 0.15, 0, Math.PI * 2);
+            ctx.fill();
+
+            /* smile */
+            ctx.strokeStyle = '#4a3b52';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.arc(x, y + r * 0.08, r * 0.42, 0.25 * Math.PI, 0.75 * Math.PI);
+            ctx.stroke();
+        }
+
+        function drawSparkles() {
+            sparkles.forEach(function (s) {
+                ctx.save();
+                ctx.globalAlpha = Math.max(s.life, 0);
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, 3.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            });
+        }
+
+        function drawHud() {
+            ctx.fillStyle = '#6b5b73';
+            ctx.font = 'bold 22px Comfortaa, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText((currentLang === 'en' ? 'Score ' : '점수 ') + score, 24, 38);
+
+            ctx.textAlign = 'center';
+            ctx.font = 'bold 19px Comfortaa, sans-serif';
+            ctx.fillText((currentLang === 'en' ? 'Level ' : '레벨 ') + level, W / 2, 36);
+
+            ctx.textAlign = 'right';
+            ctx.font = 'bold 14px Comfortaa, sans-serif';
+            ctx.fillText((currentLang === 'en' ? 'Best ' : '최고 ') + best, W - 24, 56);
+
+            /* lives, drawn as little hearts */
+            for (let i = 0; i < lives; i++) {
+                drawHeart(W - 30 - i * 26, 22, 20, '#f2879f');
+            }
+            ctx.textAlign = 'left';
+        }
+
+        /* a soft panel behind the start / game over message */
+        function drawPanel(lines) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.strokeStyle = '#b6a6d9';
+            ctx.lineWidth = 4;
+            const boxW = 480;
+            const boxH = 56 + lines.length * 34;
+            const boxX = W / 2 - boxW / 2;
+            const boxY = H / 2 - boxH / 2;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 18);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'center';
+            lines.forEach(function (line, i) {
+                ctx.fillStyle = i === 0 ? '#9ea1d4' : '#444';
+                ctx.font = (i === 0 ? 'bold 27px' : '16px') + ' Comfortaa, sans-serif';
+                ctx.fillText(line, W / 2, boxY + 46 + i * 34);
+            });
+            ctx.textAlign = 'left';
+            ctx.restore();
+        }
+
+        /* the between-levels celebration, with a kind word and the next challenge */
+        function drawCelebration() {
+            const en = currentLang === 'en';
+            const words = CHEERS[cheer][en ? 'en' : 'ko'];
+            const nextPaddle = paddleWidthFor(level + 1);
+            const shrinks = nextPaddle < paddle.w;
+
+            ctx.save();
+            const boxW = 520;
+            const boxH = 268;
+            const boxX = W / 2 - boxW / 2;
+            const boxY = H / 2 - boxH / 2 - 10;
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+            ctx.strokeStyle = '#ffd54a';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.roundRect(boxX, boxY, boxW, boxH, 22);
+            ctx.fill();
+            ctx.stroke();
+
+            /* a little row of stars across the top of the card */
+            for (let i = 0; i < 5; i++) {
+                const sx = W / 2 + (i - 2) * 34;
+                const bounce = Math.sin(frame * 0.12 + i * 0.7) * 3;
+                drawStar(sx, boxY + 32 + bounce, 11, '#ffd54a', '#e0a52c');
+            }
+
+            ctx.textAlign = 'center';
+
+            ctx.fillStyle = '#f2879f';
+            ctx.font = 'bold 30px Comfortaa, sans-serif';
+            ctx.fillText(en ? 'Level ' + level + ' Cleared!' : '레벨 ' + level + ' 클리어!', W / 2, boxY + 82);
+
+            ctx.fillStyle = '#9ea1d4';
+            ctx.font = 'bold 22px Comfortaa, sans-serif';
+            ctx.fillText(words, W / 2, boxY + 118);
+
+            ctx.fillStyle = '#555';
+            ctx.font = '17px Comfortaa, sans-serif';
+            ctx.fillText((en ? 'Score: ' : '점수: ') + score +
+                '    ' + (en ? 'Lives: ' : '생명: ') + lives, W / 2, boxY + 152);
+
+            /* tell them what is about to get harder */
+            ctx.fillStyle = '#8a7a90';
+            ctx.font = '14px Comfortaa, sans-serif';
+            const warning = en
+                ? 'Next up: ' + (shrinks ? 'a smaller paddle and ' : '') + 'a faster ball!'
+                : '다음 레벨: ' + (shrinks ? '더 작은 막대와 ' : '') + '더 빠른 공!';
+            ctx.fillText(warning, W / 2, boxY + 182);
+
+            ctx.fillStyle = '#444';
+            ctx.font = 'bold 16px Comfortaa, sans-serif';
+            ctx.fillText(en ? 'Press SPACE for Level ' + (level + 1)
+                            : '스페이스바를 눌러 레벨 ' + (level + 1) + '로', W / 2, boxY + 224);
+
+            ctx.textAlign = 'left';
+            ctx.restore();
+        }
+
+        function draw() {
+            drawBackground();
+            drawBricks();
+            drawSparkles();
+            drawPopups();
+            drawPaddle();
+            drawBall();
+            if (state === 'win') drawConfetti();
+            drawHud();
+
+            if (state === 'ready') {
+                drawPanel(currentLang === 'en'
+                    ? ['Block Breaker', 'Press SPACE or click to start', 'Bounce the smiley to pop every block!']
+                    : ['블록 깨기', '스페이스바나 클릭으로 시작하세요', '스마일 공으로 블록을 모두 깨세요!']);
+            } else if (state === 'playing' && ball.stuck) {
+                drawPanel(currentLang === 'en'
+                    ? ['Ready?', 'Press SPACE to launch the ball']
+                    : ['준비됐나요?', '스페이스바를 눌러 공을 쏘세요']);
+            } else if (state === 'win') {
+                drawCelebration();
+            } else if (state === 'over') {
+                drawPanel(currentLang === 'en'
+                    ? ['Game Over!', 'You scored ' + score + ' points', 'Press SPACE or click to play again']
+                    : ['게임 오버!', '점수는 ' + score + '점이에요', '스페이스바나 클릭으로 다시 하기']);
+            }
+        }
+
+        function loop() {
+            frame++;
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        buildBricks();
+        resetBall();
+        loop();
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            const nextLabel = currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+            document.getElementById('lang-toggle').textContent = nextLabel;
+        }
+    </script>
+
+</body>
+</html>

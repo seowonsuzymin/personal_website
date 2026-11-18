@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        /* whole page */
+        body {
+            background-color: #f4f7fc;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* header */
+        header {
+            text-align: center;
+            background-color: #b6eafa;
+            padding: 30px;
+        }
+
+        /* photo */
+        img {
+            border-radius: 50%;
+            border: 10px dotted #fff5b7;
+        }
+
+        /* title */
+        h1 {
+            color: #9ea1d4;
+        }
+
+        /* each section */
+        section {
+            background-color: #fdffeb;
+            padding: 20px;
+        }
+
+        /* sections sit flush, so a thin line keeps them apart */
+        section + section {
+            border-top: 1px solid #eceac4;
+        }
+
+        /* no gap around the divider lines either */
+        hr {
+            margin: 0;
+            border: none;
+            border-top: 1px solid #d9d9c4;
+        }
+
+        /* subtitle */
+        h2 {
+            color: #333;
+            border-bottom: 3px solid #ffcbcb;
+            padding-bottom: 5px;
+        }
+
+        /* bootstrap icons */
+        h1 .bi {
+            color: #ffd54a;
+        }
+
+        h2 .bi {
+            color: #9ea1d4;
+        }
+
+        li .bi {
+            color: #7fb8d9;
+        }
+
+        /* list */
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* hobby flip-cards */
+        .hobby-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .flip-card {
+            height: 170px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front,
+        .flip-card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .flip-card-front {
+            flex-direction: column;
+            gap: 10px;
+            background-color: #fff8d6;
+        }
+
+        .flip-card-front .bi {
+            font-size: 30px;
+            color: #7fb8d9;
+        }
+
+        /* family flip-cards */
+        .family-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .family-grid .flip-card {
+            height: 260px;
+        }
+
+        .family-grid .flip-card-front {
+            font-size: 18px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .family-grid .flip-card-front .bi {
+            font-size: 36px;
+        }
+
+        /* dad: light green */
+        .family-grid .flip-card:nth-child(1) .flip-card-front {
+            background-color: #d9f2db;
+        }
+
+        .family-grid .flip-card:nth-child(1) .flip-card-front .bi {
+            color: #6cbf70;
+        }
+
+        /* mom: sky blue */
+        .family-grid .flip-card:nth-child(2) .flip-card-front {
+            background-color: #d6ecfb;
+        }
+
+        .family-grid .flip-card:nth-child(2) .flip-card-front .bi {
+            color: #5bb3e0;
+        }
+
+        /* sister: purple */
+        .family-grid .flip-card:nth-child(3) .flip-card-front {
+            background-color: #e8dcf5;
+        }
+
+        .family-grid .flip-card:nth-child(3) .flip-card-front .bi {
+            color: #a876cf;
+        }
+
+        .family-grid .flip-card-back {
+            padding: 0;
+            overflow: hidden;
+        }
+
+        .family-grid .flip-card-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            border: none;
+        }
+
+        .flip-card-back {
+            background-color: #eaf6ff;
+            transform: rotateY(180deg);
+            font-size: 13px;
+            line-height: 1.4;
+            overflow-y: auto;
+        }
+
+        /* fun fact dice */
+        #dice-icon {
+            font-size: 60px;
+            color: #7fb8d9;
+            cursor: pointer;
+            display: inline-block;
+            transition: transform 0.15s ease;
+        }
+
+        #dice-icon:hover {
+            transform: scale(1.1);
+        }
+
+        #dice-icon.rolling {
+            animation: dice-shake 0.15s linear infinite;
+        }
+
+        @keyframes dice-shake {
+            0% { transform: rotate(0deg); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        #fun-fact-text {
+            margin-top: 12px;
+            min-height: 24px;
+            font-style: italic;
+        }
+
+        /* button */
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* big buttons that open my games */
+        .game-button {
+            display: inline-block;
+            margin: 8px 10px 0 0;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 18px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .game-button:hover {
+            background-color: #d96d85;
+        }
+
+        .game-button.purple {
+            background-color: #b6a6d9;
+        }
+
+        .game-button.purple:hover {
+            background-color: #9b89c4;
+        }
+
+        .game-button.yellow {
+            background-color: #e8b84b;
+        }
+
+        .game-button.yellow:hover {
+            background-color: #cf9f34;
+        }
+
+        /* on hover */
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* language toggle */
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* footer */
+        footer {
+            text-align: center;
+            background-color: white;
+            padding: 15px;
+        }
+
+        /* music player */
+        #music-player {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background-color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+        }
+
+        #music-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            padding: 0;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #music-toggle.spinning {
+            animation: spin 3s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        #music-volume {
+            width: 90px;
+        }
+    </style>
+    <title data-en="About Me" data-ko="나를 소개합니다">About Me</title>
+</head>
+<body>
+
+    <!-- language toggle button -->
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <!-- header -->
+    <header>
+        <h1><i class="bi bi-stars"></i> <span data-en="About Me" data-ko="나를 소개합니다">About Me</span> <i class="bi bi-stars"></i></h1>
+
+        <!-- photo -->
+        <img src="profile.png" alt="My photo" data-en-alt="My photo" data-ko-alt="내 사진" width="200">
+
+        <p data-en="Welcome to my introduction page!" data-ko="저의 소개 페이지에 오신 것을 환영합니다!">Welcome to my introduction page!</p>
+    </header>
+
+    <hr>
+
+    <!-- basic info -->
+    <section>
+        <h2><i class="bi bi-hand-thumbs-up"></i> <span data-en="Basic Info" data-ko="기본 정보">Basic Info</span></h2>
+        <p><strong data-en="Name:" data-ko="이름:">Name:</strong> <span data-en="Seowon Min" data-ko="민서원">Seowon Min</span></p>
+        <p><strong data-en="Age:" data-ko="나이:">Age:</strong> <span data-en="11 years old" data-ko="11살">11 years old</span></p>
+        <p><strong data-en="School:" data-ko="학교:">School:</strong> <span data-en="Seoul Academy Daechi" data-ko="서울아카데미 대치">Seoul Academy Daechi</span></p>
+    </section>
+
+    <!-- languages -->
+    <section>
+        <h2><i class="bi bi-translate"></i> <span data-en="Languages I Speak" data-ko="내가 하는 언어">Languages I Speak</span></h2>
+        <ul>
+            <li><i class="bi bi-chat-dots"></i> <span data-en="I speak Korean and English" data-ko="저는 한국어와 영어를 할 수 있어요">I speak Korean and English</span></li>
+            <li><i class="bi bi-mortarboard"></i> <span data-en="I am currently learning Chinese and Spanish" data-ko="지금은 중국어와 스페인어를 배우고 있어요">I am currently learning Chinese and Spanish</span></li>
+        </ul>
+    </section>
+
+    <!-- hobbies -->
+    <section>
+        <h2><i class="bi bi-puzzle"></i> <span data-en="My Hobbies" data-ko="나의 취미">My Hobbies</span></h2>
+        <p style="margin-top: -8px; color: #888; font-size: 13px;" data-en="(click a card to flip it!)" data-ko="(카드를 클릭하면 뒤집혀요!)">(click a card to flip it!)</p>
+        <div class="hobby-grid">
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-tools"></i>
+                        <span data-en="Making crafts" data-ko="만들기 하기">Making crafts</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span data-en="I really enjoy making small crafts during my free time." data-ko="저는 자유시간에 작은 공예품을 만드는 것을 정말 좋아해요.">I really enjoy making small crafts during my free time.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-palette"></i>
+                        <span data-en="Drawing" data-ko="그림 그리기">Drawing</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span data-en="Drawing was very relaxing and fun for me ever since I was little." data-ko="그림 그리기는 어릴 때부터 저에게 아주 편안하고 재미있었어요.">Drawing was very relaxing and fun for me ever since I was little.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-book"></i>
+                        <span data-en="Reading books" data-ko="책 읽기">Reading books</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span data-en="I like all sorts of books except sad endings. I especially like fantasy books." data-ko="저는 슬픈 결말만 빼고 모든 종류의 책을 좋아해요. 특히 판타지 책을 좋아해요.">I like all sorts of books except sad endings. I especially like fantasy books.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-music-note-beamed"></i>
+                        <span data-en="Playing the violin" data-ko="바이올린 키기">Playing the violin</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span data-en="I started playing the violin before I was in first grade. Then, because of Covid 19, I stopped until 3rd grade. Until now, I like playing the violin." data-ko="저는 1학년이 되기 전부터 바이올린을 연주하기 시작했어요. 그러다가 코로나19 때문에 3학년까지 쉬었어요. 지금까지도 바이올린 연주하는 것을 좋아해요.">I started playing the violin before I was in first grade. Then, because of Covid 19, I stopped until 3rd grade. Until now, I like playing the violin.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-heart-pulse"></i>
+                        <span data-en="Exercising" data-ko="운동하기">Exercising</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <span data-en="I played many sports ever since I was little too. For example, I played ice hockey, equestrian, golf, tennis, and more. I really liked horseback riding and golf until now." data-ko="저는 어릴 때부터 많은 운동을 했어요. 예를 들어 아이스하키, 승마, 골프, 테니스 등을 했어요. 저는 지금까지도 승마와 골프를 정말 좋아해요.">I played many sports ever since I was little too. For example, I played ice hockey, equestrian, golf, tennis, and more. I really liked horseback riding and golf until now.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- favorites -->
+    <section>
+        <h2><i class="bi bi-heart-fill"></i> <span data-en="Things I Like" data-ko="내가 좋아하는 것">Things I Like</span></h2>
+        <ul>
+            <li><i class="bi bi-stars"></i> <span data-en="Favorite animals: horses, cats, unicorns" data-ko="좋아하는 동물 : 말, 고양이, 유니콘">Favorite animals: horses, cats, unicorns</span></li>
+            <li><i class="bi bi-palette-fill"></i> <span data-en="Favorite color: pastel colors" data-ko="좋아하는 색깔 : 파스텔 색">Favorite color: pastel colors</span></li>
+            <li><i class="bi bi-book-fill"></i> <span data-en="Favorite book: My Guardian" data-ko="좋아하는 책 : 마이 가디언">Favorite book: My Guardian</span></li>
+            <li><i class="bi bi-water"></i> <span data-en="Favorite place: the beach" data-ko="좋아하는 장소 : 바닷가">Favorite place: the beach</span></li>
+        </ul>
+    </section>
+
+    <!-- family -->
+    <section>
+        <h2><i class="bi bi-people-fill"></i> <span data-en="My Family" data-ko="우리 가족">My Family</span></h2>
+        <p data-en="My family has 4 members: my father, my mother, my younger sister, and me." data-ko="아버지, 어머니, 여동생, 그리고 저 이렇게 4명의 가족이 있습니다.">My family has 4 members: my father, my mother, my younger sister, and me.</p>
+        <p style="margin-top: -8px; color: #888; font-size: 13px;" data-en="(click a card to flip it!)" data-ko="(카드를 클릭하면 뒤집혀요!)">(click a card to flip it!)</p>
+        <div class="family-grid">
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-briefcase-fill"></i>
+                        <span data-en="My Daddy" data-ko="우리 아빠">My Daddy</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="dad.png" alt="My Daddy" data-en-alt="My Daddy" data-ko-alt="우리 아빠">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-bag-fill"></i>
+                        <span data-en="My Mommy" data-ko="우리 엄마">My Mommy</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="mom.png" alt="My Mommy" data-en-alt="My Mommy" data-ko-alt="우리 엄마">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <i class="bi bi-emoji-smile-fill"></i>
+                        <span data-en="My Younger Sister" data-ko="내 여동생">My Younger Sister</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <img src="sister.png" alt="My Younger Sister" data-en-alt="My Younger Sister" data-ko-alt="내 여동생">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- dream job -->
+    <section>
+        <h2><i class="bi bi-brush"></i> <span data-en="My Dream Job" data-ko="나의 꿈">My Dream Job</span></h2>
+        <p data-en="I don't know exactly yet, but I want to do something related to creative design." data-ko="아직 정확히는 모르지만, 창의적인 디자인과 관련된 일을 하고 싶어요.">I don't know exactly yet, but I want to do something related to creative design.</p>
+    </section>
+
+    <!-- fun fact -->
+    <section>
+        <h2><i class="bi bi-lightbulb-fill"></i> <span data-en="Fun Fact About Me" data-ko="나에 대한 재미있는 사실">Fun Fact About Me</span></h2>
+        <p data-en="Roll the dice to discover a fun fact about me!" data-ko="주사위를 굴려서 나에 대한 재미있는 사실을 알아보세요!">Roll the dice to discover a fun fact about me!</p>
+        <div><i id="dice-icon" class="bi bi-dice-5-fill" onclick="rollDice()"></i></div>
+        <p id="fun-fact-text" data-en="..." data-ko="...">...</p>
+    </section>
+
+    <!-- goal -->
+    <section>
+        <h2><i class="bi bi-bullseye"></i> <span data-en="My Goal for This Year" data-ko="올해 나의 목표">My Goal for This Year</span></h2>
+        <p data-en="I want to learn how to canter." data-ko="캔터를 할 수 있게 되는 거예요.">I want to learn how to canter.</p>
+    </section>
+
+    <!-- my game -->
+    <section>
+        <h2><i class="bi bi-controller"></i> <span data-en="Play My Games" data-ko="내 게임 하기">Play My Games</span></h2>
+        <p data-en="I made two games. Can you beat my high scores?" data-ko="제가 게임을 두 개 만들었어요. 제 최고 점수를 이길 수 있나요?">I made two games. Can you beat my high scores?</p>
+        <a class="game-button" href="game.html"><i class="bi bi-play-fill"></i> <span data-en="Play Horse Jump!" data-ko="말 점프 하러 가기!">Play Horse Jump!</span></a>
+        <a class="game-button purple" href="blocks.html"><i class="bi bi-play-fill"></i> <span data-en="Play Block Breaker!" data-ko="블록 깨기 하러 가기!">Play Block Breaker!</span></a>
+    </section>
+
+    <!-- my quizzes -->
+    <section>
+        <h2><i class="bi bi-patch-question-fill"></i> <span data-en="Quiz Corner" data-ko="퀴즈 코너">Quiz Corner</span></h2>
+        <p data-en="Three quizzes! Find your magical creature, test your animal knowledge, or get sorted into a house." data-ko="퀴즈가 세 개예요! 나의 마법 생물 찾기, 동물 상식 퀴즈, 기숙사 배정까지!">Three quizzes! Find your magical creature, test your animal knowledge, or get sorted into a house.</p>
+        <a class="game-button yellow" href="quiz.html"><i class="bi bi-stars"></i> <span data-en="Go to Quiz Corner!" data-ko="퀴즈 코너로 가기!">Go to Quiz Corner!</span></a>
+    </section>
+
+    <hr>
+
+    <!-- footer -->
+    <footer>
+        <p data-en="© 2026 Seowon Min's Website" data-ko="© 2026 민서원 웹사이트">© 2026 Seowon Min's Website</p>
+    </footer>
+
+    <!-- music player -->
+    <div id="music-player">
+        <button id="music-toggle" onclick="toggleMusic()" title="Music box background music"><i class="bi bi-music-note-beamed"></i></button>
+        <input type="range" id="music-volume" min="0" max="100" value="50" oninput="setVolume(this.value)">
+    </div>
+    <audio id="bg-music" loop src="musicbox_bgm_v2.mp3"></audio>
+
+    <script>
+        const bgMusic = document.getElementById('bg-music');
+        bgMusic.volume = 0.5;
+
+        function toggleMusic() {
+            const toggleBtn = document.getElementById('music-toggle');
+            if (bgMusic.paused) {
+                bgMusic.play();
+            } else {
+                bgMusic.pause();
+            }
+        }
+
+        document.getElementById('bg-music').addEventListener('play', () => {
+            document.getElementById('music-toggle').classList.add('spinning');
+        });
+        document.getElementById('bg-music').addEventListener('pause', () => {
+            document.getElementById('music-toggle').classList.remove('spinning');
+        });
+
+        function setVolume(value) {
+            bgMusic.volume = value / 100;
+        }
+
+        /* fun fact dice */
+        const funFacts = [
+            { en: "Our family moved to Seoul from Gangneung when I was turning 1st grade.", ko: "저는 1학년이 될 때 가족과 함께 강릉에서 서울로 이사했어요." },
+            { en: "I was obsessed with many child-like animations when I was little!", ko: "저는 어렸을 때 여러 아동 애니메이션에 완전히 빠져 있었어요!" },
+            { en: "I started learning horseback riding in my club starting from 3rd grade!", ko: "저는 3학년 때부터 클럽에서 승마를 배우기 시작했어요!" },
+            { en: "I get along very well with my younger sister. She entered the same school as me when I was in 4th grade!", ko: "저는 여동생과 정말 잘 지내요. 제가 4학년이었을 때 동생이 저와 같은 학교에 들어왔어요!" },
+            { en: "I went out on the field to play golf for the first time!", ko: "저는 처음으로 필드에 나가서 골프를 쳤어요!" },
+            { en: "I started learning to code with AI and make block now! YAY!", ko: "저는 이제 AI로 코딩을 배우고 블록을 만들기 시작했어요! 야호!" }
+        ];
+
+        let diceRolling = false;
+
+        function rollDice() {
+            if (diceRolling) return;
+            diceRolling = true;
+
+            const diceIcon = document.getElementById('dice-icon');
+            const factText = document.getElementById('fun-fact-text');
+            diceIcon.classList.add('rolling');
+
+            let ticks = 0;
+            const rollInterval = setInterval(() => {
+                const randomFace = Math.floor(Math.random() * 6) + 1;
+                diceIcon.className = 'bi bi-dice-' + randomFace + '-fill rolling';
+                ticks++;
+                if (ticks >= 10) {
+                    clearInterval(rollInterval);
+                    const finalNumber = Math.floor(Math.random() * 6) + 1;
+                    diceIcon.className = 'bi bi-dice-' + finalNumber + '-fill';
+                    const fact = funFacts[finalNumber - 1];
+                    factText.setAttribute('data-en', fact.en);
+                    factText.setAttribute('data-ko', fact.ko);
+                    factText.textContent = currentLang === 'en' ? fact.en : fact.ko;
+                    diceRolling = false;
+                }
+            }, 80);
+        }
+
+        let currentLang = 'en';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            const nextLabel = currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(el => {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.querySelectorAll('[data-en-alt]').forEach(el => {
+                el.setAttribute('alt', el.getAttribute('data-' + currentLang + '-alt'));
+            });
+
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+            document.getElementById('lang-toggle').textContent = nextLabel;
+        }
+    </script>
+
+</body>
+</html>

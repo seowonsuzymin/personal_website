@@ -1,0 +1,1578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background-color: #f4f7fc;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 20px 60px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #9ea1d4;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #ffd54a;
+        }
+
+        .hint {
+            color: #888;
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* ---------- the list of quizzes ---------- */
+        .quiz-card {
+            display: block;
+            width: 100%;
+            max-width: 460px;
+            margin: 0 auto 16px;
+            background-color: #fffdf5;
+            border: 4px solid #d9c7f2;
+            border-radius: 22px;
+            padding: 22px 24px;
+            cursor: pointer;
+            text-align: center;
+            font-family: 'Comfortaa', sans-serif;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        .quiz-card:hover {
+            background-color: #fdf6ff;
+            border-color: #b6a6d9;
+        }
+
+        .quiz-card .bi {
+            font-size: 34px;
+            color: #b6a6d9;
+        }
+
+        .quiz-card h2 {
+            color: #9ea1d4;
+            font-size: 20px;
+            margin: 10px 0 6px;
+        }
+
+        .quiz-card p {
+            color: #777;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .soon {
+            opacity: 0.55;
+            cursor: default;
+            border-style: dashed;
+        }
+
+        .soon:hover {
+            background-color: #fffdf5;
+            border-color: #d9c7f2;
+        }
+
+        /* ---------- a question ---------- */
+        .panel {
+            max-width: 620px;
+            margin: 0 auto;
+            background-color: #fffdf5;
+            border: 4px solid #b6a6d9;
+            border-radius: 22px;
+            padding: 24px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        #progress-text {
+            color: #9b89c4;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 0 0 8px;
+        }
+
+        #progress-track {
+            height: 12px;
+            background-color: #eee5f7;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        #progress-fill {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(to right, #f2879f, #b6a6d9);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        #question-text {
+            color: #555;
+            font-size: 20px;
+            margin: 0 0 20px;
+            line-height: 1.5;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+            text-align: left;
+            background-color: #ffffff;
+            color: #555;
+            border: 3px solid #ffd9e5;
+            border-radius: 16px;
+            padding: 13px 16px;
+            margin-bottom: 10px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .option:hover {
+            background-color: #fff3f7;
+            border-color: #f2879f;
+            color: #555;
+        }
+
+        .option .letter {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background-color: #f2879f;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* trivia: how a question looks once it has been answered */
+        .option.correct {
+            background-color: #e4f7e2;
+            border-color: #7cc96a;
+            color: #3f7a32;
+        }
+
+        .option.correct .letter {
+            background-color: #7cc96a;
+        }
+
+        .option.wrong {
+            background-color: #fde8e6;
+            border-color: #e8705f;
+            color: #a8402f;
+        }
+
+        .option.wrong .letter {
+            background-color: #e8705f;
+        }
+
+        .option.locked {
+            cursor: default;
+            opacity: 0.75;
+        }
+
+        .option.locked:hover {
+            background-color: #ffffff;
+            border-color: #ffd9e5;
+        }
+
+        .option.correct.locked:hover {
+            background-color: #e4f7e2;
+            border-color: #7cc96a;
+        }
+
+        #question-hint {
+            color: #b09ac4;
+            font-size: 13px;
+            font-style: italic;
+            margin: -12px 0 18px;
+        }
+
+        #reveal {
+            margin-top: 6px;
+            padding-top: 14px;
+            border-top: 3px dashed #eee0f5;
+        }
+
+        #reveal-verdict {
+            font-size: 20px;
+            font-weight: bold;
+            margin: 4px 0 6px;
+        }
+
+        #reveal-fact {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0 auto 14px;
+            max-width: 440px;
+        }
+
+        #next-question {
+            background-color: #f2879f;
+            padding: 11px 26px;
+            border-radius: 30px;
+            font-size: 15px;
+        }
+
+        #next-question:hover {
+            background-color: #d96d85;
+        }
+
+        #score-line {
+            color: #9b89c4;
+            font-size: 13px;
+            font-weight: bold;
+            margin: 0 0 8px;
+        }
+
+        #result-score {
+            font-size: 40px;
+            font-weight: bold;
+            margin: 0 0 2px;
+        }
+
+        #back-question {
+            margin-top: 10px;
+            background-color: #ded5ea;
+            color: #6b5b73;
+        }
+
+        #back-question:hover {
+            background-color: #cdc0de;
+        }
+
+        /* ---------- the result ---------- */
+        #badge {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            margin: 0 auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #result-name {
+            font-size: 28px;
+            margin: 0 0 4px;
+        }
+
+        #result-tagline {
+            color: #9b89c4;
+            font-size: 15px;
+            margin: 0 0 14px;
+        }
+
+        #result-desc {
+            color: #555;
+            font-size: 15px;
+            line-height: 1.6;
+            margin: 0 auto 18px;
+            max-width: 480px;
+        }
+
+        .trait {
+            display: inline-block;
+            background-color: #f1e9fb;
+            color: #7a6a90;
+            border-radius: 20px;
+            padding: 7px 15px;
+            margin: 0 5px 8px 0;
+            font-size: 13px;
+        }
+
+        #runner-up {
+            color: #999;
+            font-size: 13px;
+            margin: 14px 0 0;
+        }
+
+        .result-buttons {
+            margin-top: 20px;
+        }
+
+        .result-buttons button {
+            margin: 0 5px;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 15px;
+        }
+
+        #again-btn {
+            background-color: #f2879f;
+        }
+
+        #again-btn:hover {
+            background-color: #d96d85;
+        }
+
+        #menu-btn {
+            background-color: #b6a6d9;
+        }
+
+        #menu-btn:hover {
+            background-color: #9b89c4;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+    <title data-en="Quiz Corner" data-ko="퀴즈 코너">Quiz Corner</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-stars"></i> <span data-en="Quiz Corner" data-ko="퀴즈 코너">Quiz Corner</span> <i class="bi bi-stars"></i></h1>
+    <p class="hint" data-en="Pick a quiz and find out something about yourself!" data-ko="퀴즈를 골라서 나에 대해 알아보세요!">Pick a quiz and find out something about yourself!</p>
+
+    <!-- the list of quizzes -->
+    <div id="menu-view"></div>
+
+    <!-- one question at a time -->
+    <div id="quiz-view" class="panel hidden">
+        <p id="progress-text"></p>
+        <div id="progress-track"><div id="progress-fill"></div></div>
+        <p id="question-text"></p>
+        <p id="question-hint" class="hidden"></p>
+        <div id="options"></div>
+        <div id="reveal" class="hidden">
+            <div id="reveal-art"></div>
+            <p id="reveal-verdict"></p>
+            <p id="reveal-fact"></p>
+            <button id="next-question" onclick="nextTriviaQuestion()"></button>
+        </div>
+        <button id="back-question" onclick="previousQuestion()"></button>
+    </div>
+
+    <!-- the answer -->
+    <div id="result-view" class="panel hidden">
+        <div id="badge"></div>
+        <h2 id="result-name"></h2>
+        <p id="result-tagline"></p>
+        <p id="result-desc"></p>
+        <div id="result-traits"></div>
+        <p id="runner-up"></p>
+        <div class="result-buttons">
+            <button id="again-btn" onclick="startQuiz(currentQuizId)"></button>
+            <button id="menu-btn" onclick="showMenu()"></button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        /* ---------- little drawings for each result ---------- */
+        /* kept as plain SVG so they stay sharp at any size */
+        const ART = {
+            horn:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<path d="M50 8 L63 64 L37 64 Z" fill="#fff0c2" stroke="#d9a33c" stroke-width="5" stroke-linejoin="round"/>' +
+                '<path d="M41 54 L60 49 M43 42 L58 37 M45 30 L55 26" stroke="#d9a33c" stroke-width="4.5" stroke-linecap="round"/>' +
+                '<path d="M20 30 l4 8 8 4 -8 4 -4 8 -4 -8 -8 -4 8 -4 z" fill="#fff0c2"/>' +
+                '<path d="M80 46 l3 6 6 3 -6 3 -3 6 -3 -6 -6 -3 6 -3 z" fill="#fff0c2"/>' +
+                '</svg>',
+            claw:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<path d="M24 14 Q34 48 30 88" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>' +
+                '<path d="M50 8 Q58 48 52 92" stroke="#fff" stroke-width="12" stroke-linecap="round" fill="none"/>' +
+                '<path d="M76 14 Q80 48 72 88" stroke="#fff" stroke-width="11" stroke-linecap="round" fill="none"/>' +
+                '</svg>',
+            flame:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<path d="M50 8 C60 30 78 38 73 60 C69 80 58 90 50 90 C42 90 30 80 27 60 C24 42 40 36 43 20 C50 32 47 46 52 50 C58 45 56 26 50 8 Z" ' +
+                'fill="#fff0c2" stroke="#e07a3c" stroke-width="4" stroke-linejoin="round"/>' +
+                '</svg>',
+            tail:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<path d="M50 10 C55 32 55 48 52 58 C66 48 84 54 90 70 C74 82 56 76 50 66 C44 76 26 82 10 70 C16 54 34 48 48 58 C45 48 45 32 50 10 Z" ' +
+                'fill="#e6f7ff" stroke="#4c93b8" stroke-width="4" stroke-linejoin="round"/>' +
+                '</svg>',
+            wings:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<ellipse cx="32" cy="36" rx="19" ry="25" transform="rotate(-22 32 36)" fill="#ffffff" stroke="#c79be0" stroke-width="4"/>' +
+                '<ellipse cx="68" cy="36" rx="19" ry="25" transform="rotate(22 68 36)" fill="#ffffff" stroke="#c79be0" stroke-width="4"/>' +
+                '<ellipse cx="37" cy="69" rx="13" ry="17" transform="rotate(-16 37 69)" fill="#ffffff" stroke="#c79be0" stroke-width="4"/>' +
+                '<ellipse cx="63" cy="69" rx="13" ry="17" transform="rotate(16 63 69)" fill="#ffffff" stroke="#c79be0" stroke-width="4"/>' +
+                '</svg>',
+            paw:
+                '<svg viewBox="0 0 100 100" width="78" height="78">' +
+                '<ellipse cx="50" cy="68" rx="23" ry="18" fill="#ffffff" stroke="#6f7a8a" stroke-width="4"/>' +
+                '<ellipse cx="25" cy="42" rx="9" ry="12" fill="#ffffff" stroke="#6f7a8a" stroke-width="4"/>' +
+                '<ellipse cx="42" cy="30" rx="9" ry="12" fill="#ffffff" stroke="#6f7a8a" stroke-width="4"/>' +
+                '<ellipse cx="60" cy="30" rx="9" ry="12" fill="#ffffff" stroke="#6f7a8a" stroke-width="4"/>' +
+                '<ellipse cx="76" cy="42" rx="9" ry="12" fill="#ffffff" stroke="#6f7a8a" stroke-width="4"/>' +
+                '</svg>',
+
+            /* the four house animals */
+            lion:
+                '<svg viewBox="0 0 100 100" width="84" height="84">' +
+                '<g fill="#d98b22">' +
+                '<circle cx="50" cy="13" r="13"/><circle cx="76" cy="24" r="13"/><circle cx="87" cy="50" r="13"/>' +
+                '<circle cx="76" cy="76" r="13"/><circle cx="50" cy="87" r="13"/><circle cx="24" cy="76" r="13"/>' +
+                '<circle cx="13" cy="50" r="13"/><circle cx="24" cy="24" r="13"/></g>' +
+                '<circle cx="28" cy="30" r="9" fill="#f2c268" stroke="#a66a14" stroke-width="3"/>' +
+                '<circle cx="72" cy="30" r="9" fill="#f2c268" stroke="#a66a14" stroke-width="3"/>' +
+                '<circle cx="50" cy="50" r="29" fill="#f7d085" stroke="#a66a14" stroke-width="3"/>' +
+                '<circle cx="39" cy="45" r="4" fill="#4a2c08"/><circle cx="61" cy="45" r="4" fill="#4a2c08"/>' +
+                '<ellipse cx="50" cy="62" rx="17" ry="12" fill="#fff0cf"/>' +
+                '<path d="M50 56 l6 5 -6 5 -6 -5 z" fill="#9a5c12"/>' +
+                '<path d="M50 66 Q44 72 38 68 M50 66 Q56 72 62 68" stroke="#4a2c08" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+                '</svg>',
+
+            badger:
+                '<svg viewBox="0 0 100 100" width="84" height="84">' +
+                '<circle cx="24" cy="24" r="10" fill="#4a4a52" stroke="#2b2b33" stroke-width="3"/>' +
+                '<circle cx="76" cy="24" r="10" fill="#4a4a52" stroke="#2b2b33" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="52" rx="30" ry="31" fill="#fdfaf2" stroke="#8a8a94" stroke-width="3"/>' +
+                '<path d="M34 24 Q28 50 33 76 L44 74 Q40 50 44 26 Z" fill="#3f3f47"/>' +
+                '<path d="M66 24 Q72 50 67 76 L56 74 Q60 50 56 26 Z" fill="#3f3f47"/>' +
+                '<circle cx="38" cy="46" r="4" fill="#1d1d24"/><circle cx="62" cy="46" r="4" fill="#1d1d24"/>' +
+                '<ellipse cx="50" cy="66" rx="7" ry="5" fill="#1d1d24"/>' +
+                '<path d="M50 71 Q44 77 39 73 M50 71 Q56 77 61 73" stroke="#1d1d24" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+                '</svg>',
+
+            eagle:
+                '<svg viewBox="0 0 100 100" width="84" height="84">' +
+                '<path d="M30 20 L36 6 L44 18 L50 4 L56 18 L64 6 L70 20 Z" fill="#9fc0e8" stroke="#44628c" stroke-width="3" stroke-linejoin="round"/>' +
+                '<circle cx="50" cy="50" r="31" fill="#cfe2f5" stroke="#44628c" stroke-width="3"/>' +
+                '<circle cx="38" cy="44" r="5" fill="#1f3350"/><circle cx="62" cy="44" r="5" fill="#1f3350"/>' +
+                '<circle cx="39.5" cy="42.5" r="1.6" fill="#ffffff"/><circle cx="63.5" cy="42.5" r="1.6" fill="#ffffff"/>' +
+                '<path d="M50 54 Q58 60 54 70 Q50 78 46 70 Q42 60 50 54 Z" fill="#d9a33c" stroke="#9a6c1c" stroke-width="2.6" stroke-linejoin="round"/>' +
+                '<path d="M22 60 Q30 66 38 64 M78 60 Q70 66 62 64" stroke="#8fb0d4" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+                '</svg>',
+
+            snake:
+                '<svg viewBox="0 0 100 100" width="84" height="84">' +
+                '<path d="M74 78 Q20 80 22 56 Q24 36 50 36 Q70 36 70 50 Q70 60 56 60" ' +
+                'stroke="#7cb86a" stroke-width="13" fill="none" stroke-linecap="round"/>' +
+                '<path d="M74 78 Q20 80 22 56 Q24 36 50 36 Q70 36 70 50 Q70 60 56 60" ' +
+                'stroke="#4d7a3c" stroke-width="13" fill="none" stroke-linecap="round" opacity="0.25"/>' +
+                '<ellipse cx="50" cy="26" rx="18" ry="14" fill="#8fcc7a" stroke="#4d7a3c" stroke-width="3"/>' +
+                '<circle cx="43" cy="23" r="3.4" fill="#2f4a24"/><circle cx="57" cy="23" r="3.4" fill="#2f4a24"/>' +
+                '<path d="M50 38 L50 46 M50 46 L45 51 M50 46 L55 51" stroke="#d9566a" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+                '</svg>'
+        };
+
+        /* ---------- cartoon animals for the trivia quiz ---------- */
+        function svg(inner) {
+            return '<svg viewBox="0 0 100 100" width="96" height="96">' + inner + '</svg>';
+        }
+
+        const ANIMALS = {
+            elephant: svg(
+                '<ellipse cx="20" cy="44" rx="15" ry="19" fill="#b9bcc7" stroke="#7d8290" stroke-width="3"/>' +
+                '<ellipse cx="80" cy="44" rx="15" ry="19" fill="#b9bcc7" stroke="#7d8290" stroke-width="3"/>' +
+                '<path d="M50 60 Q56 80 47 90" stroke="#cdd0d9" stroke-width="13" stroke-linecap="round" fill="none"/>' +
+                '<circle cx="50" cy="46" r="26" fill="#cdd0d9" stroke="#7d8290" stroke-width="3"/>' +
+                '<circle cx="40" cy="42" r="3.6" fill="#3d4049"/><circle cx="60" cy="42" r="3.6" fill="#3d4049"/>' +
+                '<ellipse cx="50" cy="56" rx="7" ry="5" fill="#b0b4bf"/>'),
+
+            shark: svg(
+                '<path d="M10 54 Q28 34 58 36 Q78 38 92 54 Q76 70 56 72 Q26 72 10 54 Z" fill="#9db7c9" stroke="#5b7d94" stroke-width="3"/>' +
+                '<path d="M46 37 L54 14 L64 39 Z" fill="#9db7c9" stroke="#5b7d94" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M12 54 L2 38 L6 72 Z" fill="#9db7c9" stroke="#5b7d94" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M30 62 Q56 74 84 60 Q60 70 30 62 Z" fill="#eef6fb"/>' +
+                '<circle cx="76" cy="50" r="3.4" fill="#2f4150"/>' +
+                '<path d="M68 61 Q78 64 86 58" stroke="#2f4150" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+
+            octopus: svg(
+                '<path d="M24 58 Q16 76 24 90" stroke="#e9a8d4" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+                '<path d="M37 64 Q32 82 38 94" stroke="#e9a8d4" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+                '<path d="M50 66 Q50 84 50 95" stroke="#e9a8d4" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+                '<path d="M63 64 Q68 82 62 94" stroke="#e9a8d4" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+                '<path d="M76 58 Q84 76 76 90" stroke="#e9a8d4" stroke-width="9" stroke-linecap="round" fill="none"/>' +
+                '<ellipse cx="50" cy="40" rx="28" ry="26" fill="#f3bcdf" stroke="#b86aa0" stroke-width="3"/>' +
+                '<circle cx="40" cy="38" r="4" fill="#5a2f4a"/><circle cx="60" cy="38" r="4" fill="#5a2f4a"/>' +
+                '<path d="M43 50 Q50 56 57 50" stroke="#5a2f4a" stroke-width="2.8" fill="none" stroke-linecap="round"/>'),
+
+            penguin: svg(
+                '<ellipse cx="34" cy="60" rx="9" ry="20" fill="#3a3f4a" stroke="#22262e" stroke-width="3"/>' +
+                '<ellipse cx="66" cy="60" rx="9" ry="20" fill="#3a3f4a" stroke="#22262e" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="54" rx="26" ry="34" fill="#3a3f4a" stroke="#22262e" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="60" rx="17" ry="26" fill="#fffdf5"/>' +
+                '<path d="M30 34 Q34 48 42 52 Q32 52 28 44 Z" fill="#ffd54a"/>' +
+                '<path d="M70 34 Q66 48 58 52 Q68 52 72 44 Z" fill="#ffd54a"/>' +
+                '<circle cx="42" cy="36" r="3.4" fill="#fffdf5"/><circle cx="58" cy="36" r="3.4" fill="#fffdf5"/>' +
+                '<path d="M50 42 l7 6 -7 5 -7 -5 z" fill="#f0a93c"/>' +
+                '<ellipse cx="40" cy="90" rx="9" ry="4" fill="#f0a93c"/><ellipse cx="60" cy="90" rx="9" ry="4" fill="#f0a93c"/>'),
+
+            cheetah: svg(
+                '<circle cx="28" cy="26" r="10" fill="#e8b85c" stroke="#b8862c" stroke-width="3"/>' +
+                '<circle cx="72" cy="26" r="10" fill="#e8b85c" stroke="#b8862c" stroke-width="3"/>' +
+                '<circle cx="50" cy="52" r="30" fill="#f2cd78" stroke="#b8862c" stroke-width="3"/>' +
+                '<circle cx="30" cy="44" r="3" fill="#8a6220"/><circle cx="70" cy="44" r="3" fill="#8a6220"/>' +
+                '<circle cx="34" cy="66" r="2.6" fill="#8a6220"/><circle cx="66" cy="66" r="2.6" fill="#8a6220"/>' +
+                '<circle cx="50" cy="30" r="2.6" fill="#8a6220"/>' +
+                '<circle cx="42" cy="48" r="4" fill="#3d2a10"/><circle cx="58" cy="48" r="4" fill="#3d2a10"/>' +
+                '<path d="M42 54 L38 68 M58 54 L62 68" stroke="#3d2a10" stroke-width="3" stroke-linecap="round"/>' +
+                '<path d="M50 60 l5 5 -5 4 -5 -4 z" fill="#3d2a10"/>' +
+                '<path d="M43 72 Q50 77 57 72" stroke="#3d2a10" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+
+            tiger: svg(
+                '<circle cx="26" cy="26" r="11" fill="#e2893a" stroke="#ab5c1c" stroke-width="3"/>' +
+                '<circle cx="74" cy="26" r="11" fill="#e2893a" stroke="#ab5c1c" stroke-width="3"/>' +
+                '<circle cx="50" cy="52" r="31" fill="#f2a254" stroke="#ab5c1c" stroke-width="3"/>' +
+                '<path d="M50 22 L50 34 M30 30 L36 40 M70 30 L64 40 M22 50 L34 52 M78 50 L66 52" stroke="#4a2a10" stroke-width="4" stroke-linecap="round"/>' +
+                '<ellipse cx="50" cy="66" rx="19" ry="13" fill="#fff3e2"/>' +
+                '<circle cx="39" cy="48" r="4.2" fill="#3b2208"/><circle cx="61" cy="48" r="4.2" fill="#3b2208"/>' +
+                '<path d="M50 60 l6 5 -6 5 -6 -5 z" fill="#c0603a"/>' +
+                '<path d="M50 70 Q44 76 38 72 M50 70 Q56 76 62 72" stroke="#3b2208" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+
+            polarbear: svg(
+                '<circle cx="24" cy="26" r="12" fill="#fdfaf2" stroke="#b9b0a0" stroke-width="3"/>' +
+                '<circle cx="76" cy="26" r="12" fill="#fdfaf2" stroke="#b9b0a0" stroke-width="3"/>' +
+                '<circle cx="50" cy="52" r="31" fill="#fffdf6" stroke="#b9b0a0" stroke-width="3"/>' +
+                '<circle cx="39" cy="46" r="4" fill="#33302a"/><circle cx="61" cy="46" r="4" fill="#33302a"/>' +
+                '<ellipse cx="50" cy="64" rx="17" ry="13" fill="#f4eee0"/>' +
+                '<ellipse cx="50" cy="60" rx="7" ry="5.5" fill="#33302a"/>' +
+                '<path d="M50 65 L50 70 M50 70 Q44 75 39 71 M50 70 Q56 75 61 71" stroke="#33302a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+
+            otter: svg(
+                '<circle cx="24" cy="28" r="10" fill="#9a6b45" stroke="#6d472a" stroke-width="3"/>' +
+                '<circle cx="76" cy="28" r="10" fill="#9a6b45" stroke="#6d472a" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="54" rx="30" ry="29" fill="#b07c52" stroke="#6d472a" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="66" rx="21" ry="15" fill="#f0dcc2"/>' +
+                '<circle cx="38" cy="46" r="4" fill="#3b2715"/><circle cx="62" cy="46" r="4" fill="#3b2715"/>' +
+                '<ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#3b2715"/>' +
+                '<path d="M50 65 Q44 72 38 68 M50 65 Q56 72 62 68" stroke="#3b2715" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+                '<path d="M20 60 L8 56 M20 66 L8 68 M80 60 L92 56 M80 66 L92 68" stroke="#6d472a" stroke-width="2" stroke-linecap="round"/>'),
+
+            dolphin: svg(
+                '<path d="M6 46 Q26 24 56 32 Q78 38 94 64 Q74 72 52 66 Q24 60 6 46 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="3"/>' +
+                '<path d="M44 32 L48 12 L62 36 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M92 62 L98 50 L96 76 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M6 46 Q4 54 10 58 L24 54 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="3" stroke-linejoin="round"/>' +
+                '<path d="M30 58 Q54 70 80 66 Q52 64 30 58 Z" fill="#eaf4fb"/>' +
+                '<circle cx="22" cy="45" r="3.2" fill="#2d4a5e"/>' +
+                '<path d="M8 53 Q16 57 24 55" stroke="#2d4a5e" stroke-width="2.4" fill="none" stroke-linecap="round"/>'),
+
+            turtle: svg(
+                '<ellipse cx="24" cy="70" rx="11" ry="8" fill="#9ccf86" stroke="#5e8a4a" stroke-width="3"/>' +
+                '<ellipse cx="76" cy="70" rx="11" ry="8" fill="#9ccf86" stroke="#5e8a4a" stroke-width="3"/>' +
+                '<ellipse cx="78" cy="42" rx="15" ry="13" fill="#a9d994" stroke="#5e8a4a" stroke-width="3"/>' +
+                '<ellipse cx="46" cy="52" rx="34" ry="27" fill="#7fb86a" stroke="#4d7a3c" stroke-width="3"/>' +
+                '<path d="M46 25 L46 79 M14 46 L78 46 M16 60 L76 60" stroke="#4d7a3c" stroke-width="2.6" fill="none"/>' +
+                '<circle cx="84" cy="38" r="3" fill="#2f4a24"/>' +
+                '<path d="M86 48 Q90 50 92 47" stroke="#2f4a24" stroke-width="2.2" fill="none" stroke-linecap="round"/>'),
+
+            sloth: svg(
+                '<ellipse cx="50" cy="52" rx="31" ry="30" fill="#cdb292" stroke="#95765a" stroke-width="3"/>' +
+                '<ellipse cx="50" cy="58" rx="22" ry="20" fill="#eee0cb"/>' +
+                '<ellipse cx="37" cy="48" rx="10" ry="12" transform="rotate(-18 37 48)" fill="#8f6f52"/>' +
+                '<ellipse cx="63" cy="48" rx="10" ry="12" transform="rotate(18 63 48)" fill="#8f6f52"/>' +
+                '<circle cx="38" cy="49" r="4" fill="#33251a"/><circle cx="62" cy="49" r="4" fill="#33251a"/>' +
+                '<ellipse cx="50" cy="62" rx="6" ry="4.5" fill="#33251a"/>' +
+                '<path d="M42 70 Q50 76 58 70" stroke="#33251a" stroke-width="2.6" fill="none" stroke-linecap="round"/>'),
+
+            bee: svg(
+                '<ellipse cx="30" cy="34" rx="17" ry="13" transform="rotate(-24 30 34)" fill="#e8f4fb" stroke="#8fb7cd" stroke-width="3"/>' +
+                '<ellipse cx="70" cy="34" rx="17" ry="13" transform="rotate(24 70 34)" fill="#e8f4fb" stroke="#8fb7cd" stroke-width="3"/>' +
+                '<path d="M42 16 Q38 8 32 6 M58 16 Q62 8 68 6" stroke="#3b3320" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+                '<ellipse cx="50" cy="60" rx="25" ry="28" fill="#ffd54a" stroke="#c99a1e" stroke-width="3"/>' +
+                '<clipPath id="beeBody"><ellipse cx="50" cy="60" rx="25" ry="28"/></clipPath>' +
+                '<g clip-path="url(#beeBody)">' +
+                '<rect x="22" y="66" width="56" height="9" fill="#3b3320"/>' +
+                '<rect x="22" y="80" width="56" height="9" fill="#3b3320"/>' +
+                '</g>' +
+                '<circle cx="42" cy="52" r="3.6" fill="#3b3320"/><circle cx="58" cy="52" r="3.6" fill="#3b3320"/>' +
+                '<path d="M44 60 Q50 65 56 60" stroke="#3b3320" stroke-width="2.6" fill="none" stroke-linecap="round"/>')
+        };
+
+        /* ---------- every quiz lives in here ---------- */
+        /* to add another quiz later, just push a new object onto this list */
+        const QUIZZES = [
+            {
+                id: 'creature',
+                type: 'personality',
+                icon: 'bi-magic',
+                title: { en: 'Which Magical Creature Are You?', ko: '나는 어떤 마법 생물일까?' },
+                blurb: {
+                    en: '12 questions to uncover the magic hiding inside you.',
+                    ko: '12개의 질문으로 내 안에 숨은 마법을 찾아보세요.'
+                },
+
+                questions: [
+                    {
+                        q: { en: 'What motivates you most?', ko: '나를 가장 움직이게 하는 것은?' },
+                        options: [
+                            { t: { en: 'Having fun. I just want to enjoy myself.', ko: '재미! 그냥 즐기고 싶어요.' }, s: { fairy: 2, mermaid: 1 } },
+                            { t: { en: 'Competition. I want to win!', ko: '경쟁! 이기고 싶어요!' }, s: { dragon: 2, phoenix: 1 } },
+                            { t: { en: 'Learning, growing, and evolving. I want to be my best self.', ko: '배우고 성장하기! 최고의 내가 되고 싶어요.' }, s: { phoenix: 2, unicorn: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: "Choose a career you'd like to try:", ko: '해보고 싶은 직업을 골라보세요' },
+                        options: [
+                            { t: { en: 'Food critic', ko: '음식 평론가' }, s: { unicorn: 2 } },
+                            { t: { en: 'Circus performer', ko: '서커스 공연가' }, s: { fairy: 2, dragon: 1 } },
+                            { t: { en: 'Teacher', ko: '선생님' }, s: { phoenix: 2, unicorn: 1 } },
+                            { t: { en: 'Comedian', ko: '코미디언' }, s: { fairy: 2, mermaid: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: "Generally, you'd rather be:", ko: '보통 나는 이런 게 더 좋아요' },
+                        options: [
+                            { t: { en: 'In a crowd of strangers.', ko: '모르는 사람들 속에 있기' }, s: { dragon: 2, fairy: 1 } },
+                            { t: { en: 'With a group of friends.', ko: '친구들과 함께 있기' }, s: { fairy: 2, mermaid: 1 } },
+                            { t: { en: 'Hanging with just my bestie.', ko: '가장 친한 친구랑 단둘이' }, s: { mermaid: 2, unicorn: 1 } },
+                            { t: { en: 'Alone with my thoughts.', ko: '혼자 생각에 잠기기' }, s: { wolf: 2, phoenix: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'If you could super-charge one of your 5 senses, which would it be?', ko: '오감 중 하나를 엄청나게 강하게 만들 수 있다면?' },
+                        options: [
+                            { t: { en: 'Vision', ko: '시각' }, s: { unicorn: 2 } },
+                            { t: { en: 'Hearing', ko: '청각' }, s: { wolf: 2 } },
+                            { t: { en: 'Smell', ko: '후각' }, s: { wolf: 1, dragon: 1 } },
+                            { t: { en: 'Touch', ko: '촉각' }, s: { mermaid: 2 } },
+                            { t: { en: 'Taste', ko: '미각' }, s: { fairy: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: "You're the friend who's most likely to:", ko: '친구들 중에서 내가 가장 그럴 것 같은 일은?' },
+                        options: [
+                            { t: { en: 'Become famous.', ko: '유명해지기' }, s: { dragon: 2, fairy: 1 } },
+                            { t: { en: 'Disappear without a trace.', ko: '흔적도 없이 사라지기' }, s: { wolf: 2 } },
+                            { t: { en: 'Create an artistic masterpiece.', ko: '멋진 예술 작품 만들기' }, s: { mermaid: 2, unicorn: 1 } },
+                            { t: { en: 'Travel the world.', ko: '세계 여행하기' }, s: { phoenix: 2, fairy: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'You want to be more:', ko: '나는 더 이런 사람이 되고 싶어요' },
+                        options: [
+                            { t: { en: 'Curious', ko: '호기심 많은' }, s: { fairy: 2, phoenix: 1 } },
+                            { t: { en: 'Accepting', ko: '받아들일 줄 아는' }, s: { unicorn: 2 } },
+                            { t: { en: 'Patient', ko: '참을성 있는' }, s: { mermaid: 2 } },
+                            { t: { en: 'Bold', ko: '용감한' }, s: { dragon: 2, phoenix: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Choose one option:', ko: '하나만 고른다면?' },
+                        options: [
+                            { t: { en: 'Meet my idol/hero. I look up to them!', ko: '내 영웅을 만나기! 정말 존경해요!' }, s: { phoenix: 2, unicorn: 1 } },
+                            { t: { en: 'Go skydiving. I love a thrill!', ko: '스카이다이빙 하기! 짜릿한 게 좋아요!' }, s: { dragon: 2, fairy: 1 } },
+                            { t: { en: 'Get a tattoo. I want to make myself a work of art!', ko: '타투 하기! 나 자신을 작품으로 만들고 싶어요!' }, s: { mermaid: 2, wolf: 1 } },
+                            { t: { en: "Find love. I'm a hopeless romantic!", ko: '사랑 찾기! 저는 로맨틱한 사람이에요!' }, s: { unicorn: 2, mermaid: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'The worst thing someone can be is:', ko: '사람이 가질 수 있는 최악의 모습은?' },
+                        options: [
+                            { t: { en: 'Lazy', ko: '게으른' }, s: { phoenix: 2, dragon: 1 } },
+                            { t: { en: 'Ungrateful', ko: '고마움을 모르는' }, s: { unicorn: 2 } },
+                            { t: { en: 'Cruel', ko: '못된' }, s: { mermaid: 2 } },
+                            { t: { en: 'Clingy', ko: '너무 달라붙는' }, s: { wolf: 2, dragon: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Choose an element that speaks to you:', ko: '나와 어울리는 원소를 골라보세요' },
+                        options: [
+                            { t: { en: 'Water', ko: '물' }, s: { mermaid: 3 } },
+                            { t: { en: 'Earth', ko: '흙' }, s: { wolf: 3 } },
+                            { t: { en: 'Air', ko: '바람' }, s: { fairy: 2, unicorn: 1 } },
+                            { t: { en: 'Fire', ko: '불' }, s: { phoenix: 3, dragon: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: "What's the secret to a happy life?", ko: '행복한 삶의 비밀은?' },
+                        options: [
+                            { t: { en: 'Hard work', ko: '열심히 노력하기' }, s: { phoenix: 2, dragon: 1 } },
+                            { t: { en: 'Relaxation', ko: '푹 쉬기' }, s: { mermaid: 2, wolf: 1 } },
+                            { t: { en: 'Lots of friends', ko: '많은 친구' }, s: { fairy: 2, unicorn: 1 } },
+                            { t: { en: 'Money', ko: '돈' }, s: { dragon: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Which of these scares you the most?', ko: '이 중에 가장 무서운 것은?' },
+                        options: [
+                            { t: { en: 'Darkness', ko: '어둠' }, s: { unicorn: 2 } },
+                            { t: { en: 'Heights', ko: '높은 곳' }, s: { mermaid: 1, wolf: 1 } },
+                            { t: { en: 'Insects', ko: '벌레' }, s: { fairy: 2 } },
+                            { t: { en: 'People', ko: '사람' }, s: { wolf: 2, phoenix: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'How do you want to be seen?', ko: '사람들에게 어떻게 보이고 싶나요?' },
+                        options: [
+                            { t: { en: 'I want people to fear me.', ko: '나를 무서워했으면 좋겠어요.' }, s: { dragon: 3 } },
+                            { t: { en: 'I want people to love me.', ko: '나를 사랑했으면 좋겠어요.' }, s: { unicorn: 2, mermaid: 1, fairy: 1 } },
+                            { t: { en: 'I want people to leave me alone.', ko: '나를 내버려 뒀으면 좋겠어요.' }, s: { wolf: 3 } }
+                        ]
+                    }
+                ],
+
+                results: {
+                    unicorn: {
+                        name: { en: 'Unicorn', ko: '유니콘' },
+                        tagline: { en: 'Pure magic, through and through', ko: '어디부터 어디까지 순수한 마법' },
+                        desc: {
+                            en: 'You are pure magic! Kind, dreamy and a little bit rare. You look for the good in everybody, and just by being here you make the world a softer place.',
+                            ko: '당신은 그 자체로 마법이에요! 다정하고 꿈이 많고 조금은 특별하죠. 모두에게서 좋은 점을 찾아내고, 그저 함께 있는 것만으로 세상을 더 따뜻하게 만들어요.'
+                        },
+                        traits: {
+                            en: ['Kind-hearted', 'Dreamer', 'Sees the best in people'],
+                            ko: ['마음이 따뜻한', '꿈이 많은', '좋은 점을 보는']
+                        },
+                        art: 'horn',
+                        bg: 'linear-gradient(135deg, #f8c7d5, #d9c7f2)',
+                        color: '#c07f95'
+                    },
+                    dragon: {
+                        name: { en: 'Dragon', ko: '드래곤' },
+                        tagline: { en: 'Bold and impossible to ignore', ko: '절대 지나칠 수 없는 강렬함' },
+                        desc: {
+                            en: 'Fierce, brave and full of fire! You go straight after what you want and you are not scared of much. People notice the moment you walk into a room.',
+                            ko: '용감하고 뜨거운 불꽃 같아요! 원하는 것을 향해 곧장 달려가고 무서운 게 별로 없죠. 당신이 들어서는 순간 모두가 알아봐요.'
+                        },
+                        traits: {
+                            en: ['Brave', 'Confident', 'A born leader'],
+                            ko: ['용감한', '자신감 넘치는', '타고난 리더']
+                        },
+                        art: 'claw',
+                        bg: 'linear-gradient(135deg, #ff9a6b, #e8705f)',
+                        color: '#c4503f'
+                    },
+                    phoenix: {
+                        name: { en: 'Phoenix', ko: '불사조' },
+                        tagline: { en: 'Always rising, always growing', ko: '언제나 다시 날아오르는' },
+                        desc: {
+                            en: 'You are always growing! Every stumble just makes you stronger, and you come back brighter than before. Your determination lights up everyone around you.',
+                            ko: '당신은 늘 성장하고 있어요! 넘어질 때마다 더 강해지고, 전보다 더 환하게 다시 날아올라요. 당신의 끈기는 주변 사람들까지 밝혀줘요.'
+                        },
+                        traits: {
+                            en: ['Ambitious', 'Never gives up', 'Always improving'],
+                            ko: ['목표가 뚜렷한', '포기하지 않는', '늘 발전하는']
+                        },
+                        art: 'flame',
+                        bg: 'linear-gradient(135deg, #ffd98e, #ff9a6b)',
+                        color: '#d1762f'
+                    },
+                    mermaid: {
+                        name: { en: 'Mermaid', ko: '인어' },
+                        tagline: { en: 'Deep, calm and full of feeling', ko: '깊고 잔잔하고 감성 가득한' },
+                        desc: {
+                            en: 'Artistic and gentle, with feelings as deep as the sea. You love beauty and calm places, and the friends closest to you know just how big your heart is.',
+                            ko: '예술적이고 다정하며, 바다처럼 깊은 마음을 가졌어요. 아름답고 고요한 곳을 좋아하고, 가까운 친구들은 당신의 마음이 얼마나 넓은지 알고 있어요.'
+                        },
+                        traits: {
+                            en: ['Creative', 'Gentle', 'Loyal to close friends'],
+                            ko: ['창의적인', '다정한', '친구에게 진심인']
+                        },
+                        art: 'tail',
+                        bg: 'linear-gradient(135deg, #bfe3fa, #c9f5e9)',
+                        color: '#4c93b8'
+                    },
+                    fairy: {
+                        name: { en: 'Fairy', ko: '요정' },
+                        tagline: { en: 'Playful and full of sparkle', ko: '장난기 가득 반짝반짝' },
+                        desc: {
+                            en: 'Curious, playful and sparkling with energy! You turn ordinary days into little adventures, and everybody smiles when you show up.',
+                            ko: '호기심 많고 장난기 가득하고 에너지가 반짝여요! 평범한 하루도 작은 모험으로 바꾸고, 당신이 나타나면 모두가 웃어요.'
+                        },
+                        traits: {
+                            en: ['Playful', 'Curious', 'Brings the fun'],
+                            ko: ['장난기 많은', '호기심 많은', '즐거움을 주는']
+                        },
+                        art: 'wings',
+                        bg: 'linear-gradient(135deg, #e2d4f7, #ffd6ea)',
+                        color: '#a888d6'
+                    },
+                    wolf: {
+                        name: { en: 'Wolf', ko: '늑대' },
+                        tagline: { en: 'Independent and quietly strong', ko: '조용하지만 단단한' },
+                        desc: {
+                            en: 'Independent and quietly strong. You do not need a crowd to feel sure of yourself, and the people you do let in are kept close for life.',
+                            ko: '독립적이고 조용히 강해요. 많은 사람이 없어도 흔들리지 않고, 한번 마음을 준 사람은 오래오래 곁에 두죠.'
+                        },
+                        traits: {
+                            en: ['Independent', 'Thoughtful', 'Fiercely loyal'],
+                            ko: ['독립적인', '사려 깊은', '의리 있는']
+                        },
+                        art: 'paw',
+                        bg: 'linear-gradient(135deg, #c9d2de, #aab6c7)',
+                        color: '#5f6b7c'
+                    }
+                }
+            },
+
+            {
+                id: 'animals',
+                type: 'trivia',
+                icon: 'bi-tree-fill',
+                title: { en: 'Amazing Animal Trivia', ko: '신기한 동물 퀴즈' },
+                blurb: {
+                    en: '12 questions about the animal kingdom. How many can you get?',
+                    ko: '동물 왕국에 대한 12개의 질문! 몇 개나 맞힐 수 있나요?'
+                },
+
+                questions: [
+                    {
+                        q: { en: 'Which of these animals is the largest land animal?', ko: '다음 중 육지에서 가장 큰 동물은?' },
+                        options: [
+                            { en: 'Elephant', ko: '코끼리' }, { en: 'Giraffe', ko: '기린' },
+                            { en: 'Hippopotamus', ko: '하마' }, { en: 'Rhinoceros', ko: '코뿔소' }
+                        ],
+                        answer: 0, art: 'elephant',
+                        fact: {
+                            en: 'African elephants can weigh 6 tonnes - about the same as four cars!',
+                            ko: '아프리카코끼리는 6톤까지 나가요. 자동차 네 대와 비슷하죠!'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals is an apex predator?', ko: '다음 중 최상위 포식자는?' },
+                        options: [
+                            { en: 'Sharks', ko: '상어' }, { en: 'Coyotes', ko: '코요테' },
+                            { en: 'Rhinoceroses', ko: '코뿔소' }, { en: 'Blue whales', ko: '흰긴수염고래' }
+                        ],
+                        answer: 0, art: 'shark',
+                        fact: {
+                            en: 'An apex predator sits right at the top of the food chain - nothing hunts it.',
+                            ko: '최상위 포식자는 먹이사슬의 가장 꼭대기에 있어요. 아무도 그들을 사냥하지 않죠.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which sea creature has 3 hearts?', ko: '심장이 3개인 바다 생물은?' },
+                        options: [
+                            { en: 'Octopus', ko: '문어' }, { en: 'Seahorse', ko: '해마' },
+                            { en: 'Sea turtle', ko: '바다거북' }, { en: 'Shark', ko: '상어' }
+                        ],
+                        answer: 0, art: 'octopus',
+                        fact: {
+                            en: 'Two hearts pump blood to the gills and one pumps it round the body. Their blood is blue!',
+                            ko: '두 개는 아가미로, 하나는 온몸으로 피를 보내요. 게다가 피가 파란색이에요!'
+                        }
+                    },
+                    {
+                        q: { en: 'Which species of penguin is the biggest?', ko: '가장 큰 펭귄 종류는?' },
+                        options: [
+                            { en: 'Emperor penguins', ko: '황제펭귄' }, { en: 'King penguins', ko: '킹펭귄' },
+                            { en: 'African penguins', ko: '아프리카펭귄' }, { en: 'Adelie penguins', ko: '아델리펭귄' }
+                        ],
+                        answer: 0, art: 'penguin',
+                        fact: {
+                            en: 'Emperor penguins grow up to 1.2 metres tall - taller than a lot of kids!',
+                            ko: '황제펭귄은 키가 1.2미터까지 자라요. 어린이보다 큰 경우도 많아요!'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals is the fastest land animal in the world?', ko: '세계에서 가장 빠른 육지 동물은?' },
+                        options: [
+                            { en: 'Cheetah', ko: '치타' }, { en: 'Ostrich', ko: '타조' },
+                            { en: 'Tiger', ko: '호랑이' }, { en: 'Lion', ko: '사자' }
+                        ],
+                        answer: 0, art: 'cheetah',
+                        fact: {
+                            en: 'Cheetahs hit 120 km/h, but they can only keep it up for about 30 seconds.',
+                            ko: '치타는 시속 120킬로미터로 달리지만 30초 정도밖에 버티지 못해요.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals can be found in the wild in India?', ko: '다음 중 인도의 야생에서 볼 수 있는 동물은?' },
+                        options: [
+                            { en: 'Tiger', ko: '호랑이' }, { en: 'Polar bear', ko: '북극곰' },
+                            { en: 'Platypus', ko: '오리너구리' }, { en: 'Cheetah', ko: '치타' }
+                        ],
+                        answer: 0, art: 'tiger',
+                        fact: {
+                            en: 'About 70% of all the wild tigers in the world live in India.',
+                            ko: '전 세계 야생 호랑이의 약 70%가 인도에 살고 있어요.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals has black skin?', ko: '다음 중 피부가 검은 동물은?' },
+                        hint: { en: 'This is a bit of a trick question.', ko: '조금 함정이 있는 질문이에요.' },
+                        options: [
+                            { en: 'Polar bears', ko: '북극곰' }, { en: 'Alligator', ko: '악어' },
+                            { en: 'Jellyfish', ko: '해파리' }, { en: 'Lions', ko: '사자' }
+                        ],
+                        answer: 0, art: 'polarbear',
+                        fact: {
+                            en: 'Polar bear fur is see-through, not white, and the skin underneath is black to soak up the sun.',
+                            ko: '북극곰의 털은 하얀 게 아니라 투명해요. 그 아래 피부는 햇빛을 모으려고 까맣답니다.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals holds hands while sleeping?', ko: '잘 때 손을 잡는 동물은?' },
+                        options: [
+                            { en: 'Otters', ko: '수달' }, { en: 'Monkeys', ko: '원숭이' },
+                            { en: 'Pandas', ko: '판다' }, { en: 'Badgers', ko: '오소리' }
+                        ],
+                        answer: 0, art: 'otter',
+                        fact: {
+                            en: 'Sea otters hold paws while they sleep so they do not float away from each other.',
+                            ko: '해달은 잠자는 동안 서로 떠내려가지 않으려고 손을 꼭 잡아요.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which sea animals have individual names that they use for each other?', ko: '서로를 부르는 이름이 있는 바다 동물은?' },
+                        hint: { en: "They're also known for sleeping with one eye open!", ko: '한쪽 눈을 뜨고 자는 걸로도 유명해요!' },
+                        options: [
+                            { en: 'Dolphins', ko: '돌고래' }, { en: 'Whales', ko: '고래' },
+                            { en: 'Turtles', ko: '거북' }, { en: 'Jellyfish', ko: '해파리' }
+                        ],
+                        answer: 0, art: 'dolphin',
+                        fact: {
+                            en: 'Every dolphin has its own signature whistle, and the others use it like a name.',
+                            ko: '돌고래마다 자기만의 휘파람 소리가 있고, 친구들은 그걸 이름처럼 불러요.'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these animals does not have teeth?', ko: '다음 중 이빨이 없는 동물은?' },
+                        hint: { en: "They've also been on Earth for over 200 million years.", ko: '2억 년 넘게 지구에 살고 있어요.' },
+                        options: [
+                            { en: 'Turtles', ko: '거북' }, { en: 'Snails', ko: '달팽이' },
+                            { en: 'Beavers', ko: '비버' }, { en: 'Narwhals', ko: '일각고래' }
+                        ],
+                        answer: 0, art: 'turtle',
+                        fact: {
+                            en: 'Turtles use a sharp beak instead of teeth, and they are older than the dinosaurs!',
+                            ko: '거북은 이빨 대신 날카로운 부리를 써요. 공룡보다도 먼저 지구에 있었답니다!'
+                        }
+                    },
+                    {
+                        q: { en: 'Which land animal can hold their breath longer than dolphins?', ko: '돌고래보다 숨을 오래 참을 수 있는 육지 동물은?' },
+                        hint: { en: "They're also faster in water than on land!", ko: '땅에서보다 물에서 더 빨라요!' },
+                        options: [
+                            { en: 'Sloth', ko: '나무늘보' }, { en: 'Elephant', ko: '코끼리' },
+                            { en: 'Badger', ko: '오소리' }, { en: 'Lemur', ko: '여우원숭이' }
+                        ],
+                        answer: 0, art: 'sloth',
+                        fact: {
+                            en: 'A sloth can hold its breath for 40 minutes. A dolphin only manages about 10!',
+                            ko: '나무늘보는 40분이나 숨을 참을 수 있어요. 돌고래는 10분 정도랍니다!'
+                        }
+                    },
+                    {
+                        q: { en: 'Which of these insects can recognize human faces?', ko: '사람 얼굴을 알아볼 수 있는 곤충은?' },
+                        hint: { en: "They're also able to solve puzzles!", ko: '퍼즐도 풀 수 있어요!' },
+                        options: [
+                            { en: 'Bees', ko: '꿀벌' }, { en: 'Beetles', ko: '딱정벌레' },
+                            { en: 'Ladybugs', ko: '무당벌레' }, { en: 'Ants', ko: '개미' }
+                        ],
+                        answer: 0, art: 'bee',
+                        fact: {
+                            en: 'Bees can learn and remember human faces, and they can work out simple puzzles too.',
+                            ko: '꿀벌은 사람 얼굴을 기억할 수 있고, 간단한 퍼즐도 풀 수 있어요.'
+                        }
+                    }
+                ],
+
+                /* what you get told at the end, depending on your score */
+                ranks: [
+                    {
+                        min: 12, art: 'elephant',
+                        name: { en: 'Animal Genius!', ko: '동물 천재!' },
+                        desc: { en: 'A perfect score! You know the animal kingdom inside out.', ko: '만점이에요! 동물 왕국을 완벽하게 알고 있네요.' },
+                        bg: 'linear-gradient(135deg, #ffd54a, #ffb347)', color: '#c98a1e'
+                    },
+                    {
+                        min: 9, art: 'dolphin',
+                        name: { en: 'Animal Expert!', ko: '동물 박사!' },
+                        desc: { en: 'Brilliant work! You really know your animals.', ko: '훌륭해요! 동물에 대해 정말 잘 알고 있네요.' },
+                        bg: 'linear-gradient(135deg, #bfe3fa, #9fc3dd)', color: '#4f7b9c'
+                    },
+                    {
+                        min: 6, art: 'otter',
+                        name: { en: 'Animal Explorer!', ko: '동물 탐험가!' },
+                        desc: { en: 'Nice going! You know plenty, and there is still more to discover.', ko: '잘했어요! 많이 알고 있고, 알아갈 것도 아직 많아요.' },
+                        bg: 'linear-gradient(135deg, #c9f0c9, #9ccf86)', color: '#5e8a4a'
+                    },
+                    {
+                        min: 0, art: 'turtle',
+                        name: { en: 'Animal Friend!', ko: '동물 친구!' },
+                        desc: { en: 'Good try! Every animal fact you just read is one you now know.', ko: '잘 도전했어요! 방금 읽은 동물 이야기는 이제 전부 내 지식이에요.' },
+                        bg: 'linear-gradient(135deg, #f8c7d5, #e9a8d4)', color: '#b86aa0'
+                    }
+                ]
+            },
+
+            {
+                id: 'sorting',
+                type: 'personality',
+                icon: 'bi-mortarboard-fill',
+                title: { en: 'The Sorting Ceremony', ko: '기숙사 배정식' },
+                blurb: {
+                    en: 'Sit on the stool, let the hat decide. Which house claims you?',
+                    ko: '의자에 앉으면 모자가 결정해요. 어느 기숙사가 당신을 부를까요?'
+                },
+
+                questions: [
+                    {
+                        q: { en: 'A classmate is being picked on in the corridor. What do you do?', ko: '복도에서 친구가 괴롭힘을 당하고 있어요. 어떻게 할까요?' },
+                        options: [
+                            { t: { en: 'Step in front of them and tell the bully to stop.', ko: '앞을 막아서고 그만하라고 말해요.' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Take them somewhere quiet and stay with them.', ko: '조용한 곳으로 데려가서 곁에 있어 줘요.' }, s: { hufflepuff: 2, gryffindor: 1 } },
+                            { t: { en: 'Fetch a teacher who will actually deal with it.', ko: '제대로 해결해 줄 선생님을 데려와요.' }, s: { ravenclaw: 2, hufflepuff: 1 } },
+                            { t: { en: 'Say nothing, but remember exactly who did it.', ko: '아무 말도 안 하지만, 누가 그랬는지 똑똑히 기억해요.' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'You find a door that has been locked for a hundred years. You...', ko: '백 년 동안 잠겨 있던 문을 발견했어요. 당신은...' },
+                        options: [
+                            { t: { en: 'Try the handle straight away.', ko: '바로 손잡이를 돌려봐요.' }, s: { gryffindor: 2, slytherin: 1 } },
+                            { t: { en: 'Leave it. Locked usually means locked for a reason.', ko: '그냥 둬요. 잠겨 있는 데는 이유가 있겠죠.' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Read everything you can find about that door first.', ko: '그 문에 대한 자료를 먼저 다 찾아 읽어요.' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Work out who has the key, and become their friend.', ko: '열쇠를 가진 사람을 알아내고 친해져요.' }, s: { slytherin: 2, ravenclaw: 1 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'A wand chooses you. Which one?', ko: '지팡이가 당신을 선택했어요. 어떤 지팡이인가요?' },
+                        options: [
+                            { t: { en: 'Scarlet oak, springy and warm.', ko: '붉은 참나무, 탄력 있고 따뜻한 지팡이' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Honey willow, steady and kind.', ko: '꿀빛 버드나무, 든든하고 다정한 지팡이' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Dark walnut, slim and precise.', ko: '짙은 호두나무, 가늘고 정확한 지팡이' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Polished yew, cool to the touch.', ko: '윤이 나는 주목, 서늘한 지팡이' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'What do you want your magic to be known for?', ko: '당신의 마법이 어떤 것으로 유명해지면 좋겠나요?' },
+                        options: [
+                            { t: { en: 'Doing something nobody else dared try.', ko: '아무도 감히 하지 못한 일을 해낸 것' }, s: { gryffindor: 2, slytherin: 1 } },
+                            { t: { en: 'Helping people when they needed it most.', ko: '가장 필요할 때 사람들을 도운 것' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Discovering something nobody knew.', ko: '아무도 몰랐던 것을 발견한 것' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Taking you exactly where you want to go.', ko: '원하는 자리까지 정확히 데려다준 것' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'It is midnight and something is moving in the common room. You...', ko: '한밤중, 휴게실에서 무언가 움직이는 소리가 나요. 당신은...' },
+                        options: [
+                            { t: { en: 'Grab your wand and go and look.', ko: '지팡이를 들고 보러 가요.' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Wake a friend so nobody goes alone.', ko: '친구를 깨워요. 혼자 가면 안 되니까요.' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Listen carefully and work out what it is first.', ko: '먼저 귀 기울여 무엇인지 알아내요.' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Stay perfectly still and watch.', ko: '가만히 숨죽이고 지켜봐요.' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Your greatest fear is:', ko: '당신이 가장 두려워하는 것은?' },
+                        options: [
+                            { t: { en: 'Being a coward when it really counted.', ko: '중요한 순간에 겁먹은 내 모습' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Someone you love getting hurt.', ko: '사랑하는 사람이 다치는 것' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Not knowing the answer.', ko: '답을 모르는 것' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Turning out completely ordinary.', ko: '완전히 평범해지는 것' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'A teacher offers extra credit. You...', ko: '선생님이 추가 점수 과제를 주셨어요. 당신은...' },
+                        options: [
+                            { t: { en: 'Take the hardest option on the list.', ko: '목록에서 가장 어려운 걸 골라요.' }, s: { gryffindor: 2, slytherin: 1 } },
+                            { t: { en: 'Take it, and help a friend with theirs too.', ko: '과제를 하면서 친구 것도 도와줘요.' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Ask if you can pick your own topic instead.', ko: '주제를 직접 정해도 되는지 물어봐요.' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Ask how many points it is worth first.', ko: '몇 점짜리인지부터 물어봐요.' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Which would you rather be?', ko: '어느 쪽이 더 되고 싶나요?' },
+                        options: [
+                            { t: { en: 'Fearless', ko: '두려움 없는 사람' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Trusted', ko: '믿음직한 사람' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Clever', ko: '똑똑한 사람' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Powerful', ko: '강한 사람' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Your team is losing badly and you are the captain. You...', ko: '당신이 주장인데 팀이 크게 지고 있어요. 당신은...' },
+                        options: [
+                            { t: { en: 'Change the plan and lead the charge yourself.', ko: '작전을 바꾸고 직접 앞장서요.' }, s: { gryffindor: 2 } },
+                            { t: { en: 'Tell everyone you are proud of them and keep going.', ko: '모두가 자랑스럽다고 말하고 끝까지 가요.' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'Study what the other team keeps doing and counter it.', ko: '상대 팀의 패턴을 읽고 맞받아쳐요.' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'Find their one weakness and aim everything at it.', ko: '약점 하나를 찾아 거기에 전부 집중해요.' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Pick a place in the castle:', ko: '성 안에서 한 곳을 고른다면?' },
+                        options: [
+                            { t: { en: 'The top of the tallest tower', ko: '가장 높은 탑 꼭대기' }, s: { gryffindor: 2 } },
+                            { t: { en: 'The warm kitchens', ko: '따뜻한 주방' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'The oldest shelf in the library', ko: '도서관의 가장 오래된 책장' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'A quiet passage nobody else has found', ko: '아무도 모르는 조용한 비밀 통로' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'Your friends would say you are the one who...', ko: '친구들은 당신을 이렇게 말할 거예요' },
+                        options: [
+                            { t: { en: 'says "let\'s do it" first.', ko: '제일 먼저 "해보자"라고 하는 사람' }, s: { gryffindor: 2 } },
+                            { t: { en: 'always turns up.', ko: '언제나 곁에 있어 주는 사람' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'knows the answer.', ko: '답을 아는 사람' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'already has a plan.', ko: '이미 계획이 있는 사람' }, s: { slytherin: 2 } }
+                        ]
+                    },
+                    {
+                        q: { en: 'A hundred years from now, you want to be remembered as...', ko: '백 년 뒤, 당신은 어떻게 기억되고 싶나요?' },
+                        options: [
+                            { t: { en: 'A hero.', ko: '영웅으로' }, s: { gryffindor: 2 } },
+                            { t: { en: 'A good person.', ko: '좋은 사람으로' }, s: { hufflepuff: 2 } },
+                            { t: { en: 'A great mind.', ko: '위대한 천재로' }, s: { ravenclaw: 2 } },
+                            { t: { en: 'A legend.', ko: '전설로' }, s: { slytherin: 2 } }
+                        ]
+                    }
+                ],
+
+                results: {
+                    gryffindor: {
+                        name: { en: 'Gryffindor', ko: '그리핀도르' },
+                        tagline: { en: 'Brave at heart', ko: '용감한 마음' },
+                        desc: {
+                            en: 'You lead with courage. When something needs doing and everyone else is staring at their shoes, you are the one who steps forward. You would rather try and get it wrong than never try at all.',
+                            ko: '당신은 용기로 앞장서요. 누군가 나서야 하는데 모두가 눈치만 볼 때, 한 걸음 내딛는 사람이 바로 당신이에요. 아예 해보지 않는 것보다 해보고 틀리는 쪽을 택하죠.'
+                        },
+                        traits: {
+                            en: ['Brave', 'Daring', 'Stands up for people'],
+                            ko: ['용감한', '대담한', '편이 되어 주는']
+                        },
+                        art: 'lion',
+                        bg: 'linear-gradient(135deg, #f0a24b, #e8705f)',
+                        color: '#b4502f'
+                    },
+                    hufflepuff: {
+                        name: { en: 'Hufflepuff', ko: '후플푸프' },
+                        tagline: { en: 'Loyal, patient and true', ko: '충실하고 다정한' },
+                        desc: {
+                            en: 'You are the friend everybody counts on. You work hard without needing anyone to notice, you play fair even when it costs you, and you never leave anybody behind.',
+                            ko: '당신은 모두가 믿고 기대는 친구예요. 알아주지 않아도 묵묵히 노력하고, 손해를 보더라도 정정당당하게 하고, 누구도 뒤에 두고 가지 않아요.'
+                        },
+                        traits: {
+                            en: ['Loyal', 'Kind', 'Hard-working'],
+                            ko: ['의리 있는', '다정한', '성실한']
+                        },
+                        art: 'badger',
+                        bg: 'linear-gradient(135deg, #ffd54a, #e8b84b)',
+                        color: '#a67c14'
+                    },
+                    ravenclaw: {
+                        name: { en: 'Ravenclaw', ko: '래번클로' },
+                        tagline: { en: 'Wit beyond measure', ko: '끝없는 지혜' },
+                        desc: {
+                            en: 'Your mind never switches off. You collect ideas the way other people collect sweets, you ask the question nobody else thought of, and you would happily stay up all night to finish understanding something.',
+                            ko: '당신의 머리는 쉬는 법이 없어요. 다른 사람이 사탕을 모으듯 아이디어를 모으고, 아무도 생각 못 한 질문을 던지고, 무언가를 이해하려고 밤을 새워도 즐겁죠.'
+                        },
+                        traits: {
+                            en: ['Clever', 'Curious', 'Creative'],
+                            ko: ['똑똑한', '호기심 많은', '창의적인']
+                        },
+                        art: 'eagle',
+                        bg: 'linear-gradient(135deg, #9fc3dd, #6f9fc4)',
+                        color: '#3f6d8a'
+                    },
+                    slytherin: {
+                        name: { en: 'Slytherin', ko: '슬리데린' },
+                        tagline: { en: 'Ambitious and clever', ko: '야망 있고 영리한' },
+                        desc: {
+                            en: 'You know what you want and you work out how to get there. You read people well, you are patient when patience pays, and you are fiercely protective of the few you truly let in.',
+                            ko: '당신은 원하는 것을 알고, 거기에 닿는 길을 찾아내요. 사람을 잘 읽고, 기다려야 할 때는 기다리고, 마음을 연 몇 안 되는 사람은 끝까지 지켜요.'
+                        },
+                        traits: {
+                            en: ['Ambitious', 'Determined', 'Resourceful'],
+                            ko: ['야망 있는', '끈기 있는', '지혜로운']
+                        },
+                        art: 'snake',
+                        bg: 'linear-gradient(135deg, #9ccf86, #5e9a6a)',
+                        color: '#3f6d4a'
+                    }
+                }
+            }
+        ];
+
+        const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+        let currentQuizId = null;
+        let questionIndex = 0;
+        let answers = [];           // which option was picked for each question
+        let triviaScore = 0;        // trivia only: how many are right so far
+        let answeredThis = false;   // trivia only: has this question been answered
+        let optionOrders = [];      // trivia only: the shuffled order of each question
+
+        function quizById(id) {
+            return QUIZZES.filter(function (q) { return q.id === id; })[0];
+        }
+
+        /* ---------- the menu of quizzes ---------- */
+        function showMenu() {
+            currentQuizId = null;
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+
+            const menu = document.getElementById('menu-view');
+            menu.classList.remove('hidden');
+            menu.innerHTML = '';
+
+            QUIZZES.forEach(function (quiz) {
+                const card = document.createElement('button');
+                card.className = 'quiz-card';
+                card.onclick = function () { startQuiz(quiz.id); };
+                card.innerHTML =
+                    '<i class="bi ' + quiz.icon + '"></i>' +
+                    '<h2>' + quiz.title[currentLang] + '</h2>' +
+                    '<p>' + quiz.blurb[currentLang] + '</p>';
+                menu.appendChild(card);
+            });
+
+            /* a friendly placeholder so there is room to grow */
+            const soon = document.createElement('div');
+            soon.className = 'quiz-card soon';
+            soon.innerHTML =
+                '<i class="bi bi-three-dots"></i>' +
+                '<h2>' + (currentLang === 'en' ? 'More quizzes coming soon!' : '더 많은 퀴즈가 곧 나와요!') + '</h2>' +
+                '<p>' + (currentLang === 'en' ? 'I am making new ones.' : '새로운 퀴즈를 만들고 있어요.') + '</p>';
+            menu.appendChild(soon);
+        }
+
+        /* ---------- asking the questions ---------- */
+        function startQuiz(id) {
+            currentQuizId = id;
+            questionIndex = 0;
+            answers = [];
+            triviaScore = 0;
+            answeredThis = false;
+
+            const quiz = quizById(id);
+            /* trivia answers are all written first in the list, so mix them up */
+            if (quiz.type === 'trivia') shuffleOptions(quiz);
+
+            document.getElementById('menu-view').classList.add('hidden');
+            document.getElementById('result-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function shuffleOptions(quiz) {
+            optionOrders = quiz.questions.map(function (q) {
+                const order = q.options.map(function (_, i) { return i; });
+                for (let i = order.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    const tmp = order[i];
+                    order[i] = order[j];
+                    order[j] = tmp;
+                }
+                return order;
+            });
+        }
+
+        function renderQuestion() {
+            const quiz = quizById(currentQuizId);
+            const total = quiz.questions.length;
+            const question = quiz.questions[questionIndex];
+            const trivia = quiz.type === 'trivia';
+
+            let progress = currentLang === 'en'
+                ? 'Question ' + (questionIndex + 1) + ' of ' + total
+                : total + '개 중 ' + (questionIndex + 1) + '번째 질문';
+            if (trivia) {
+                progress += currentLang === 'en'
+                    ? '   ·   Score ' + triviaScore
+                    : '   ·   점수 ' + triviaScore;
+            }
+            document.getElementById('progress-text').textContent = progress;
+            document.getElementById('progress-fill').style.width =
+                (questionIndex / total * 100) + '%';
+            document.getElementById('question-text').textContent = question.q[currentLang];
+
+            /* the little hint some trivia questions come with */
+            const hintEl = document.getElementById('question-hint');
+            if (trivia && question.hint) {
+                hintEl.textContent = '💡 ' + question.hint[currentLang];
+                hintEl.classList.remove('hidden');
+            } else {
+                hintEl.classList.add('hidden');
+            }
+
+            const box = document.getElementById('options');
+            box.innerHTML = '';
+            const order = trivia ? optionOrders[questionIndex] : null;
+            const shown = trivia
+                ? order.map(function (i) { return question.options[i]; })
+                : question.options;
+
+            shown.forEach(function (opt, i) {
+                const btn = document.createElement('button');
+                btn.className = 'option';
+                btn.onclick = function () { chooseOption(i); };
+                const label = trivia ? opt[currentLang] : opt.t[currentLang];
+                btn.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span>' + label + '</span>';
+                box.appendChild(btn);
+            });
+
+            document.getElementById('reveal').classList.add('hidden');
+            answeredThis = false;
+
+            const backBtn = document.getElementById('back-question');
+            backBtn.textContent = currentLang === 'en' ? '← Previous question' : '← 이전 질문';
+            /* in trivia you cannot go back and change a scored answer */
+            backBtn.style.display = (trivia || questionIndex === 0) ? 'none' : 'inline-block';
+        }
+
+        function chooseOption(optionIndex) {
+            const quiz = quizById(currentQuizId);
+
+            if (quiz.type === 'trivia') {
+                if (answeredThis) return;        // one go per question
+                answeredThis = true;
+                revealAnswer(optionIndex);
+                return;
+            }
+
+            answers[questionIndex] = optionIndex;
+            if (questionIndex < quiz.questions.length - 1) {
+                questionIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        /* ---------- trivia: show whether they got it right ---------- */
+        function revealAnswer(pickedPosition) {
+            const quiz = quizById(currentQuizId);
+            const question = quiz.questions[questionIndex];
+            const order = optionOrders[questionIndex];
+            const correctPosition = order.indexOf(question.answer);
+            const gotIt = pickedPosition === correctPosition;
+
+            if (gotIt) triviaScore++;
+            answers[questionIndex] = gotIt;
+
+            /* colour the buttons in and stop any more clicking */
+            const buttons = document.getElementById('options').children;
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.add('locked');
+                if (i === correctPosition) buttons[i].classList.add('correct');
+                else if (i === pickedPosition) buttons[i].classList.add('wrong');
+            }
+
+            document.getElementById('reveal-art').innerHTML = ANIMALS[question.art] || '';
+
+            const verdict = document.getElementById('reveal-verdict');
+            if (gotIt) {
+                verdict.textContent = currentLang === 'en' ? 'Correct! 🎉' : '정답이에요! 🎉';
+                verdict.style.color = '#4e9c3c';
+            } else {
+                const right = question.options[question.answer][currentLang];
+                verdict.textContent = currentLang === 'en'
+                    ? 'The answer is ' + right
+                    : '정답은 ' + right + '이에요';
+                verdict.style.color = '#d4705f';
+            }
+
+            document.getElementById('reveal-fact').textContent = question.fact[currentLang];
+
+            const last = questionIndex === quiz.questions.length - 1;
+            document.getElementById('next-question').textContent = currentLang === 'en'
+                ? (last ? 'See my score →' : 'Next question →')
+                : (last ? '내 점수 보기 →' : '다음 질문 →');
+
+            document.getElementById('reveal').classList.remove('hidden');
+            document.getElementById('progress-text').textContent = currentLang === 'en'
+                ? 'Question ' + (questionIndex + 1) + ' of ' + quiz.questions.length + '   ·   Score ' + triviaScore
+                : quiz.questions.length + '개 중 ' + (questionIndex + 1) + '번째 질문   ·   점수 ' + triviaScore;
+        }
+
+        function nextTriviaQuestion() {
+            const quiz = quizById(currentQuizId);
+            if (questionIndex < quiz.questions.length - 1) {
+                questionIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function previousQuestion() {
+            if (questionIndex > 0) {
+                questionIndex--;
+                renderQuestion();
+            }
+        }
+
+        /* ---------- working out the answer ---------- */
+        function tallyScores() {
+            const quiz = quizById(currentQuizId);
+            const totals = {};
+            Object.keys(quiz.results).forEach(function (key) { totals[key] = 0; });
+
+            answers.forEach(function (optionIndex, qi) {
+                const points = quiz.questions[qi].options[optionIndex].s;
+                Object.keys(points).forEach(function (key) {
+                    totals[key] += points[key];
+                });
+            });
+            return totals;
+        }
+
+        function showResult() {
+            const quiz = quizById(currentQuizId);
+
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('result-view').classList.remove('hidden');
+            document.getElementById('again-btn').textContent =
+                currentLang === 'en' ? 'Take it again' : '다시 하기';
+            document.getElementById('menu-btn').textContent =
+                currentLang === 'en' ? 'All quizzes' : '퀴즈 목록';
+
+            if (quiz.type === 'trivia') {
+                showTriviaResult(quiz);
+                return;
+            }
+
+            showPersonalityResult(quiz);
+        }
+
+        /* ---------- trivia: your score and a rank ---------- */
+        function showTriviaResult(quiz) {
+            const total = quiz.questions.length;
+            const rank = quiz.ranks.filter(function (r) { return triviaScore >= r.min; })[0];
+
+            const badge = document.getElementById('badge');
+            badge.style.background = rank.bg;
+            badge.innerHTML = ANIMALS[rank.art];
+
+            const nameEl = document.getElementById('result-name');
+            nameEl.innerHTML = '<span id="result-score">' + triviaScore + ' / ' + total + '</span>';
+            nameEl.style.color = rank.color;
+
+            const tagline = document.getElementById('result-tagline');
+            tagline.textContent = rank.name[currentLang];
+            tagline.style.color = rank.color;
+
+            document.getElementById('result-desc').textContent = rank.desc[currentLang];
+
+            /* a little row showing which ones were right */
+            const traitBox = document.getElementById('result-traits');
+            traitBox.innerHTML = '';
+            answers.forEach(function (right, i) {
+                const chip = document.createElement('span');
+                chip.className = 'trait';
+                chip.textContent = (right ? '✓ ' : '✗ ') + (i + 1);
+                chip.style.backgroundColor = right ? '#e4f7e2' : '#fde8e6';
+                chip.style.color = right ? '#3f7a32' : '#a8402f';
+                traitBox.appendChild(chip);
+            });
+
+            document.getElementById('runner-up').textContent = currentLang === 'en'
+                ? 'Tip: the answers move around every time you play!'
+                : '팁: 할 때마다 답의 순서가 바뀌어요!';
+        }
+
+        /* ---------- personality: add up the points ---------- */
+        function showPersonalityResult(quiz) {
+            const totals = tallyScores();
+
+            /* sort highest first; the winner is the top one */
+            const ranked = Object.keys(totals).sort(function (a, b) { return totals[b] - totals[a]; });
+            const winner = quiz.results[ranked[0]];
+            const second = quiz.results[ranked[1]];
+
+            const badge = document.getElementById('badge');
+            badge.style.background = winner.bg;
+            badge.innerHTML = ART[winner.art];
+
+            const nameEl = document.getElementById('result-name');
+            nameEl.textContent = (currentLang === 'en' ? 'You are a ' : '당신은 ') +
+                winner.name[currentLang] + (currentLang === 'en' ? '!' : '!');
+            nameEl.style.color = winner.color;
+
+            document.getElementById('result-tagline').textContent = winner.tagline[currentLang];
+            document.getElementById('result-desc').textContent = winner.desc[currentLang];
+
+            const traitBox = document.getElementById('result-traits');
+            traitBox.innerHTML = '';
+            winner.traits[currentLang].forEach(function (t) {
+                const chip = document.createElement('span');
+                chip.className = 'trait';
+                chip.textContent = t;
+                traitBox.appendChild(chip);
+            });
+
+            document.getElementById('runner-up').textContent = currentLang === 'en'
+                ? 'There is a little bit of ' + second.name.en + ' in you too.'
+                : '당신 안에는 ' + second.name.ko + '의 모습도 조금 있어요.';
+
+            document.getElementById('again-btn').textContent =
+                currentLang === 'en' ? 'Take it again' : '다시 하기';
+            document.getElementById('menu-btn').textContent =
+                currentLang === 'en' ? 'All quizzes' : '퀴즈 목록';
+        }
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent =
+                currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+
+            /* redraw whatever is on screen, in the new language */
+            if (!document.getElementById('result-view').classList.contains('hidden')) {
+                showResult();
+            } else if (!document.getElementById('quiz-view').classList.contains('hidden')) {
+                renderQuestion();
+            } else {
+                showMenu();
+            }
+        }
+
+        showMenu();
+    </script>
+
+</body>
+</html>
