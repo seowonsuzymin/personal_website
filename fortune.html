@@ -273,6 +273,282 @@
             font-size: 12px;
             margin-top: 14px;
         }
+
+        /* ---------- prize machine ---------- */
+        .divider {
+            max-width: 560px;
+            margin: 40px auto 20px;
+            border: none;
+            border-top: 3px dashed #f0d6c0;
+        }
+
+        .section-title {
+            color: #e0952c;
+            margin: 0 0 4px;
+        }
+
+        .section-title .bi {
+            color: #b6a6d9;
+        }
+
+        #machine-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #machine {
+            width: 240px;
+            height: 336px;
+            overflow: visible;
+            filter: drop-shadow(0 8px 12px rgba(160, 100, 120, 0.22));
+        }
+
+        #knob {
+            cursor: pointer;
+            transform-box: fill-box;
+            transform-origin: center;
+            transition: transform 1s cubic-bezier(0.45, 1.5, 0.55, 1);
+        }
+
+        #knob:hover .knob-face {
+            fill: #fff4f8;
+        }
+
+        #machine.busy #knob {
+            cursor: default;
+        }
+
+        /* the capsules inside rattle while the knob turns */
+        #balls.rattle {
+            animation: rattle 0.12s linear 8;
+        }
+
+        @keyframes rattle {
+            0%, 100% { transform: translate(0, 0); }
+            25% { transform: translate(-2px, 1px); }
+            50% { transform: translate(2px, -1px); }
+            75% { transform: translate(-1px, -2px); }
+        }
+
+        /* the tray the capsule lands in */
+        #tray {
+            position: relative;
+            width: 240px;
+            height: 92px;
+            margin-top: -6px;
+        }
+
+        #capsule {
+            position: absolute;
+            left: 88px;
+            top: 8px;
+            width: 64px;
+            height: 64px;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(-80px) scale(0.6);
+            pointer-events: none;
+        }
+
+        #capsule.drop {
+            animation: capsuleDrop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) forwards;
+            pointer-events: auto;
+        }
+
+        @keyframes capsuleDrop {
+            0% { opacity: 1; transform: translateY(-80px) scale(0.6); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* a little wobble so it says "open me" */
+        #capsule.drop.waiting {
+            animation: capsuleWait 1.2s ease-in-out infinite;
+            opacity: 1;
+            transform: none;
+        }
+
+        @keyframes capsuleWait {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-8deg); }
+            75% { transform: rotate(8deg); }
+        }
+
+        .cap-top, .cap-bottom {
+            position: absolute;
+            left: 0;
+            width: 64px;
+            height: 32px;
+            box-sizing: border-box;
+            border: 3px solid rgba(90, 70, 80, 0.35);
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+
+        .cap-top {
+            top: 0;
+            border-radius: 32px 32px 0 0;
+            border-bottom-width: 1.5px;
+        }
+
+        .cap-top::after {
+            content: '';
+            position: absolute;
+            left: 12px;
+            top: 7px;
+            width: 14px;
+            height: 7px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .cap-bottom {
+            top: 32px;
+            border-radius: 0 0 32px 32px;
+            border-top-width: 1.5px;
+            background: #ffffff;
+        }
+
+        #capsule.open .cap-top {
+            transform: translate(-30px, -40px) rotate(-50deg);
+            opacity: 0;
+        }
+
+        #capsule.open .cap-bottom {
+            transform: translate(30px, 20px) rotate(40deg);
+            opacity: 0;
+        }
+
+        #machine-hint {
+            color: #a08a7a;
+            font-size: 14px;
+            min-height: 20px;
+            margin: 0 0 6px;
+        }
+
+        /* the prize you just won */
+        #prize-card {
+            width: 280px;
+            margin: 0 auto;
+            background: #fffdf6;
+            border: 4px solid #f2879f;
+            border-radius: 20px;
+            padding: 16px 16px 14px;
+            box-shadow: 0 6px 16px rgba(160, 110, 60, 0.18);
+            position: relative;
+            display: none;
+        }
+
+        #prize-card.show {
+            display: block;
+            animation: pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+        }
+
+        @keyframes pop {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #prize-art {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 6px;
+        }
+
+        #prize-name {
+            font-size: 19px;
+            font-weight: bold;
+            color: #5a4a40;
+            margin: 0 0 6px;
+        }
+
+        .rarity-tag {
+            display: inline-block;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 20px;
+            padding: 4px 12px;
+        }
+
+        #new-badge {
+            position: absolute;
+            top: -12px;
+            right: -10px;
+            background: #ff6f8f;
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 20px;
+            padding: 5px 11px;
+            transform: rotate(10deg);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        /* ---------- prize shelf ---------- */
+        #shelf-title {
+            color: #9b89c4;
+            margin: 34px 0 4px;
+            font-size: 18px;
+        }
+
+        #shelf-count {
+            color: #a08a7a;
+            font-size: 13px;
+            margin: 0 0 12px;
+        }
+
+        #shelf {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+
+        .slot {
+            background: #fffdf6;
+            border: 3px solid #f2d9e3;
+            border-radius: 14px;
+            padding: 8px 4px 6px;
+            position: relative;
+            font-size: 11px;
+            color: #8a7a70;
+            line-height: 1.3;
+        }
+
+        .slot .art {
+            width: 54px;
+            height: 54px;
+            margin: 0 auto 4px;
+        }
+
+        /* prizes you have not found yet show as a shadow */
+        .slot.locked .art {
+            filter: brightness(0) opacity(0.13);
+        }
+
+        .slot.locked {
+            border-style: dashed;
+            color: #c8b8b0;
+        }
+
+        .slot .times {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 10px;
+            font-weight: bold;
+            color: #b8a090;
+        }
+
+        .slot.flash {
+            animation: flash 1s ease;
+        }
+
+        @keyframes flash {
+            0%, 100% { box-shadow: none; }
+            40% { box-shadow: 0 0 0 5px rgba(255, 213, 74, 0.7); }
+        }
     </style>
     <title data-en="Fortune Cookie" data-ko="포춘 쿠키">Fortune Cookie</title>
 </head>
@@ -328,6 +604,64 @@
 
     <button id="again" onclick="newCookie()"></button>
     <p id="counter"></p>
+
+    <!-- ========== prize machine ========== -->
+    <hr class="divider">
+    <h2 class="section-title"><i class="bi bi-stars"></i> <span data-en="Prize Machine" data-ko="뽑기 기계">Prize Machine</span> <i class="bi bi-stars"></i></h2>
+    <p id="machine-hint"></p>
+
+    <div id="machine-area">
+        <svg id="machine" viewBox="0 0 200 280">
+            <defs>
+                <clipPath id="domeClip"><circle cx="100" cy="92" r="66"/></clipPath>
+            </defs>
+
+            <!-- the cap on top -->
+            <rect x="80" y="12" width="40" height="14" rx="5" fill="#f2879f" stroke="#c45a74" stroke-width="3"/>
+
+            <!-- glass dome full of capsules -->
+            <circle cx="100" cy="92" r="70" fill="#eef8ff" stroke="#9ec6dd" stroke-width="4"/>
+            <g clip-path="url(#domeClip)">
+                <g id="balls"></g>
+            </g>
+            <path d="M58 52 Q70 34 92 28" stroke="#ffffff" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.85"/>
+
+            <!-- neck and body -->
+            <rect x="56" y="148" width="88" height="14" rx="4" fill="#f7a8ba" stroke="#c45a74" stroke-width="3"/>
+            <rect x="34" y="158" width="132" height="112" rx="18" fill="#f2879f" stroke="#c45a74" stroke-width="4"/>
+            <text x="100" y="182" text-anchor="middle" font-family="Comfortaa, sans-serif" font-size="14" font-weight="bold" fill="#ffffff">♡ PRIZE ♡</text>
+
+            <!-- the knob you turn -->
+            <g id="knob" onclick="turnKnob()">
+                <circle class="knob-face" cx="100" cy="212" r="25" fill="#ffffff" stroke="#c45a74" stroke-width="4"/>
+                <rect x="78" y="206" width="44" height="12" rx="6" fill="#ffd54a" stroke="#c99a1e" stroke-width="2.5"/>
+                <circle cx="100" cy="212" r="5" fill="#c45a74"/>
+            </g>
+
+            <!-- where the capsule comes out -->
+            <rect x="76" y="244" width="48" height="18" rx="7" fill="#8a3a52"/>
+            <rect x="44" y="268" width="20" height="8" rx="3" fill="#c45a74"/>
+            <rect x="136" y="268" width="20" height="8" rx="3" fill="#c45a74"/>
+        </svg>
+
+        <div id="tray">
+            <div id="capsule" onclick="openCapsule()">
+                <div class="cap-top"></div>
+                <div class="cap-bottom"></div>
+            </div>
+        </div>
+
+        <div id="prize-card">
+            <span id="new-badge">NEW!</span>
+            <div id="prize-art"></div>
+            <p id="prize-name"></p>
+            <span id="prize-rarity" class="rarity-tag"></span>
+        </div>
+    </div>
+
+    <h3 id="shelf-title"><i class="bi bi-bookshelf"></i> <span data-en="My Prize Shelf" data-ko="내 상품 선반">My Prize Shelf</span></h3>
+    <p id="shelf-count"></p>
+    <div id="shelf"></div>
 
     <script>
         let currentLang = 'en';
@@ -628,6 +962,358 @@
                     : '열어 본 쿠키: ' + opened + '개');
         }
 
+        /* ---------- prize machine: the charms you can win ---------- */
+        function prizeArt(inner) {
+            return '<svg viewBox="0 0 60 60" width="100%" height="100%">' + inner + '</svg>';
+        }
+
+        const PRIZES = [
+            /* ----- common ----- */
+            {
+                id: 'horse', rarity: 'common', en: 'Tiny Horse', ko: '꼬마 말',
+                art: prizeArt(
+                    '<path d="M16 54 L20 32 Q22 16 35 14 L39 8 L41 15 Q51 19 51 30 Q51 37 44 37 L34 35 L32 54 Z" fill="#eaa86a" stroke="#6b4423" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M22 32 Q23 19 35 15" stroke="#8a5a3a" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="41" cy="24" r="2.2" fill="#3b2415"/><circle cx="48" cy="32" r="1.3" fill="#6b4423"/>')
+            },
+            {
+                id: 'cat', rarity: 'common', en: 'Cat Keychain', ko: '고양이 키링',
+                art: prizeArt(
+                    '<circle cx="30" cy="8" r="5" fill="none" stroke="#b9bcc7" stroke-width="2.5"/>' +
+                    '<path d="M14 26 L16 12 L25 20 Z M46 26 L44 12 L35 20 Z" fill="#ffd9e5" stroke="#c07f95" stroke-width="2.2" stroke-linejoin="round"/>' +
+                    '<circle cx="30" cy="34" r="18" fill="#fffaf5" stroke="#c07f95" stroke-width="2.5"/>' +
+                    '<circle cx="23" cy="32" r="2.4" fill="#3d3035"/><circle cx="37" cy="32" r="2.4" fill="#3d3035"/>' +
+                    '<path d="M28 38 L30 40 L32 38" stroke="#3d3035" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+                    '<circle cx="19" cy="39" r="2.6" fill="#f6b5c6" opacity="0.7"/><circle cx="41" cy="39" r="2.6" fill="#f6b5c6" opacity="0.7"/>')
+            },
+            {
+                id: 'rainbow', rarity: 'common', en: 'Rainbow Sticker', ko: '무지개 스티커',
+                art: prizeArt(
+                    '<path d="M6 44 A24 24 0 0 1 54 44" stroke="#f4a0a0" stroke-width="6" fill="none"/>' +
+                    '<path d="M12.5 44 A17.5 17.5 0 0 1 47.5 44" stroke="#ffd98a" stroke-width="6" fill="none"/>' +
+                    '<path d="M19 44 A11 11 0 0 1 41 44" stroke="#a8dcf5" stroke-width="6" fill="none"/>' +
+                    '<ellipse cx="9" cy="46" rx="8" ry="5" fill="#ffffff" stroke="#dde6ee" stroke-width="2"/>' +
+                    '<ellipse cx="51" cy="46" rx="8" ry="5" fill="#ffffff" stroke="#dde6ee" stroke-width="2"/>')
+            },
+            {
+                id: 'star', rarity: 'common', en: 'Star Badge', ko: '별 배지',
+                art: prizeArt(
+                    '<path d="M30 6 l7 14 15.5 2.3 -11.2 10.9 2.6 15.4 -13.9 -7.3 -13.9 7.3 2.6 -15.4 -11.2 -10.9 15.5 -2.3 z" fill="#ffd54a" stroke="#d9a128" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<circle cx="25" cy="26" r="2" fill="#3b3320"/><circle cx="35" cy="26" r="2" fill="#3b3320"/>' +
+                    '<path d="M26 32 Q30 35 34 32" stroke="#3b3320" stroke-width="2" fill="none" stroke-linecap="round"/>')
+            },
+            {
+                id: 'bunny', rarity: 'common', en: 'Bunny Plush', ko: '토끼 인형',
+                art: prizeArt(
+                    '<ellipse cx="22" cy="16" rx="6" ry="14" fill="#fffaf5" stroke="#c9b8c0" stroke-width="2.2"/>' +
+                    '<ellipse cx="38" cy="16" rx="6" ry="14" fill="#fffaf5" stroke="#c9b8c0" stroke-width="2.2"/>' +
+                    '<ellipse cx="22" cy="17" rx="2.6" ry="9" fill="#f8c7d5"/><ellipse cx="38" cy="17" rx="2.6" ry="9" fill="#f8c7d5"/>' +
+                    '<circle cx="30" cy="38" r="17" fill="#fffaf5" stroke="#c9b8c0" stroke-width="2.5"/>' +
+                    '<circle cx="24" cy="36" r="2.2" fill="#3d3035"/><circle cx="36" cy="36" r="2.2" fill="#3d3035"/>' +
+                    '<ellipse cx="30" cy="41" rx="2.6" ry="2" fill="#f2879f"/>')
+            },
+            {
+                id: 'locket', rarity: 'common', en: 'Heart Locket', ko: '하트 목걸이',
+                art: prizeArt(
+                    '<path d="M10 4 Q30 22 50 4" stroke="#d9b86a" stroke-width="2" fill="none" stroke-dasharray="3 2"/>' +
+                    '<path d="M30 54 C12 42 8 32 13 24 C18 17 26 20 30 26 C34 20 42 17 47 24 C52 32 48 42 30 54 Z" fill="#f7cf6e" stroke="#c9952c" stroke-width="2.5"/>' +
+                    '<circle cx="30" cy="35" r="5" fill="#f2879f" stroke="#c9952c" stroke-width="1.6"/>')
+            },
+            {
+                id: 'cloud', rarity: 'common', en: 'Cloud Pillow', ko: '구름 베개',
+                art: prizeArt(
+                    '<path d="M12 44 Q4 44 5 36 Q6 28 15 29 Q15 17 28 17 Q38 16 41 25 Q52 23 55 33 Q57 44 46 44 Z" fill="#ffffff" stroke="#9ec6dd" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<circle cx="24" cy="33" r="2" fill="#4c6a80"/><circle cx="36" cy="33" r="2" fill="#4c6a80"/>' +
+                    '<path d="M27 38 Q30 40 33 38" stroke="#4c6a80" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="19" cy="37" r="2.4" fill="#f6b5c6" opacity="0.7"/><circle cx="41" cy="37" r="2.4" fill="#f6b5c6" opacity="0.7"/>')
+            },
+            {
+                id: 'strawberry', rarity: 'common', en: 'Strawberry Charm', ko: '딸기 참',
+                art: prizeArt(
+                    '<path d="M30 56 C14 46 10 30 16 22 C21 16 26 18 30 20 C34 18 39 16 44 22 C50 30 46 46 30 56 Z" fill="#f26d6d" stroke="#b8443f" stroke-width="2.5"/>' +
+                    '<path d="M20 20 L26 12 L30 18 L34 12 L40 20 Q30 26 20 20 Z" fill="#7cc06a" stroke="#4d7a3c" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<g fill="#ffe9a8"><circle cx="24" cy="30" r="1.4"/><circle cx="34" cy="29" r="1.4"/><circle cx="29" cy="37" r="1.4"/><circle cx="22" cy="40" r="1.4"/><circle cx="37" cy="39" r="1.4"/><circle cx="30" cy="46" r="1.4"/></g>')
+            },
+            {
+                id: 'duck', rarity: 'common', en: 'Rubber Duck', ko: '고무 오리',
+                art: prizeArt(
+                    '<ellipse cx="30" cy="42" rx="22" ry="13" fill="#ffd54a" stroke="#c99a1e" stroke-width="2.5"/>' +
+                    '<circle cx="24" cy="24" r="12" fill="#ffd54a" stroke="#c99a1e" stroke-width="2.5"/>' +
+                    '<path d="M11 25 Q4 26 6 30 Q10 31 14 29 Z" fill="#f0a93c" stroke="#c97a1e" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<circle cx="21" cy="21" r="2.2" fill="#3b3320"/>' +
+                    '<path d="M34 40 Q42 36 46 42" stroke="#e8b830" stroke-width="2.5" fill="none" stroke-linecap="round"/>')
+            },
+            {
+                id: 'mushroom', rarity: 'common', en: 'Mushroom Friend', ko: '버섯 친구',
+                art: prizeArt(
+                    '<path d="M20 34 L18 52 Q30 56 42 52 L40 34 Z" fill="#fff6e6" stroke="#c9b08a" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M6 34 Q6 8 30 8 Q54 8 54 34 Z" fill="#f2827a" stroke="#b8443f" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<circle cx="20" cy="20" r="4" fill="#ffffff"/><circle cx="36" cy="16" r="3" fill="#ffffff"/><circle cx="44" cy="27" r="3.5" fill="#ffffff"/><circle cx="28" cy="28" r="2.5" fill="#ffffff"/>' +
+                    '<circle cx="26" cy="43" r="1.8" fill="#4a3a2a"/><circle cx="34" cy="43" r="1.8" fill="#4a3a2a"/>')
+            },
+            {
+                id: 'butterfly', rarity: 'common', en: 'Butterfly Clip', ko: '나비 핀',
+                art: prizeArt(
+                    '<ellipse cx="18" cy="22" rx="13" ry="11" transform="rotate(-25 18 22)" fill="#f8c7d5" stroke="#c07f95" stroke-width="2.2"/>' +
+                    '<ellipse cx="42" cy="22" rx="13" ry="11" transform="rotate(25 42 22)" fill="#f8c7d5" stroke="#c07f95" stroke-width="2.2"/>' +
+                    '<ellipse cx="20" cy="40" rx="9" ry="8" transform="rotate(20 20 40)" fill="#e2d4f7" stroke="#a888d6" stroke-width="2.2"/>' +
+                    '<ellipse cx="40" cy="40" rx="9" ry="8" transform="rotate(-20 40 40)" fill="#e2d4f7" stroke="#a888d6" stroke-width="2.2"/>' +
+                    '<rect x="27" y="16" width="6" height="32" rx="3" fill="#7a6a90"/>' +
+                    '<path d="M28 17 Q24 8 20 7 M32 17 Q36 8 40 7" stroke="#7a6a90" stroke-width="2" fill="none" stroke-linecap="round"/>')
+            },
+            {
+                id: 'bow', rarity: 'common', en: 'Ribbon Bow', ko: '리본',
+                art: prizeArt(
+                    '<path d="M30 30 L6 16 Q2 30 6 44 Z" fill="#f2879f" stroke="#c45a74" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M30 30 L54 16 Q58 30 54 44 Z" fill="#f2879f" stroke="#c45a74" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M26 34 L20 54 L26 50 L28 56 Z M34 34 L40 54 L34 50 L32 56 Z" fill="#e8708a" stroke="#c45a74" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<rect x="24" y="23" width="12" height="14" rx="5" fill="#f7a8ba" stroke="#c45a74" stroke-width="2.5"/>')
+            },
+
+            /* ----- rare ----- */
+            {
+                id: 'unicorn', rarity: 'rare', en: 'Unicorn Plush', ko: '유니콘 인형',
+                art: prizeArt(
+                    '<path d="M30 4 L35 22 L25 22 Z" fill="#ffd97a" stroke="#d9a33c" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<path d="M18 16 L20 26 L26 20 Z" fill="#fffaf5" stroke="#c9b8c0" stroke-width="2" stroke-linejoin="round"/>' +
+                    '<circle cx="30" cy="36" r="17" fill="#fffaf5" stroke="#c9b8c0" stroke-width="2.5"/>' +
+                    '<path d="M44 24 Q54 30 50 44 Q46 52 52 56" stroke="#d9c7f2" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+                    '<path d="M42 22 Q50 26 48 36" stroke="#f8c7d5" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+                    '<path d="M21 35 Q24 32 27 35 M33 35 Q36 32 39 35" stroke="#3d3035" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="21" cy="41" r="2.6" fill="#f6b5c6" opacity="0.8"/><circle cx="39" cy="41" r="2.6" fill="#f6b5c6" opacity="0.8"/>')
+            },
+            {
+                id: 'wand', rarity: 'rare', en: 'Magic Wand', ko: '요술 지팡이',
+                art: prizeArt(
+                    '<path d="M12 52 L32 28" stroke="#b6a6d9" stroke-width="5" stroke-linecap="round"/>' +
+                    '<path d="M38 6 l4.5 9 10 1.5 -7.2 7 1.7 10 -9 -4.7 -9 4.7 1.7 -10 -7.2 -7 10 -1.5 z" fill="#ffd54a" stroke="#d9a128" stroke-width="2.2" stroke-linejoin="round"/>' +
+                    '<path d="M12 22 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5 z" fill="#f2879f"/>' +
+                    '<path d="M50 38 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5 z" fill="#9fc3dd"/>')
+            },
+            {
+                id: 'crystal', rarity: 'rare', en: 'Crystal Ball', ko: '수정 구슬',
+                art: prizeArt(
+                    '<path d="M14 50 Q14 44 22 44 L38 44 Q46 44 46 50 L46 54 L14 54 Z" fill="#c9a06a" stroke="#8a6a3a" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<circle cx="30" cy="26" r="20" fill="#d9c7f2" stroke="#8a6ab8" stroke-width="2.5"/>' +
+                    '<circle cx="30" cy="26" r="13" fill="#e9dcfb" opacity="0.8"/>' +
+                    '<path d="M18 18 Q22 10 30 9" stroke="#ffffff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+                    '<path d="M33 24 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2 -2.4 -2.4 -1.2 2.4 -1.2 z" fill="#ffffff"/>')
+            },
+            {
+                id: 'shell', rarity: 'rare', en: 'Pearl Shell', ko: '진주 조개',
+                art: prizeArt(
+                    '<path d="M30 52 L8 26 Q14 8 30 8 Q46 8 52 26 Z" fill="#ffd9e5" stroke="#c07f95" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M30 52 L18 12 M30 52 L30 8 M30 52 L42 12 M30 52 L10 24 M30 52 L50 24" stroke="#e8a3bb" stroke-width="1.8"/>' +
+                    '<rect x="24" y="48" width="12" height="7" rx="3" fill="#f2b0c4" stroke="#c07f95" stroke-width="2"/>' +
+                    '<circle cx="30" cy="34" r="6" fill="#ffffff" stroke="#d9cfe0" stroke-width="1.6"/>' +
+                    '<circle cx="28" cy="32" r="1.8" fill="#ffffff"/>')
+            },
+            {
+                id: 'crown', rarity: 'rare', en: 'Little Crown', ko: '작은 왕관',
+                art: prizeArt(
+                    '<path d="M8 46 L6 18 L19 30 L30 12 L41 30 L54 18 L52 46 Z" fill="#ffd54a" stroke="#c9952c" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<rect x="8" y="44" width="44" height="8" rx="2" fill="#f2b93c" stroke="#c9952c" stroke-width="2.5"/>' +
+                    '<circle cx="30" cy="34" r="4" fill="#f2879f"/><circle cx="17" cy="38" r="3" fill="#9fc3dd"/><circle cx="43" cy="38" r="3" fill="#9ccf86"/>' +
+                    '<circle cx="6" cy="17" r="3" fill="#ffd54a" stroke="#c9952c" stroke-width="1.6"/><circle cx="30" cy="11" r="3" fill="#ffd54a" stroke="#c9952c" stroke-width="1.6"/><circle cx="54" cy="17" r="3" fill="#ffd54a" stroke="#c9952c" stroke-width="1.6"/>')
+            },
+            {
+                id: 'violin', rarity: 'rare', en: 'Violin Pin', ko: '바이올린 핀',
+                art: prizeArt(
+                    '<rect x="27.5" y="4" width="5" height="22" rx="2" fill="#5a3a22"/>' +
+                    '<circle cx="30" cy="5" r="3.5" fill="#7a4e2c"/>' +
+                    '<path d="M30 22 C20 22 18 28 22 33 C16 36 16 48 24 52 Q30 55 36 52 C44 48 44 36 38 33 C42 28 40 22 30 22 Z" fill="#c9783c" stroke="#7a4420" stroke-width="2.5"/>' +
+                    '<path d="M25 37 Q24 39 25 41 M35 37 Q36 39 35 41" stroke="#4a2a12" stroke-width="2" fill="none" stroke-linecap="round"/>' +
+                    '<path d="M29 12 L29 48 M31 12 L31 48" stroke="#f3e6c8" stroke-width="0.9"/>' +
+                    '<rect x="25" y="46" width="10" height="3" rx="1" fill="#3a2414"/>')
+            },
+
+            /* ----- super rare ----- */
+            {
+                id: 'trophy', rarity: 'super', en: 'Golden Trophy', ko: '황금 트로피',
+                art: prizeArt(
+                    '<path d="M16 10 L44 10 L42 26 Q40 36 30 38 Q20 36 18 26 Z" fill="#ffd54a" stroke="#c9952c" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M17 14 Q6 14 8 22 Q10 28 19 28 M43 14 Q54 14 52 22 Q50 28 41 28" stroke="#c9952c" stroke-width="2.5" fill="none"/>' +
+                    '<rect x="27" y="37" width="6" height="8" fill="#f2b93c"/>' +
+                    '<rect x="18" y="45" width="24" height="9" rx="2" fill="#f2b93c" stroke="#c9952c" stroke-width="2.5"/>' +
+                    '<path d="M30 15 l2.4 4.8 5.3 .8 -3.8 3.7 .9 5.3 -4.8 -2.5 -4.8 2.5 .9 -5.3 -3.8 -3.7 5.3 -.8 z" fill="#fff6c8"/>')
+            },
+            {
+                id: 'gemheart', rarity: 'super', en: 'Rainbow Crystal Heart', ko: '무지개 크리스털 하트',
+                art: prizeArt(
+                    '<defs><linearGradient id="gemGrad" x1="0" y1="0" x2="1" y2="1">' +
+                    '<stop offset="0" stop-color="#ffb3c7"/><stop offset="0.35" stop-color="#ffe08a"/>' +
+                    '<stop offset="0.65" stop-color="#a8e6c8"/><stop offset="1" stop-color="#b8a8f0"/></linearGradient></defs>' +
+                    '<path d="M30 54 L8 28 L16 14 L26 14 L30 20 L34 14 L44 14 L52 28 Z" fill="url(#gemGrad)" stroke="#8a6ab8" stroke-width="2.5" stroke-linejoin="round"/>' +
+                    '<path d="M8 28 L52 28 M16 14 L22 28 L30 54 L38 28 L44 14 M30 20 L22 28 M30 20 L38 28" stroke="#ffffff" stroke-width="1.5" fill="none" opacity="0.8"/>' +
+                    '<path d="M50 6 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5 z" fill="#ffd54a"/>')
+            }
+        ];
+
+        /* how often each kind of prize comes out */
+        const RARITY = {
+            common: { chance: 0.70, en: 'Common', ko: '일반', color: '#f2879f', capsule: null },
+            rare:   { chance: 0.25, en: 'Rare', ko: '레어', color: '#a888d6', capsule: '#c4a8f0' },
+            super:  { chance: 0.05, en: 'Super Rare', ko: '슈퍼 레어', color: '#e0a52c', capsule: '#ffd54a' }
+        };
+
+        /* ---------- prize machine: turning, dropping, opening ---------- */
+        const CAPSULE_COLOURS = ['#ffc2d1', '#bfe3fa', '#c9f0c9', '#fff3a3', '#ffd9a0', '#ffd4ec'];
+
+        let knobTurns = 0;
+        let machineBusy = false;
+        let waitingPrize = null;     // inside the capsule, not opened yet
+        let lastPrize = null;        // the one on show
+        let lastWasNew = false;
+        let shelf = {};              // prize id -> how many times you got it
+
+        try {
+            shelf = JSON.parse(localStorage.getItem('prizeShelf') || '{}') || {};
+        } catch (e) {
+            shelf = {};
+        }
+
+        /* fill the glass dome with capsules */
+        function fillDome() {
+            const spots = [
+                [66, 138], [92, 140], [118, 138], [143, 134],
+                [54, 114], [80, 116], [106, 114], [132, 116], [154, 110],
+                [70, 90], [96, 92], [122, 90], [146, 88],
+                [84, 68], [110, 66], [134, 70]
+            ];
+            let svg = '';
+            spots.forEach(function (s, i) {
+                const colour = i % 9 === 4 ? '#ffd54a' : (i % 7 === 3 ? '#c4a8f0' : CAPSULE_COLOURS[i % CAPSULE_COLOURS.length]);
+                svg += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="13" fill="' + colour + '" stroke="rgba(90,70,80,0.3)" stroke-width="2"/>' +
+                       '<path d="M' + (s[0] - 13) + ' ' + s[1] + ' A13 13 0 0 0 ' + (s[0] + 13) + ' ' + s[1] + ' Z" fill="#ffffff" opacity="0.75"/>' +
+                       '<circle cx="' + (s[0] - 5) + '" cy="' + (s[1] - 6) + '" r="2.6" fill="#ffffff" opacity="0.8"/>';
+            });
+            document.getElementById('balls').innerHTML = svg;
+        }
+
+        function rollPrize() {
+            const r = Math.random();
+            const tier = r < RARITY.super.chance ? 'super'
+                       : r < RARITY.super.chance + RARITY.rare.chance ? 'rare'
+                       : 'common';
+            const pool = PRIZES.filter(function (p) { return p.rarity === tier; });
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function turnKnob() {
+            if (machineBusy) return;
+            machineBusy = true;
+            document.getElementById('machine').classList.add('busy');
+
+            /* tidy away the last capsule and prize */
+            const capsule = document.getElementById('capsule');
+            capsule.className = '';
+            document.getElementById('prize-card').classList.remove('show');
+            document.getElementById('tray').style.display = '';     // make room for the new capsule
+
+            /* always spin forwards, one full turn each time */
+            knobTurns++;
+            document.getElementById('knob').style.transform = 'rotate(' + (knobTurns * 360) + 'deg)';
+
+            const balls = document.getElementById('balls');
+            balls.classList.remove('rattle');
+            void balls.getBoundingClientRect();
+            balls.classList.add('rattle');
+
+            setMachineHint('turning');
+
+            setTimeout(function () {
+                waitingPrize = rollPrize();
+                const top = capsule.querySelector('.cap-top');
+                top.style.background = RARITY[waitingPrize.rarity].capsule ||
+                    CAPSULE_COLOURS[Math.floor(Math.random() * CAPSULE_COLOURS.length)];
+                void capsule.offsetWidth;
+                capsule.classList.add('drop');
+                setTimeout(function () {
+                    if (waitingPrize) capsule.classList.add('waiting');
+                }, 700);
+                setMachineHint('tap');
+            }, 1000);
+        }
+
+        function openCapsule() {
+            if (!waitingPrize) return;
+            const prize = waitingPrize;
+            waitingPrize = null;
+
+            const capsule = document.getElementById('capsule');
+            capsule.classList.remove('waiting');
+            capsule.classList.add('open');
+
+            lastWasNew = !shelf[prize.id];
+            shelf[prize.id] = (shelf[prize.id] || 0) + 1;
+            try {
+                localStorage.setItem('prizeShelf', JSON.stringify(shelf));
+            } catch (e) {
+                /* the shelf just will not be remembered */
+            }
+
+            setTimeout(function () {
+                lastPrize = prize;
+                showPrizeCard();
+                renderShelf(prize.id);
+                machineBusy = false;
+                document.getElementById('machine').classList.remove('busy');
+                setMachineHint('again');
+            }, 350);
+        }
+
+        function showPrizeCard() {
+            if (!lastPrize) return;
+            const card = document.getElementById('prize-card');
+            const tier = RARITY[lastPrize.rarity];
+            card.style.borderColor = tier.color;
+            document.getElementById('prize-art').innerHTML = lastPrize.art;
+            document.getElementById('prize-name').textContent = lastPrize[currentLang];
+            const tag = document.getElementById('prize-rarity');
+            tag.textContent = tier[currentLang];
+            tag.style.backgroundColor = tier.color;
+            document.getElementById('new-badge').style.display = lastWasNew ? 'inline-block' : 'none';
+            /* the empty tray would leave a gap, so the card takes its place */
+            document.getElementById('tray').style.display = 'none';
+            card.classList.remove('show');
+            void card.offsetWidth;
+            card.classList.add('show');
+        }
+
+        let machineHintState = 'start';
+        function setMachineHint(state) {
+            machineHintState = state;
+            const en = currentLang === 'en';
+            const text = {
+                start:   en ? 'Click the knob to turn it!' : '손잡이를 클릭해서 돌려 보세요!',
+                turning: en ? 'Turning...' : '돌리는 중...',
+                tap:     en ? 'A capsule came out! Tap it to open.' : '캡슐이 나왔어요! 눌러서 열어 보세요.',
+                again:   en ? 'Turn the knob again for another prize!' : '손잡이를 또 돌려서 상품을 더 뽑아 보세요!'
+            };
+            document.getElementById('machine-hint').textContent = text[state];
+        }
+
+        function renderShelf(flashId) {
+            const box = document.getElementById('shelf');
+            box.innerHTML = '';
+            let found = 0;
+            PRIZES.forEach(function (p) {
+                const times = shelf[p.id] || 0;
+                if (times) found++;
+                const slot = document.createElement('div');
+                slot.className = 'slot' + (times ? '' : ' locked') + (p.id === flashId ? ' flash' : '');
+                if (times) slot.style.borderColor = RARITY[p.rarity].color;
+                slot.innerHTML =
+                    (times > 1 ? '<span class="times">×' + times + '</span>' : '') +
+                    '<div class="art">' + p.art + '</div>' +
+                    (times ? p[currentLang] : '???');
+                box.appendChild(slot);
+            });
+            document.getElementById('shelf-count').textContent = currentLang === 'en'
+                ? 'Found ' + found + ' of ' + PRIZES.length + (found === PRIZES.length ? ' - you collected them all!' : '')
+                : PRIZES.length + '개 중 ' + found + '개 찾음' + (found === PRIZES.length ? ' - 모두 모았어요!' : '');
+        }
+
         /* ---------- English / Korean ---------- */
         function toggleLanguage() {
             currentLang = currentLang === 'en' ? 'ko' : 'en';
@@ -643,6 +1329,16 @@
             fillSlip();
             updateHint();
             updateCounter();
+            setMachineHint(machineHintState);
+            showPrizeCardText();
+            renderShelf();
+        }
+
+        /* change the words on the prize card without replaying its pop */
+        function showPrizeCardText() {
+            if (!lastPrize) return;
+            document.getElementById('prize-name').textContent = lastPrize[currentLang];
+            document.getElementById('prize-rarity').textContent = RARITY[lastPrize.rarity][currentLang];
         }
 
         /* ---------- start up ---------- */
@@ -653,6 +1349,9 @@
         }
         updateHint();
         updateCounter();
+        fillDome();
+        setMachineHint('start');
+        renderShelf();
     </script>
 
 </body>
