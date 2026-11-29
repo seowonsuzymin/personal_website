@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #eef7ff, #fdeef6);
+            min-height: 100vh;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 20px 60px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #9ea1d4;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        .hint {
+            color: #8a8aa0;
+            font-size: 14px;
+            margin: 0 0 18px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ---------- choosing a pet ---------- */
+        #choose-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            max-width: 640px;
+            margin: 0 auto 20px;
+        }
+
+        .choice {
+            background: #ffffff;
+            border: 4px solid #e8e0f4;
+            border-radius: 20px;
+            padding: 12px 8px 10px;
+            cursor: pointer;
+            color: #6b5b80;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .choice:hover {
+            background: #fbf8ff;
+            border-color: #c9b8e8;
+            color: #6b5b80;
+        }
+
+        .choice.selected {
+            border-color: #f2879f;
+            background: #fff5f8;
+            box-shadow: 0 0 0 4px rgba(242, 135, 159, 0.25);
+        }
+
+        .choice .art {
+            width: 100px;
+            height: 108px;
+            margin: 0 auto 4px;
+        }
+
+        #name-row {
+            margin-bottom: 18px;
+        }
+
+        #name-row label {
+            color: #6b5b80;
+            font-size: 15px;
+            margin-right: 8px;
+        }
+
+        #pet-name {
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 16px;
+            padding: 10px 14px;
+            border: 3px solid #e8e0f4;
+            border-radius: 12px;
+            width: 200px;
+            text-align: center;
+            color: #5a4a6a;
+        }
+
+        #pet-name:focus {
+            outline: none;
+            border-color: #f2879f;
+        }
+
+        #adopt-btn {
+            background-color: #f2879f;
+            padding: 13px 34px;
+            border-radius: 30px;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        #adopt-btn:hover {
+            background-color: #d96d85;
+        }
+
+        /* ---------- the pet's little device ---------- */
+        #name-line {
+            color: #6b5b80;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        #age-line {
+            color: #a09ab0;
+            font-size: 13px;
+            margin: 4px 0 14px;
+        }
+
+        #device {
+            max-width: 420px;
+            margin: 0 auto;
+            background: linear-gradient(145deg, #ffd9e5, #e2d4f7);
+            border-radius: 40px;
+            padding: 18px;
+            box-shadow: 0 10px 24px rgba(140, 110, 170, 0.25), inset 0 -6px 0 rgba(0, 0, 0, 0.06);
+        }
+
+        #screen {
+            position: relative;
+            height: 270px;
+            border-radius: 26px;
+            overflow: hidden;
+            border: 4px solid rgba(255, 255, 255, 0.85);
+            transition: background-color 0.4s;
+        }
+
+        #floor {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 70px;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        #room-stars {
+            position: absolute;
+            inset: 0;
+        }
+
+        #pet-wrap {
+            position: absolute;
+            left: 50%;
+            bottom: 28px;
+            width: 170px;
+            height: 190px;
+            margin-left: -85px;
+            transform-origin: bottom center;
+        }
+
+        /* the pet breathes gently all the time */
+        #pet-wrap.idle {
+            animation: breathe 2.6s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1, 1); }
+            50% { transform: scale(1.03, 0.97); }
+        }
+
+        #pet-wrap.jump {
+            animation: jump 0.5s ease-in-out 3;
+        }
+
+        @keyframes jump {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-34px); }
+        }
+
+        #pet-wrap.nom {
+            animation: nom 0.3s ease-in-out 5;
+        }
+
+        @keyframes nom {
+            0%, 100% { transform: scale(1, 1); }
+            50% { transform: scale(1.06, 0.92); }
+        }
+
+        #pet-wrap.wiggle {
+            animation: wiggle 0.25s ease-in-out 6;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
+
+        /* dim the room while the pet sleeps */
+        #night {
+            position: absolute;
+            inset: 0;
+            background: rgba(30, 30, 70, 0.45);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s;
+        }
+
+        #screen.sleeping #night {
+            opacity: 1;
+        }
+
+        .zzz {
+            position: absolute;
+            color: #ffffff;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #screen.sleeping .zzz {
+            animation: floatZ 3s ease-in infinite;
+        }
+
+        #z1 { left: 60%; top: 34%; font-size: 18px; animation-delay: 0s !important; }
+        #z2 { left: 66%; top: 26%; font-size: 23px; animation-delay: 1s !important; }
+        #z3 { left: 72%; top: 18%; font-size: 28px; animation-delay: 2s !important; }
+
+        @keyframes floatZ {
+            0% { opacity: 0; transform: translateY(10px); }
+            30% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-30px); }
+        }
+
+        /* food, bubbles and toys that pop up for a moment */
+        #effect {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .fx {
+            position: absolute;
+            animation: fxFloat 1.6s ease-out forwards;
+        }
+
+        @keyframes fxFloat {
+            0% { opacity: 0; transform: translateY(16px) scale(0.6); }
+            25% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-50px) scale(1); }
+        }
+
+        /* what the pet is saying */
+        #bubble {
+            position: absolute;
+            left: 50%;
+            top: 14px;
+            transform: translateX(-50%);
+            background: #ffffff;
+            color: #5a4a6a;
+            border-radius: 16px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        #bubble::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -8px;
+            margin-left: -8px;
+            border: 8px solid transparent;
+            border-top-color: #ffffff;
+            border-bottom: none;
+        }
+
+        #bubble:empty {
+            display: none;
+        }
+
+        /* ---------- needs ---------- */
+        #stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 16px;
+            margin: 16px 4px 4px;
+        }
+
+        .stat {
+            text-align: left;
+            font-size: 12px;
+            color: #6b5b80;
+        }
+
+        .stat .label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .stat .track {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .stat .fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.6s ease, background-color 0.6s ease;
+        }
+
+        /* ---------- action buttons ---------- */
+        #actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            max-width: 460px;
+            margin: 18px auto 0;
+        }
+
+        .act {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            width: 80px;
+            padding: 10px 4px;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .act .bi {
+            font-size: 24px;
+        }
+
+        #act-feed { background: #f6b26b; }
+        #act-feed:hover { background: #e59a4c; }
+        #act-play { background: #f2879f; }
+        #act-play:hover { background: #d96d85; }
+        #act-clean { background: #7fb8d9; }
+        #act-clean:hover { background: #5f9fc4; }
+        #act-sleep { background: #9b89c4; }
+        #act-sleep:hover { background: #8270b0; }
+        #act-decorate { background: #7cc96a; }
+        #act-decorate:hover { background: #63b052; }
+
+        #restart {
+            margin-top: 26px;
+            background: none;
+            color: #b0a4c0;
+            font-size: 12px;
+            text-decoration: underline;
+        }
+
+        #restart:hover {
+            background: none;
+            color: #8a7aa0;
+        }
+
+        /* ---------- notifications ---------- */
+        #toasts {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-end;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #ffffff;
+            color: #5a4a6a;
+            border-left: 6px solid #f2879f;
+            border-radius: 14px;
+            padding: 11px 16px;
+            font-size: 14px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            animation: toastIn 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+            max-width: 280px;
+            text-align: left;
+        }
+
+        .toast .bi {
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .toast.leaving {
+            animation: toastOut 0.4s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes toastOut {
+            to { opacity: 0; transform: translateX(40px); }
+        }
+
+        /* ---------- decorate window ---------- */
+        #decor-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(90, 80, 110, 0.45);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #decor-panel {
+            background: #fffdf8;
+            border: 4px solid #b6a6d9;
+            border-radius: 22px;
+            padding: 20px 24px 24px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 86vh;
+            overflow-y: auto;
+        }
+
+        #decor-panel h2 {
+            color: #9ea1d4;
+            margin: 0 0 4px;
+        }
+
+        #decor-panel h3 {
+            color: #555;
+            font-size: 15px;
+            text-align: left;
+            margin: 16px 0 10px;
+            border-bottom: 3px solid #ffcbcb;
+            padding-bottom: 5px;
+        }
+
+        .swatch-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .swatch {
+            width: 80px;
+            border: 3px solid #e4e0ea;
+            border-radius: 14px;
+            background: #ffffff;
+            padding: 4px 2px 6px;
+            color: #6b5b80;
+            font-size: 11px;
+            font-family: 'Comfortaa', sans-serif;
+        }
+
+        .swatch:hover {
+            border-color: #b6a6d9;
+            background: #ffffff;
+            color: #6b5b80;
+        }
+
+        .swatch.selected {
+            border-color: #f2879f;
+            box-shadow: 0 0 0 3px rgba(242, 135, 159, 0.3);
+        }
+
+        .swatch .mini {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 2px;
+        }
+
+        .swatch .room-chip {
+            width: 64px;
+            height: 40px;
+            margin: 4px auto 4px;
+            border-radius: 10px;
+            border: 2px solid rgba(0, 0, 0, 0.08);
+        }
+
+        #decor-done {
+            margin-top: 20px;
+            background: #f2879f;
+            border-radius: 30px;
+            padding: 11px 32px;
+            font-weight: bold;
+        }
+
+        #decor-done:hover {
+            background: #d96d85;
+        }
+
+        @media (max-width: 560px) {
+            #choose-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    <title data-en="Pocket Pet" data-ko="포켓 펫">Pocket Pet</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+    <div id="toasts"></div>
+
+    <h1><i class="bi bi-heart-fill"></i> <span data-en="Pocket Pet" data-ko="포켓 펫">Pocket Pet</span> <i class="bi bi-heart-fill"></i></h1>
+
+    <!-- ========== choose and name a pet ========== -->
+    <div id="choose-view" class="hidden">
+        <p class="hint" data-en="Choose a little friend to take care of!" data-ko="돌봐 줄 작은 친구를 골라 보세요!">Choose a little friend to take care of!</p>
+        <div id="choose-grid"></div>
+        <div id="name-row">
+            <label for="pet-name" data-en="Name:" data-ko="이름:">Name:</label>
+            <input id="pet-name" maxlength="12" autocomplete="off">
+        </div>
+        <button id="adopt-btn" onclick="adopt()"><i class="bi bi-house-heart-fill"></i> <span data-en="Adopt!" data-ko="입양하기!">Adopt!</span></button>
+    </div>
+
+    <!-- ========== the pet ========== -->
+    <div id="pet-view" class="hidden">
+        <p id="name-line"></p>
+        <p id="age-line"></p>
+
+        <div id="device">
+            <div id="screen">
+                <div id="room-stars"></div>
+                <div id="floor"></div>
+                <div id="pet-wrap" class="idle"></div>
+                <div id="effect"></div>
+                <div id="night"></div>
+                <span class="zzz" id="z1">z</span><span class="zzz" id="z2">z</span><span class="zzz" id="z3">Z</span>
+                <div id="bubble"></div>
+            </div>
+            <div id="stats"></div>
+        </div>
+
+        <div id="actions">
+            <button class="act" id="act-feed" onclick="feed()"><i class="bi bi-egg-fried"></i><span></span></button>
+            <button class="act" id="act-play" onclick="play()"><i class="bi bi-balloon-heart-fill"></i><span></span></button>
+            <button class="act" id="act-clean" onclick="clean()"><i class="bi bi-droplet-fill"></i><span></span></button>
+            <button class="act" id="act-sleep" onclick="toggleSleep()"><i class="bi bi-moon-stars-fill"></i><span></span></button>
+            <button class="act" id="act-decorate" onclick="openDecor()"><i class="bi bi-stars"></i><span></span></button>
+        </div>
+
+        <button id="restart" onclick="restart()"></button>
+    </div>
+
+    <!-- ========== decorate window ========== -->
+    <div id="decor-overlay" class="hidden">
+        <div id="decor-panel">
+            <h2><i class="bi bi-stars"></i> <span data-en="Decorate" data-ko="꾸미기">Decorate</span></h2>
+            <h3 data-en="Accessory" data-ko="액세서리">Accessory</h3>
+            <div class="swatch-row" id="acc-row"></div>
+            <h3 data-en="Room" data-ko="방">Room</h3>
+            <div class="swatch-row" id="room-row"></div>
+            <button id="decor-done" onclick="closeDecor()"><span data-en="Done" data-ko="완료">Done</span></button>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        /* ---------- the four animals ---------- */
+        const ANIMALS = {
+            cat:    { en: 'Cat',    ko: '고양이', body: '#f7c99a', line: '#b9824a', inner: '#ffd2dc', name: { en: 'Mochi', ko: '모찌' } },
+            dog:    { en: 'Dog',    ko: '강아지', body: '#ecc79e', line: '#9a6a3c', inner: '#a8774a', name: { en: 'Biscuit', ko: '비스킷' } },
+            rabbit: { en: 'Rabbit', ko: '토끼',   body: '#fffaf5', line: '#c2b0ba', inner: '#f8c7d5', name: { en: 'Cotton', ko: '솜사탕' } },
+            horse:  { en: 'Horse',  ko: '말',     body: '#e4b07a', line: '#8a5a30', inner: '#8a5a3a', name: { en: 'Caramel', ko: '캐러멜' } }
+        };
+
+        const ACCESSORIES = [
+            { id: 'none',     en: 'Nothing',     ko: '없음' },
+            { id: 'bow',      en: 'Bow',         ko: '리본' },
+            { id: 'partyhat', en: 'Party hat',   ko: '파티 모자' },
+            { id: 'crown',    en: 'Crown',       ko: '왕관' },
+            { id: 'flower',   en: 'Flower',      ko: '꽃' },
+            { id: 'glasses',  en: 'Glasses',     ko: '안경' }
+        ];
+
+        const ROOMS = [
+            { id: 'pink',     en: 'Pink',     ko: '분홍',   color: '#ffe3ec' },
+            { id: 'mint',     en: 'Mint',     ko: '민트',   color: '#dcf4e4' },
+            { id: 'sky',      en: 'Sky',      ko: '하늘',   color: '#dcefff' },
+            { id: 'lavender', en: 'Lavender', ko: '라벤더', color: '#ebe2f8' },
+            { id: 'cream',    en: 'Cream',    ko: '크림',   color: '#fff3d9' },
+            { id: 'starry',   en: 'Starry',   ko: '별밤',   color: '#2f3d66', stars: true }
+        ];
+
+        /* ---------- drawing the pet ---------- */
+        /* mood: normal | happy | sad | sleep | eat */
+        function petSVG(type, mood, acc, dirty) {
+            const a = ANIMALS[type];
+            let s = '<svg viewBox="0 -16 120 136" width="100%" height="100%">';
+
+            /* ears that sit behind the head */
+            if (type === 'cat') {
+                s += '<path d="M30 36 L33 8 L54 26 Z M90 36 L87 8 L66 26 Z" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3" stroke-linejoin="round"/>' +
+                     '<path d="M35 30 L36 16 L47 26 Z M85 30 L84 16 L73 26 Z" fill="' + a.inner + '"/>';
+            } else if (type === 'rabbit') {
+                s += '<ellipse cx="45" cy="12" rx="9" ry="24" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3"/>' +
+                     '<ellipse cx="75" cy="12" rx="9" ry="24" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3"/>' +
+                     '<ellipse cx="45" cy="13" rx="4" ry="16" fill="' + a.inner + '"/><ellipse cx="75" cy="13" rx="4" ry="16" fill="' + a.inner + '"/>';
+            } else if (type === 'horse') {
+                /* a long mane flowing down the back of the neck makes it read as a horse */
+                s += '<path d="M66 20 Q96 24 96 56 Q96 78 84 92" stroke="' + a.inner + '" stroke-width="11" fill="none" stroke-linecap="round"/>' +
+                     '<path d="M38 30 L40 8 L52 24 Z M82 30 L80 8 L68 24 Z" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3" stroke-linejoin="round"/>';
+            }
+
+            /* tails */
+            if (type === 'cat') {
+                s += '<path d="M80 102 Q106 98 100 74" stroke="' + a.line + '" stroke-width="9" fill="none" stroke-linecap="round"/>' +
+                     '<path d="M80 102 Q106 98 100 74" stroke="' + a.body + '" stroke-width="5" fill="none" stroke-linecap="round"/>';
+            } else if (type === 'dog') {
+                s += '<path d="M80 98 Q98 90 96 76" stroke="' + a.inner + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
+            } else if (type === 'rabbit') {
+                s += '<circle cx="84" cy="102" r="8" fill="#ffffff" stroke="' + a.line + '" stroke-width="2.5"/>';
+            } else if (type === 'horse') {
+                s += '<path d="M80 98 Q104 100 96 118" stroke="' + a.inner + '" stroke-width="8" fill="none" stroke-linecap="round"/>';
+            }
+
+            /* body and feet */
+            s += '<ellipse cx="60" cy="98" rx="25" ry="18" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3"/>' +
+                 '<ellipse cx="46" cy="114" rx="9" ry="5.5" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="2.5"/>' +
+                 '<ellipse cx="74" cy="114" rx="9" ry="5.5" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="2.5"/>';
+
+            /* head */
+            s += '<circle cx="60" cy="54" r="33" fill="' + a.body + '" stroke="' + a.line + '" stroke-width="3"/>';
+
+            /* dog: floppy ears hang over the sides of the head */
+            if (type === 'dog') {
+                s += '<ellipse cx="29" cy="52" rx="10" ry="19" transform="rotate(14 29 52)" fill="' + a.inner + '" stroke="' + a.line + '" stroke-width="2.5"/>' +
+                     '<ellipse cx="91" cy="52" rx="10" ry="19" transform="rotate(-14 91 52)" fill="' + a.inner + '" stroke="' + a.line + '" stroke-width="2.5"/>';
+            }
+
+            /* horse: a tuft of mane and a soft muzzle */
+            if (type === 'horse') {
+                s += '<path d="M42 28 Q60 6 78 28 Q70 22 64 30 Q58 20 50 30 Q46 24 42 28 Z" fill="' + a.inner + '"/>' +
+                     '<ellipse cx="60" cy="69" rx="17" ry="12" fill="#f3d5b0" stroke="' + a.line + '" stroke-width="2"/>';
+            }
+
+            /* rosy cheeks */
+            s += '<circle cx="39" cy="62" r="5.5" fill="#f6a5b8" opacity="0.5"/><circle cx="81" cy="62" r="5.5" fill="#f6a5b8" opacity="0.5"/>';
+
+            /* eyes, depending on mood */
+            const ink = '#3d3040';
+            if (mood === 'happy') {
+                s += '<path d="M43 53 Q48 46 53 53 M67 53 Q72 46 77 53" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+            } else if (mood === 'sleep') {
+                s += '<path d="M43 52 Q48 57 53 52 M67 52 Q72 57 77 52" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+            } else {
+                s += '<circle cx="48" cy="51" r="4.5" fill="' + ink + '"/><circle cx="72" cy="51" r="4.5" fill="' + ink + '"/>' +
+                     '<circle cx="49.5" cy="49.5" r="1.5" fill="#ffffff"/><circle cx="73.5" cy="49.5" r="1.5" fill="#ffffff"/>';
+                if (mood === 'sad') {
+                    /* brows tilt up in the middle, which reads as sad (the other way looks cross) */
+                    s += '<path d="M42 45 L52 41 M78 45 L68 41" stroke="' + ink + '" stroke-width="2.4" stroke-linecap="round"/>' +
+                         '<path d="M44 57 Q42 62 44 64 Q46 62 44 57 Z" fill="#9fd0f0"/>';
+                }
+            }
+
+            /* nose and mouth */
+            const my = type === 'horse' ? 72 : 63;
+            if (type === 'horse') {
+                s += '<circle cx="54" cy="66" r="1.8" fill="' + a.line + '"/><circle cx="66" cy="66" r="1.8" fill="' + a.line + '"/>';
+            } else if (type === 'dog') {
+                s += '<ellipse cx="60" cy="58" rx="4.5" ry="3.2" fill="' + ink + '"/>';
+            } else {
+                s += '<path d="M57 57 L63 57 L60 60 Z" fill="#f2879f"/>';
+            }
+            if (mood === 'eat') {
+                s += '<ellipse cx="60" cy="' + (my + 2) + '" rx="5" ry="4.5" fill="#c0505f"/>';
+            } else if (mood === 'sad') {
+                s += '<path d="M54 ' + (my + 3) + ' Q60 ' + (my - 2) + ' 66 ' + (my + 3) + '" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+            } else if (mood === 'sleep') {
+                s += '<circle cx="60" cy="' + (my + 1) + '" r="2" fill="' + ink + '"/>';
+            } else {
+                s += '<path d="M54 ' + my + ' Q57 ' + (my + 4) + ' 60 ' + my + ' Q63 ' + (my + 4) + ' 66 ' + my + '" stroke="' + ink + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+            }
+
+            /* accessories */
+            if (acc === 'bow') {
+                s += '<path d="M80 26 L66 16 L66 36 Z M80 26 L94 16 L94 36 Z" fill="#f2879f" stroke="#c45a74" stroke-width="2.4" stroke-linejoin="round"/>' +
+                     '<circle cx="80" cy="26" r="5" fill="#f7a8ba" stroke="#c45a74" stroke-width="2.4"/>';
+            } else if (acc === 'partyhat') {
+                s += '<path d="M46 26 L60 -10 L74 26 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="2.4" stroke-linejoin="round"/>' +
+                     '<path d="M51 14 L69 14 M55 4 L65 4" stroke="#ffd54a" stroke-width="3"/>' +
+                     '<circle cx="60" cy="-11" r="5" fill="#f2879f"/>';
+            } else if (acc === 'crown') {
+                s += '<path d="M42 26 L40 6 L50 16 L60 2 L70 16 L80 6 L78 26 Z" fill="#ffd54a" stroke="#c9952c" stroke-width="2.4" stroke-linejoin="round"/>' +
+                     '<circle cx="60" cy="18" r="3" fill="#f2879f"/>';
+            } else if (acc === 'flower') {
+                s += '<g transform="translate(36 26)">' +
+                     '<circle cx="0" cy="-8" r="6" fill="#ffd2e0"/><circle cx="8" cy="-2" r="6" fill="#ffd2e0"/>' +
+                     '<circle cx="5" cy="7" r="6" fill="#ffd2e0"/><circle cx="-5" cy="7" r="6" fill="#ffd2e0"/>' +
+                     '<circle cx="-8" cy="-2" r="6" fill="#ffd2e0"/><circle cx="0" cy="0" r="5" fill="#ffd54a"/></g>';
+            } else if (acc === 'glasses') {
+                s += '<circle cx="48" cy="51" r="10" fill="rgba(255,255,255,0.25)" stroke="#5a4a6a" stroke-width="2.6"/>' +
+                     '<circle cx="72" cy="51" r="10" fill="rgba(255,255,255,0.25)" stroke="#5a4a6a" stroke-width="2.6"/>' +
+                     '<path d="M58 50 L62 50" stroke="#5a4a6a" stroke-width="2.6"/>';
+            }
+
+            /* mud spots and a little fly when it needs a bath */
+            if (dirty) {
+                s += '<g fill="#a07a5a" opacity="0.55">' +
+                     '<ellipse cx="48" cy="100" rx="6" ry="4"/><ellipse cx="72" cy="92" rx="5" ry="3.5"/>' +
+                     '<ellipse cx="80" cy="40" rx="4" ry="3"/><ellipse cx="38" cy="74" rx="3.5" ry="2.5"/></g>' +
+                     '<path d="M98 50 Q102 44 98 38 M106 54 Q110 48 106 42" stroke="#9a8a70" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>';
+            }
+
+            return s + '</svg>';
+        }
+
+        /* ---------- the pet's state ---------- */
+        let pet = null;
+        let chosenType = 'cat';
+        let tempMood = null;          // a short mood after an action, like eating
+        let tempMoodUntil = 0;
+        let sayText = '';
+        let sayUntil = 0;
+        const warned = { food: false, fun: false, clean: false, energy: false };
+
+        /* how much each need drops per minute */
+        const RATES = {
+            food:   1.2,
+            fun:    1.5,
+            clean:  0.8,
+            energy: 0.7
+        };
+        const SLEEP_ENERGY_GAIN = 9;      // per minute while asleep
+        const MAX_AWAY_MINUTES = 240;     // being away for longer than this counts as 4 hours
+
+        function save() {
+            try {
+                localStorage.setItem('pocketPet', JSON.stringify(pet));
+            } catch (e) {
+                /* the pet just will not be remembered */
+            }
+        }
+
+        function load() {
+            try {
+                const data = JSON.parse(localStorage.getItem('pocketPet') || 'null');
+                if (data && ANIMALS[data.type]) return data;
+            } catch (e) {
+                /* start fresh */
+            }
+            return null;
+        }
+
+        function clamp(n) {
+            return Math.max(0, Math.min(100, n));
+        }
+
+        /* let time pass, in minutes */
+        function passTime(minutes) {
+            if (pet.sleeping) {
+                pet.energy = clamp(pet.energy + SLEEP_ENERGY_GAIN * minutes);
+                pet.food = clamp(pet.food - RATES.food * 0.5 * minutes);
+                pet.clean = clamp(pet.clean - RATES.clean * 0.5 * minutes);
+                if (pet.energy >= 100) {
+                    pet.sleeping = false;
+                    say(t('wokeUp'), 3000);
+                }
+            } else {
+                pet.food = clamp(pet.food - RATES.food * minutes);
+                pet.fun = clamp(pet.fun - RATES.fun * minutes);
+                pet.clean = clamp(pet.clean - RATES.clean * minutes);
+                pet.energy = clamp(pet.energy - RATES.energy * minutes);
+            }
+        }
+
+        /* ---------- words, in both languages ---------- */
+        function josa(name, withBatchim, without) {
+            /* Korean picks 이/가 depending on whether the name ends in a consonant */
+            const code = name.charCodeAt(name.length - 1);
+            if (code >= 0xac00 && code <= 0xd7a3) {
+                return (code - 0xac00) % 28 ? withBatchim : without;
+            }
+            return withBatchim + '(' + without + ')';
+        }
+
+        function t(key) {
+            const n = pet ? pet.name : '';
+            const en = currentLang === 'en';
+            const ga = pet ? josa(n, '이', '가') : '';
+            const words = {
+                hungry:   en ? n + ' is hungry!' : n + ga + ' 배고파요!',
+                bored:    en ? n + ' is bored. Let\'s play!' : n + ga + ' 심심해해요. 같이 놀아요!',
+                dirty:    en ? n + ' needs a bath!' : n + ga + ' 목욕이 필요해요!',
+                sleepy:   en ? n + ' is getting sleepy...' : n + ga + ' 졸려 해요...',
+                wokeUp:   en ? 'Good morning!' : '좋은 아침!',
+                yum:      en ? 'Yum yum!' : '냠냠!',
+                full:     en ? 'I\'m full!' : '배불러요!',
+                fun:      en ? 'That was fun!' : '재밌었어!',
+                tooTired: en ? 'Too tired to play...' : '너무 피곤해서 못 놀겠어...',
+                fresh:    en ? 'So fresh and clean!' : '깨끗하고 상쾌해!',
+                alreadyClean: en ? 'I\'m already clean!' : '이미 깨끗해요!',
+                goodnight: en ? 'Goodnight...' : '잘 자...',
+                notSleepy: en ? 'I\'m not sleepy yet!' : '아직 안 졸려요!',
+                love:     en ? 'I love you!' : '사랑해!',
+                needFood: en ? 'I\'m hungry...' : '배고파...',
+                needFun:  en ? 'Play with me?' : '나랑 놀아 줄래?',
+                needClean: en ? 'I feel icky...' : '찝찝해...',
+                needSleep: en ? 'So sleepy...' : '너무 졸려...',
+                happy:    en ? 'I\'m so happy!' : '너무 행복해!'
+            };
+            return words[key];
+        }
+
+        /* ---------- notifications ---------- */
+        const NEEDS = [
+            { key: 'food',   warn: 'hungry', icon: 'bi-egg-fried',       color: '#f6b26b' },
+            { key: 'fun',    warn: 'bored',  icon: 'bi-balloon-heart',   color: '#f2879f' },
+            { key: 'clean',  warn: 'dirty',  icon: 'bi-droplet-half',    color: '#7fb8d9' },
+            { key: 'energy', warn: 'sleepy', icon: 'bi-moon-stars',      color: '#9b89c4' }
+        ];
+
+        function toast(text, icon, color) {
+            const box = document.getElementById('toasts');
+            const el = document.createElement('div');
+            el.className = 'toast';
+            el.style.borderLeftColor = color;
+            el.innerHTML = '<i class="bi ' + icon + '" style="color:' + color + '"></i><span></span>';
+            el.querySelector('span').textContent = text;
+            box.appendChild(el);
+            setTimeout(function () {
+                el.classList.add('leaving');
+                setTimeout(function () { el.remove(); }, 400);
+            }, 4500);
+        }
+
+        /* warn once when a need gets low, then again only after it was looked after */
+        function checkNeeds() {
+            NEEDS.forEach(function (n) {
+                const value = pet[n.key];
+                if (n.key === 'energy' && pet.sleeping) return;
+                if (value < 30 && !warned[n.key]) {
+                    warned[n.key] = true;
+                    toast(t(n.warn), n.icon, n.color);
+                } else if (value > 50) {
+                    warned[n.key] = false;
+                }
+            });
+        }
+
+        /* ---------- what the pet looks and sounds like right now ---------- */
+        function currentMood() {
+            if (pet.sleeping) return 'sleep';
+            if (tempMood && Date.now() < tempMoodUntil) return tempMood;
+            const lowest = Math.min(pet.food, pet.fun, pet.clean, pet.energy);
+            const average = (pet.food + pet.fun + pet.clean + pet.energy) / 4;
+            if (lowest < 25) return 'sad';
+            if (average > 70) return 'happy';
+            return 'normal';
+        }
+
+        function say(text, ms) {
+            sayText = text;
+            sayUntil = Date.now() + ms;
+        }
+
+        function bubbleText() {
+            if (Date.now() < sayUntil) return sayText;
+            if (pet.sleeping) return '';
+            /* otherwise, mention whatever it needs most */
+            const lowest = NEEDS.slice().sort(function (a, b) { return pet[a.key] - pet[b.key]; })[0];
+            if (pet[lowest.key] < 30) {
+                return { food: t('needFood'), fun: t('needFun'), clean: t('needClean'), energy: t('needSleep') }[lowest.key];
+            }
+            return '';
+        }
+
+        /* ---------- drawing everything ---------- */
+        let lastPetDrawing = '';
+
+        function render() {
+            if (!pet) return;
+            const en = currentLang === 'en';
+
+            const mood = currentMood();
+            const drawing = petSVG(pet.type, mood, pet.accessory, pet.clean < 35);
+            if (drawing !== lastPetDrawing) {
+                document.getElementById('pet-wrap').innerHTML = drawing;
+                lastPetDrawing = drawing;
+            }
+
+            const room = ROOMS.filter(function (r) { return r.id === pet.room; })[0] || ROOMS[0];
+            const screen = document.getElementById('screen');
+            screen.style.backgroundColor = room.color;
+            screen.classList.toggle('sleeping', pet.sleeping);
+            document.getElementById('room-stars').innerHTML = room.stars ? starField() : '';
+
+            document.getElementById('bubble').textContent = bubbleText();
+
+            document.getElementById('name-line').textContent = pet.name + ' · ' + ANIMALS[pet.type][currentLang];
+            const days = Math.floor((Date.now() - pet.born) / 86400000);
+            document.getElementById('age-line').textContent = en
+                ? (days === 0 ? 'Adopted today' : 'Together for ' + days + (days === 1 ? ' day' : ' days'))
+                : (days === 0 ? '오늘 입양했어요' : '함께한 지 ' + days + '일');
+
+            renderStats();
+
+            const asleep = pet.sleeping;
+            document.querySelector('#act-feed span').textContent = en ? 'Feed' : '밥 주기';
+            document.querySelector('#act-play span').textContent = en ? 'Play' : '놀기';
+            document.querySelector('#act-clean span').textContent = en ? 'Clean' : '씻기기';
+            document.querySelector('#act-sleep span').textContent = asleep ? (en ? 'Wake up' : '깨우기') : (en ? 'Sleep' : '재우기');
+            document.querySelector('#act-sleep .bi').className = 'bi ' + (asleep ? 'bi-brightness-high-fill' : 'bi-moon-stars-fill');
+            document.querySelector('#act-decorate span').textContent = en ? 'Decorate' : '꾸미기';
+            document.getElementById('act-feed').disabled = asleep;
+            document.getElementById('act-play').disabled = asleep;
+            document.getElementById('act-clean').disabled = asleep;
+
+            document.getElementById('restart').textContent = en ? 'Adopt a different pet' : '다른 펫 입양하기';
+        }
+
+        let starCache = '';
+        function starField() {
+            if (!starCache) {
+                for (let i = 0; i < 26; i++) {
+                    starCache += '<span style="position:absolute;left:' + (Math.random() * 100) + '%;top:' +
+                        (Math.random() * 70) + '%;width:3px;height:3px;border-radius:50%;background:#fff;opacity:' +
+                        (0.4 + Math.random() * 0.6) + '"></span>';
+                }
+            }
+            return starCache;
+        }
+
+        function renderStats() {
+            const en = currentLang === 'en';
+            const labels = {
+                food:   en ? 'Food' : '배부름',
+                fun:    en ? 'Fun' : '즐거움',
+                clean:  en ? 'Clean' : '청결',
+                energy: en ? 'Energy' : '기운'
+            };
+            const box = document.getElementById('stats');
+            if (!box.children.length) {
+                NEEDS.forEach(function (n) {
+                    box.insertAdjacentHTML('beforeend',
+                        '<div class="stat" id="stat-' + n.key + '"><div class="label"><span class="name"></span><span class="num"></span></div>' +
+                        '<div class="track"><div class="fill"></div></div></div>');
+                });
+            }
+            NEEDS.forEach(function (n) {
+                const v = Math.round(pet[n.key]);
+                const el = document.getElementById('stat-' + n.key);
+                el.querySelector('.name').innerHTML = '<i class="bi ' + n.icon + '"></i> ' + labels[n.key];
+                el.querySelector('.num').textContent = v + '%';
+                const fill = el.querySelector('.fill');
+                fill.style.width = v + '%';
+                fill.style.backgroundColor = v > 60 ? '#8fd17a' : v > 30 ? '#ffcf5a' : '#f2877a';
+            });
+        }
+
+        /* ---------- caring for the pet ---------- */
+        function animate(cls) {
+            const wrap = document.getElementById('pet-wrap');
+            wrap.className = '';
+            void wrap.offsetWidth;
+            wrap.className = cls;
+            wrap.addEventListener('animationend', function back() {
+                wrap.className = 'idle';
+                wrap.removeEventListener('animationend', back);
+            });
+        }
+
+        function effect(html, count) {
+            const box = document.getElementById('effect');
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'fx';
+                el.style.left = (25 + Math.random() * 50) + '%';
+                el.style.top = (35 + Math.random() * 30) + '%';
+                el.style.animationDelay = (i * 0.15) + 's';
+                el.innerHTML = html;
+                box.appendChild(el);
+                setTimeout(function () { el.remove(); }, 2200);
+            }
+        }
+
+        const FOOD_ART = {
+            cat: '<svg width="34" height="34" viewBox="0 0 40 40"><path d="M4 20 Q14 8 28 16 L36 10 L36 30 L28 24 Q14 32 4 20 Z" fill="#9fc3dd" stroke="#4f7b9c" stroke-width="2.5" stroke-linejoin="round"/><circle cx="12" cy="18" r="2" fill="#2d4a5e"/></svg>',
+            dog: '<svg width="36" height="34" viewBox="0 0 44 40"><path d="M8 14 Q4 8 9 6 Q13 6 13 11 L31 11 Q31 6 35 6 Q40 8 36 14 Q40 20 35 22 Q31 22 31 17 L13 17 Q13 22 9 22 Q4 20 8 14 Z" fill="#fff6e6" stroke="#c9b08a" stroke-width="2.5"/></svg>',
+            rabbit: '<svg width="30" height="38" viewBox="0 0 34 44"><path d="M17 42 L8 16 Q17 10 26 16 Z" fill="#f6a64b" stroke="#c9752c" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 12 L12 2 M17 12 L17 1 M17 12 L22 2" stroke="#7cc06a" stroke-width="3" stroke-linecap="round"/></svg>',
+            horse: '<svg width="34" height="34" viewBox="0 0 40 40"><circle cx="20" cy="22" r="14" fill="#ef6f6a" stroke="#b8443f" stroke-width="2.5"/><path d="M20 8 Q22 2 27 2" stroke="#6b4423" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M21 8 Q28 4 30 10 Q24 12 21 8 Z" fill="#7cc06a"/><circle cx="14" cy="17" r="3" fill="#fff" opacity="0.6"/></svg>'
+        };
+        const HEART = '<svg width="26" height="26" viewBox="0 0 40 40"><path d="M20 34 C8 25 4 18 8 12 C12 7 18 9 20 14 C22 9 28 7 32 12 C36 18 32 25 20 34 Z" fill="#f2879f"/></svg>';
+        const BALL = '<svg width="30" height="30" viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="#ffd54a" stroke="#c99a1e" stroke-width="2.5"/><path d="M6 16 Q20 22 34 16 M8 26 Q20 32 32 26" stroke="#f2879f" stroke-width="3" fill="none"/></svg>';
+        const BUBBLE = '<svg width="28" height="28" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="rgba(200,235,255,0.6)" stroke="#9ec6dd" stroke-width="2.5"/><path d="M12 14 Q15 10 20 10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+
+        function feed() {
+            if (pet.sleeping) return;
+            if (pet.food > 90) {
+                say(t('full'), 2000);
+                animate('wiggle');
+            } else {
+                pet.food = clamp(pet.food + 30);
+                pet.clean = clamp(pet.clean - 4);     // eating is a little messy
+                tempMood = 'eat';
+                tempMoodUntil = Date.now() + 1600;
+                say(t('yum'), 2000);
+                animate('nom');
+                effect(FOOD_ART[pet.type], 1);
+            }
+            afterAction();
+        }
+
+        function play() {
+            if (pet.sleeping) return;
+            if (pet.energy < 15) {
+                say(t('tooTired'), 2200);
+                animate('wiggle');
+            } else {
+                pet.fun = clamp(pet.fun + 28);
+                pet.energy = clamp(pet.energy - 10);
+                pet.food = clamp(pet.food - 5);
+                tempMood = 'happy';
+                tempMoodUntil = Date.now() + 1600;
+                say(t('fun'), 2000);
+                animate('jump');
+                effect(BALL, 1);
+                effect(HEART, 2);
+            }
+            afterAction();
+        }
+
+        function clean() {
+            if (pet.sleeping) return;
+            if (pet.clean > 92) {
+                say(t('alreadyClean'), 2000);
+            } else {
+                pet.clean = 100;
+                tempMood = 'happy';
+                tempMoodUntil = Date.now() + 1600;
+                say(t('fresh'), 2000);
+                animate('wiggle');
+                effect(BUBBLE, 6);
+            }
+            afterAction();
+        }
+
+        function toggleSleep() {
+            if (pet.sleeping) {
+                pet.sleeping = false;
+                say(t('wokeUp'), 2000);
+            } else if (pet.energy > 85) {
+                say(t('notSleepy'), 2000);
+                animate('wiggle');
+            } else {
+                pet.sleeping = true;
+                say(t('goodnight'), 1500);
+            }
+            afterAction();
+        }
+
+        /* clicking the pet itself gets a little cuddle */
+        function pat() {
+            if (!pet || pet.sleeping) return;
+            pet.fun = clamp(pet.fun + 3);
+            say(t('love'), 1600);
+            effect(HEART, 1);
+            afterAction();
+        }
+
+        function afterAction() {
+            save();
+            render();
+        }
+
+        /* ---------- decorating ---------- */
+        function openDecor() {
+            buildDecor();
+            document.getElementById('decor-overlay').classList.remove('hidden');
+        }
+
+        function closeDecor() {
+            document.getElementById('decor-overlay').classList.add('hidden');
+        }
+
+        document.getElementById('decor-overlay').addEventListener('mousedown', function (e) {
+            if (e.target === this) closeDecor();
+        });
+
+        function buildDecor() {
+            const accRow = document.getElementById('acc-row');
+            accRow.innerHTML = '';
+            ACCESSORIES.forEach(function (acc) {
+                const b = document.createElement('button');
+                b.className = 'swatch' + (pet.accessory === acc.id ? ' selected' : '');
+                b.innerHTML = '<div class="mini">' + petSVG(pet.type, 'happy', acc.id, false) + '</div>' + acc[currentLang];
+                b.onclick = function () {
+                    pet.accessory = acc.id;
+                    lastPetDrawing = '';
+                    afterAction();
+                    buildDecor();
+                };
+                accRow.appendChild(b);
+            });
+
+            const roomRow = document.getElementById('room-row');
+            roomRow.innerHTML = '';
+            ROOMS.forEach(function (room) {
+                const b = document.createElement('button');
+                b.className = 'swatch' + (pet.room === room.id ? ' selected' : '');
+                b.innerHTML = '<div class="room-chip" style="background:' + room.color + '"></div>' + room[currentLang];
+                b.onclick = function () {
+                    pet.room = room.id;
+                    afterAction();
+                    buildDecor();
+                };
+                roomRow.appendChild(b);
+            });
+        }
+
+        /* ---------- choosing and adopting ---------- */
+        function showChoose() {
+            document.getElementById('pet-view').classList.add('hidden');
+            document.getElementById('choose-view').classList.remove('hidden');
+            const grid = document.getElementById('choose-grid');
+            grid.innerHTML = '';
+            Object.keys(ANIMALS).forEach(function (type) {
+                const b = document.createElement('button');
+                b.className = 'choice' + (type === chosenType ? ' selected' : '');
+                b.innerHTML = '<div class="art">' + petSVG(type, 'happy', 'none', false) + '</div>' + ANIMALS[type][currentLang];
+                b.onclick = function () {
+                    const box = document.getElementById('pet-name');
+                    const oldDefault = ANIMALS[chosenType].name[currentLang];
+                    chosenType = type;
+                    /* swap in a cute default name unless they typed their own */
+                    if (!box.value || box.value === oldDefault) box.value = ANIMALS[type].name[currentLang];
+                    showChoose();
+                };
+                grid.appendChild(b);
+            });
+            const box = document.getElementById('pet-name');
+            if (!box.value) box.value = ANIMALS[chosenType].name[currentLang];
+        }
+
+        function adopt() {
+            const name = document.getElementById('pet-name').value.trim() || ANIMALS[chosenType].name[currentLang];
+            pet = {
+                type: chosenType,
+                name: name,
+                food: 80, fun: 80, clean: 100, energy: 90,
+                sleeping: false,
+                accessory: 'none',
+                room: 'pink',
+                born: Date.now(),
+                lastSeen: Date.now()
+            };
+            Object.keys(warned).forEach(function (k) { warned[k] = false; });
+            save();
+            showPet();
+            say(currentLang === 'en' ? 'Hi! I\'m ' + name + '!' : '안녕! 나는 ' + name + '야!', 3000);
+            render();
+        }
+
+        function restart() {
+            const msg = currentLang === 'en'
+                ? 'Say goodbye to ' + pet.name + ' and adopt a new pet?'
+                : pet.name + '에게 작별 인사를 하고 새 펫을 입양할까요?';
+            if (!confirm(msg)) return;
+            pet = null;
+            try { localStorage.removeItem('pocketPet'); } catch (e) {}
+            document.getElementById('pet-name').value = '';
+            showChoose();
+        }
+
+        function showPet() {
+            document.getElementById('choose-view').classList.add('hidden');
+            document.getElementById('pet-view').classList.remove('hidden');
+            lastPetDrawing = '';
+            render();
+        }
+
+        /* ---------- the clock ---------- */
+        function tick() {
+            if (!pet) return;
+            const now = Date.now();
+            const minutes = Math.min((now - pet.lastSeen) / 60000, MAX_AWAY_MINUTES);
+            pet.lastSeen = now;
+            passTime(minutes);
+            checkNeeds();
+            save();
+            render();
+        }
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent = currentLang === 'en' ? '한국어' : 'English';
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+            if (pet) {
+                render();
+                if (!document.getElementById('decor-overlay').classList.contains('hidden')) buildDecor();
+            } else {
+                document.getElementById('pet-name').value = '';
+                showChoose();
+            }
+        }
+
+        /* ---------- start up ---------- */
+        document.getElementById('pet-wrap').addEventListener('click', pat);
+
+        pet = load();
+        if (pet) {
+            /* catch up on the time that passed while the page was closed */
+            tick();
+            showPet();
+        } else {
+            showChoose();
+        }
+        setInterval(tick, 1000);
+    </script>
+
+</body>
+</html>
