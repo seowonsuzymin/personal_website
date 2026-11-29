@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #fff4e6, #ffe6f0);
+            min-height: 100vh;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 20px 60px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #e0952c;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        .hint {
+            color: #a08a7a;
+            font-size: 14px;
+            margin: 0 0 10px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* ---------- the cookie ---------- */
+        #cookie-stage {
+            position: relative;
+            width: 300px;
+            height: 220px;
+            margin: 10px auto 0;
+        }
+
+        #cookie {
+            width: 300px;
+            height: 210px;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto;
+            overflow: visible;      /* so the halves are not cut off when they fly apart */
+            filter: drop-shadow(0 8px 10px rgba(160, 100, 40, 0.25));
+        }
+
+        /* a gentle wiggle so it looks like it wants to be clicked */
+        #cookie.idle {
+            animation: wiggle 2.4s ease-in-out infinite;
+        }
+
+        #cookie.idle:hover {
+            animation: wiggle 0.5s ease-in-out infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-3deg); }
+            75% { transform: rotate(3deg); }
+        }
+
+        /* the two halves fly apart when it cracks */
+        /* both halves swing open around the pinch at the bottom of the cookie */
+        #left-half, #right-half {
+            transition: transform 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+            transform-box: view-box;
+            transform-origin: 100px 120px;
+        }
+
+        #cookie.cracked #left-half {
+            transform: translate(-38px, 4px) rotate(-24deg);
+        }
+
+        #cookie.cracked #right-half {
+            transform: translate(38px, 4px) rotate(24deg);
+        }
+
+        #cookie.cracked {
+            cursor: default;
+        }
+
+        #crumbs span {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #e8b26a;
+            left: 50%;
+            top: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #crumbs.burst span {
+            animation: crumb 0.8s ease-out forwards;
+        }
+
+        @keyframes crumb {
+            0% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.4); }
+        }
+
+        /* ---------- the paper slip ---------- */
+        #slip {
+            max-width: 540px;
+            margin: 6px auto 0;
+            background-color: #fffdf6;
+            border: 3px solid #f0dcc0;
+            border-radius: 10px;
+            padding: 22px 24px 20px;
+            box-shadow: 0 6px 16px rgba(160, 110, 60, 0.18);
+            position: relative;
+            opacity: 0;
+            transform: translateY(-30px) scaleY(0.3);
+            transition: opacity 0.5s ease 0.35s, transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.35s;
+        }
+
+        #slip.show {
+            opacity: 1;
+            transform: translateY(0) scaleY(1);
+        }
+
+        /* little red line at the top, like a real fortune slip */
+        #slip::before {
+            content: '';
+            position: absolute;
+            left: 18px;
+            right: 18px;
+            top: 9px;
+            border-top: 2px dashed #f2b0a0;
+        }
+
+        #message {
+            color: #5a4a40;
+            font-size: 21px;
+            font-weight: bold;
+            line-height: 1.5;
+            margin: 6px 0 18px;
+        }
+
+        .lucky-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .lucky-box {
+            background-color: #fff3e2;
+            border-radius: 14px;
+            padding: 10px 10px;
+            flex: 1 1 130px;
+            max-width: 160px;
+            font-size: 12px;
+            color: #a08a7a;
+        }
+
+        .lucky-box .value {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 6px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #6b5040;
+            min-height: 34px;
+        }
+
+        #lucky-number {
+            font-size: 26px;
+            color: #e0952c;
+        }
+
+        #color-swatch {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.12);
+            flex-shrink: 0;
+        }
+
+        #challenge-box {
+            background-color: #f1e9fb;
+            border-radius: 14px;
+            padding: 12px 14px;
+            color: #6b5b80;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        #challenge-box strong {
+            color: #9b89c4;
+            display: block;
+            margin-bottom: 3px;
+            font-size: 12px;
+        }
+
+        #again {
+            margin-top: 22px;
+            background-color: #e8b84b;
+            padding: 13px 30px;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: bold;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease 0.9s;
+        }
+
+        #again.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        #again:hover {
+            background-color: #cf9f34;
+        }
+
+        #counter {
+            color: #b8a090;
+            font-size: 12px;
+            margin-top: 14px;
+        }
+    </style>
+    <title data-en="Fortune Cookie" data-ko="포춘 쿠키">Fortune Cookie</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-heart-fill"></i> <span data-en="Fortune Cookie" data-ko="포춘 쿠키">Fortune Cookie</span> <i class="bi bi-heart-fill"></i></h1>
+    <p class="hint" id="hint" data-en="Click the cookie to crack it open!" data-ko="쿠키를 클릭해서 열어보세요!">Click the cookie to crack it open!</p>
+
+    <div id="cookie-stage">
+        <svg id="cookie" class="idle" viewBox="0 0 200 140" onclick="crackCookie()">
+            <!-- a classic folded fortune cookie: two drooping wings pinched at the bottom -->
+            <g id="left-half">
+                <path d="M100 28 C66 18 26 30 16 70 C12 90 30 102 52 96 C72 90 88 102 100 120 Z"
+                      fill="#f4c57d" stroke="#c48a3c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M98 36 C78 50 70 78 52 94" stroke="#d9a04f" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <path d="M34 52 Q26 66 28 80" stroke="#fde6bb" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.85"/>
+            </g>
+            <g id="right-half">
+                <path d="M100 28 C134 18 174 30 184 70 C188 90 170 102 148 96 C128 90 112 102 100 120 Z"
+                      fill="#eeb86a" stroke="#c48a3c" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M102 36 C122 50 130 78 148 94" stroke="#d9a04f" stroke-width="3" fill="none" stroke-linecap="round"/>
+            </g>
+        </svg>
+        <div id="crumbs"></div>
+    </div>
+
+    <div id="slip">
+        <p id="message"></p>
+
+        <div class="lucky-row">
+            <div class="lucky-box">
+                <span id="label-number"></span>
+                <div class="value"><span id="lucky-number"></span></div>
+            </div>
+            <div class="lucky-box">
+                <span id="label-color"></span>
+                <div class="value"><span id="color-swatch"></span><span id="color-name"></span></div>
+            </div>
+            <div class="lucky-box">
+                <span id="label-icon"></span>
+                <div class="value"><span id="icon-art"></span><span id="icon-name"></span></div>
+            </div>
+        </div>
+
+        <div id="challenge-box">
+            <strong id="label-challenge"></strong>
+            <span id="challenge"></span>
+        </div>
+    </div>
+
+    <button id="again" onclick="newCookie()"></button>
+    <p id="counter"></p>
+
+    <script>
+        let currentLang = 'en';
+        let cracked = false;
+        let current = null;          // what is on the slip right now
+        let opened = 0;
+
+        /* ---------- the messages: half cheering you on, half comforting ---------- */
+        const MESSAGES = [
+            /* affirmations */
+            { en: 'You are braver than you feel today.', ko: '당신은 오늘 느끼는 것보다 훨씬 용감해요.' },
+            { en: 'Your ideas matter. Share them!', ko: '당신의 생각은 소중해요. 마음껏 나눠 보세요!' },
+            { en: 'Small steps still take you somewhere.', ko: '작은 걸음도 결국 어딘가에 데려다줘요.' },
+            { en: 'You are allowed to take up space.', ko: '당신은 당당하게 자리를 차지해도 괜찮아요.' },
+            { en: 'Something you practised today will pay off later.', ko: '오늘 연습한 것이 나중에 빛을 발할 거예요.' },
+            { en: 'You make the people around you happier.', ko: '당신은 주변 사람들을 더 행복하게 해요.' },
+            { en: 'Your kindness is a superpower.', ko: '당신의 다정함은 초능력이에요.' },
+            { en: 'You can do hard things. You already have!', ko: '당신은 어려운 일도 해낼 수 있어요. 이미 해냈잖아요!' },
+            { en: 'Being curious is the start of being clever.', ko: '호기심은 똑똑해지는 첫걸음이에요.' },
+            { en: 'You are growing, even on days you cannot tell.', ko: '티가 안 나는 날에도 당신은 자라고 있어요.' },
+            { en: 'The world is better with your laugh in it.', ko: '당신의 웃음이 있어서 세상이 더 좋아요.' },
+            { en: 'You are creative in your very own way.', ko: '당신은 당신만의 방식으로 창의적이에요.' },
+            { en: 'Mistakes mean you are trying. Keep going!', ko: '실수는 도전하고 있다는 뜻이에요. 계속 가요!' },
+            { en: 'Today is a good day to be proud of yourself.', ko: '오늘은 나 자신을 자랑스러워하기 좋은 날이에요.' },
+            { en: 'You are a great friend to have.', ko: '당신은 곁에 두고 싶은 좋은 친구예요.' },
+            { en: 'Your hard work is noticed, even when it is quiet.', ko: '조용히 한 노력도 누군가는 알아봐요.' },
+            { en: 'You have a big heart and a bright mind.', ko: '당신은 넓은 마음과 반짝이는 생각을 가졌어요.' },
+            { en: 'Believe in the dream you keep thinking about.', ko: '자꾸 떠오르는 그 꿈을 믿어 보세요.' },
+            { en: 'You light up the room just by being you.', ko: '당신은 당신 그대로 방 안을 환하게 밝혀요.' },
+            { en: 'Every expert started as a beginner.', ko: '모든 전문가도 처음엔 초보였어요.' },
+            { en: 'You are stronger than any bad day.', ko: '당신은 어떤 힘든 날보다 강해요.' },
+            { en: 'Good things are on their way to you.', ko: '좋은 일들이 당신에게 오고 있어요.' },
+            { en: 'You are learning something new every day.', ko: '당신은 매일 새로운 걸 배우고 있어요.' },
+            { en: 'Your voice deserves to be heard.', ko: '당신의 목소리는 들려질 가치가 있어요.' },
+            { en: 'You turn ordinary moments into happy ones.', ko: '당신은 평범한 순간을 행복한 순간으로 바꿔요.' },
+            { en: 'You are exactly the right amount of you.', ko: '당신은 지금 그대로 딱 알맞아요.' },
+            { en: 'Keep shining. Someone is looking up to you.', ko: '계속 빛나 주세요. 누군가 당신을 보고 있어요.' },
+            { en: 'You can start again any time you like.', ko: '언제든지 다시 시작해도 괜찮아요.' },
+            { en: 'Your effort today is a gift to tomorrow-you.', ko: '오늘의 노력은 내일의 나에게 주는 선물이에요.' },
+            { en: 'You are full of surprises, in the best way.', ko: '당신은 가장 좋은 의미로 놀라움이 가득해요.' },
+
+            /* comforting */
+            { en: 'It is okay to have a slow day.', ko: '느린 하루를 보내도 괜찮아요.' },
+            { en: 'You do not have to be perfect to be loved.', ko: '완벽하지 않아도 당신은 사랑받아요.' },
+            { en: 'Tomorrow is a fresh, clean page.', ko: '내일은 깨끗한 새 페이지예요.' },
+            { en: 'Rest is not lazy. Rest is how you recharge.', ko: '쉬는 건 게으른 게 아니에요. 충전하는 거예요.' },
+            { en: 'Your feelings are allowed, all of them.', ko: '당신의 모든 감정은 다 괜찮아요.' },
+            { en: 'It is okay to ask for help.', ko: '도움을 청해도 괜찮아요.' },
+            { en: 'Even the moon has phases. Take your time.', ko: '달도 모양이 바뀌어요. 천천히 해도 돼요.' },
+            { en: 'You are doing better than you think.', ko: '당신은 생각보다 훨씬 잘하고 있어요.' },
+            { en: 'Hard days end. You always get through them.', ko: '힘든 날도 끝나요. 당신은 늘 이겨내 왔어요.' },
+            { en: 'Take a deep breath. You are safe right now.', ko: '숨을 깊게 쉬어 봐요. 지금 이 순간 당신은 안전해요.' },
+            { en: 'You do not have to have it all figured out.', ko: '모든 걸 다 알아내지 않아도 괜찮아요.' },
+            { en: 'Be as kind to yourself as you are to others.', ko: '남에게 다정한 만큼 나에게도 다정해 주세요.' },
+            { en: 'Flowers do not bloom all at once. Neither do you.', ko: '꽃도 한 번에 다 피지 않아요. 당신도 그래요.' },
+            { en: 'You are not alone, even when it feels that way.', ko: '그렇게 느껴질 때도 당신은 혼자가 아니에요.' },
+            { en: 'A little rain helps things grow.', ko: '조금의 비는 무언가를 자라게 해요.' },
+            { en: 'It is okay to say no sometimes.', ko: '가끔은 싫다고 말해도 괜찮아요.' },
+            { en: 'You are loved more than you know.', ko: '당신은 생각보다 훨씬 많이 사랑받고 있어요.' },
+            { en: 'One messy day does not undo all your good ones.', ko: '엉망인 하루가 좋았던 날들을 지우지는 않아요.' },
+            { en: 'Cozy blankets and a warm drink fix a lot.', ko: '포근한 담요와 따뜻한 차가 많은 걸 고쳐 줘요.' },
+            { en: 'You can feel two things at once, and that is fine.', ko: '두 가지 마음이 동시에 들어도 괜찮아요.' },
+            { en: 'You deserve the same comfort you give others.', ko: '당신도 남에게 주는 만큼 위로받을 자격이 있어요.' },
+            { en: 'Not every day has to be productive.', ko: '모든 날이 바쁘고 알찰 필요는 없어요.' },
+            { en: 'The people who love you are glad you exist.', ko: '당신을 사랑하는 사람들은 당신이 있어서 기뻐요.' },
+            { en: 'Worries look smaller after a good sleep.', ko: '푹 자고 나면 걱정이 작아 보여요.' },
+            { en: 'You are allowed to change your mind.', ko: '마음을 바꿔도 괜찮아요.' },
+            { en: 'It is okay if today you just did your best.', ko: '오늘은 그냥 최선을 다한 것만으로도 충분해요.' },
+            { en: 'Gentle is strong too.', ko: '부드러운 것도 강한 거예요.' },
+            { en: 'Somewhere, someone is smiling because of you.', ko: '어딘가에서 누군가 당신 덕분에 웃고 있어요.' },
+            { en: 'You are a work in progress, and a masterpiece.', ko: '당신은 아직 만들어지는 중이면서, 이미 걸작이에요.' },
+            { en: 'Whatever today was, you made it through.', ko: '오늘이 어땠든, 당신은 끝까지 해냈어요.' }
+        ];
+
+        /* tiny kind things to try today */
+        const CHALLENGES = [
+            { en: 'Give someone a compliment.', ko: '누군가에게 칭찬 한마디 해 주기.' },
+            { en: 'Drink a big glass of water.', ko: '물 한 잔 시원하게 마시기.' },
+            { en: 'Say thank you to someone at home.', ko: '집에 있는 누군가에게 고맙다고 말하기.' },
+            { en: 'Draw a tiny doodle of your day.', ko: '오늘 하루를 작은 그림으로 그려 보기.' },
+            { en: 'Stretch for one whole minute.', ko: '1분 동안 쭉 스트레칭하기.' },
+            { en: 'Write down three things that made you smile.', ko: '나를 웃게 한 것 세 가지 적어 보기.' },
+            { en: 'Tidy one small corner of your room.', ko: '내 방 한 구석을 깔끔하게 정리하기.' },
+            { en: 'Read a few pages of a book you love.', ko: '좋아하는 책 몇 페이지 읽기.' },
+            { en: 'Look out the window and spot three colours.', ko: '창밖을 보며 색깔 세 가지 찾기.' },
+            { en: 'Learn one new word today.', ko: '오늘 새로운 단어 하나 배우기.' },
+            { en: 'Give someone a big hug.', ko: '누군가를 꼭 안아 주기.' },
+            { en: 'Hum or sing your favourite song.', ko: '좋아하는 노래 흥얼거리기.' },
+            { en: 'Help with one chore without being asked.', ko: '부탁받지 않아도 집안일 하나 돕기.' },
+            { en: 'Take five slow, deep breaths.', ko: '천천히 깊게 숨 다섯 번 쉬기.' },
+            { en: 'Make your sister laugh.', ko: '여동생을 웃게 만들기.' },
+            { en: 'Go outside and feel the fresh air.', ko: '밖에 나가서 신선한 공기 느끼기.' },
+            { en: 'Practise something for ten minutes.', ko: '무언가를 10분 동안 연습하기.' },
+            { en: 'Leave a kind note for someone to find.', ko: '누군가 발견할 다정한 쪽지 남기기.' },
+            { en: 'Say one nice thing to yourself in the mirror.', ko: '거울 속 나에게 좋은 말 한마디 하기.' },
+            { en: 'Try a food you have not tried in a while.', ko: '한동안 안 먹어 본 음식 먹어 보기.' }
+        ];
+
+        const COLOURS = [
+            { hex: '#ffc2d1', en: 'Peach Pink', ko: '피치 핑크' },
+            { hex: '#d9c7f2', en: 'Lavender', ko: '라벤더' },
+            { hex: '#c9f0c9', en: 'Mint', ko: '민트' },
+            { hex: '#bfe3fa', en: 'Sky Blue', ko: '하늘색' },
+            { hex: '#fff3a3', en: 'Butter Yellow', ko: '버터 옐로' },
+            { hex: '#ffb8a3', en: 'Coral', ko: '코랄' },
+            { hex: '#e7c6ff', en: 'Lilac', ko: '라일락' },
+            { hex: '#b8ecd9', en: 'Seafoam', ko: '시폼' },
+            { hex: '#ffd9a0', en: 'Apricot', ko: '살구색' },
+            { hex: '#f7c6e9', en: 'Cotton Candy', ko: '솜사탕' }
+        ];
+
+        /* little lucky charms, drawn as SVG */
+        function charm(inner) {
+            return '<svg viewBox="0 0 40 40" width="34" height="34">' + inner + '</svg>';
+        }
+
+        const ICONS = [
+            {
+                en: 'Four-leaf clover', ko: '네잎클로버',
+                art: charm(
+                    '<path d="M20 22 Q22 32 18 38" stroke="#5e9a4a" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="14" cy="14" r="7" fill="#8fcc7a"/><circle cx="26" cy="14" r="7" fill="#8fcc7a"/>' +
+                    '<circle cx="14" cy="24" r="7" fill="#7cc06a"/><circle cx="26" cy="24" r="7" fill="#7cc06a"/>' +
+                    '<circle cx="20" cy="19" r="2.5" fill="#5e9a4a"/>')
+            },
+            {
+                en: 'Shooting star', ko: '별똥별',
+                art: charm(
+                    '<path d="M4 34 L16 22" stroke="#ffd54a" stroke-width="3" stroke-linecap="round" opacity="0.6"/>' +
+                    '<path d="M25 6 l3.5 7 7.5 1 -5.5 5.2 1.3 7.6 -6.8 -3.6 -6.8 3.6 1.3 -7.6 -5.5 -5.2 7.5 -1 z" ' +
+                    'fill="#ffd54a" stroke="#e0a52c" stroke-width="1.6" stroke-linejoin="round"/>')
+            },
+            {
+                en: 'Rainbow', ko: '무지개',
+                art: charm(
+                    '<path d="M4 30 A16 16 0 0 1 36 30" stroke="#f4a0a0" stroke-width="4" fill="none"/>' +
+                    '<path d="M8.5 30 A11.5 11.5 0 0 1 31.5 30" stroke="#ffd98a" stroke-width="4" fill="none"/>' +
+                    '<path d="M13 30 A7 7 0 0 1 27 30" stroke="#a8dcf5" stroke-width="4" fill="none"/>' +
+                    '<circle cx="6" cy="31" r="4" fill="#ffffff" stroke="#dde6ee" stroke-width="1.5"/>' +
+                    '<circle cx="34" cy="31" r="4" fill="#ffffff" stroke="#dde6ee" stroke-width="1.5"/>')
+            },
+            {
+                en: 'Horseshoe', ko: '말발굽',
+                art: charm(
+                    '<path d="M10 34 L10 18 A10 10 0 0 1 30 18 L30 34" stroke="#b9bcc7" stroke-width="6" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="10" cy="22" r="1.4" fill="#7d8290"/><circle cx="30" cy="22" r="1.4" fill="#7d8290"/>' +
+                    '<circle cx="12.5" cy="13" r="1.4" fill="#7d8290"/><circle cx="27.5" cy="13" r="1.4" fill="#7d8290"/>')
+            },
+            {
+                en: 'Ladybug', ko: '무당벌레',
+                art: charm(
+                    '<circle cx="20" cy="11" r="6" fill="#3b3320"/>' +
+                    '<ellipse cx="20" cy="23" rx="13" ry="12" fill="#ef6f6a" stroke="#b8443f" stroke-width="1.6"/>' +
+                    '<path d="M20 12 L20 35" stroke="#3b3320" stroke-width="1.8"/>' +
+                    '<circle cx="14" cy="20" r="2.4" fill="#3b3320"/><circle cx="26" cy="20" r="2.4" fill="#3b3320"/>' +
+                    '<circle cx="15" cy="29" r="2.2" fill="#3b3320"/><circle cx="25" cy="29" r="2.2" fill="#3b3320"/>')
+            },
+            {
+                en: 'Little heart', ko: '작은 하트',
+                art: charm(
+                    '<path d="M20 34 C8 25 4 18 8 12 C12 7 18 9 20 14 C22 9 28 7 32 12 C36 18 32 25 20 34 Z" ' +
+                    'fill="#f2879f" stroke="#d96d85" stroke-width="1.8"/>' +
+                    '<circle cx="13" cy="15" r="2.2" fill="#ffffff" opacity="0.7"/>')
+            },
+            {
+                en: 'Crescent moon', ko: '초승달',
+                art: charm(
+                    '<path d="M26 6 A14 14 0 1 0 34 28 A11 11 0 1 1 26 6 Z" fill="#fff0b8" stroke="#e0b84b" stroke-width="1.6"/>' +
+                    '<circle cx="31" cy="11" r="1.6" fill="#ffd54a"/>')
+            },
+            {
+                en: 'Lucky cat', ko: '행운 고양이',
+                art: charm(
+                    '<path d="M9 14 L11 4 L17 10 Z M31 14 L29 4 L23 10 Z" fill="#fffdf5" stroke="#9a8f82" stroke-width="1.6" stroke-linejoin="round"/>' +
+                    '<circle cx="20" cy="20" r="13" fill="#fffdf5" stroke="#9a8f82" stroke-width="1.6"/>' +
+                    '<circle cx="15" cy="18" r="1.8" fill="#33302a"/><circle cx="25" cy="18" r="1.8" fill="#33302a"/>' +
+                    '<path d="M17 24 Q20 27 23 24" stroke="#33302a" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+                    '<circle cx="12" cy="23" r="2" fill="#f6b5c6" opacity="0.7"/><circle cx="28" cy="23" r="2" fill="#f6b5c6" opacity="0.7"/>')
+            }
+        ];
+
+        /* ---------- picking things at random ---------- */
+        let recentMessages = [];      // so the same message does not pop up twice in a row
+
+        function pick(list) {
+            return list[Math.floor(Math.random() * list.length)];
+        }
+
+        function pickMessage() {
+            let index;
+            do {
+                index = Math.floor(Math.random() * MESSAGES.length);
+            } while (recentMessages.indexOf(index) !== -1);
+            recentMessages.push(index);
+            if (recentMessages.length > 15) recentMessages.shift();
+            return MESSAGES[index];
+        }
+
+        function bakeFortune() {
+            return {
+                message: pickMessage(),
+                number: 1 + Math.floor(Math.random() * 99),
+                colour: pick(COLOURS),
+                icon: pick(ICONS),
+                challenge: pick(CHALLENGES)
+            };
+        }
+
+        /* ---------- cracking ---------- */
+        function crackCookie() {
+            if (cracked) return;
+            cracked = true;
+
+            current = bakeFortune();
+            fillSlip();
+
+            const cookie = document.getElementById('cookie');
+            cookie.classList.remove('idle');
+            cookie.classList.add('cracked');
+            burstCrumbs();
+
+            document.getElementById('slip').classList.add('show');
+            document.getElementById('again').classList.add('show');
+
+            opened++;
+            try {
+                localStorage.setItem('cookiesOpened', String(opened));
+            } catch (e) {
+                /* counting is just for fun */
+            }
+            updateCounter();
+            updateHint();
+        }
+
+        function burstCrumbs() {
+            const box = document.getElementById('crumbs');
+            box.innerHTML = '';
+            box.classList.remove('burst');
+            for (let i = 0; i < 12; i++) {
+                const c = document.createElement('span');
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 50 + Math.random() * 70;
+                c.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+                c.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+                c.style.width = c.style.height = (4 + Math.random() * 6) + 'px';
+                box.appendChild(c);
+            }
+            void box.offsetWidth;     // restart the animation
+            box.classList.add('burst');
+        }
+
+        /* a fresh, whole cookie */
+        function newCookie() {
+            cracked = false;
+            const cookie = document.getElementById('cookie');
+            cookie.classList.remove('cracked');
+            cookie.classList.add('idle');
+            document.getElementById('slip').classList.remove('show');
+            document.getElementById('again').classList.remove('show');
+            updateHint();
+        }
+
+        /* ---------- writing on the slip ---------- */
+        function fillSlip() {
+            if (!current) return;
+            const en = currentLang === 'en';
+
+            document.getElementById('message').textContent = current.message[currentLang];
+            document.getElementById('lucky-number').textContent = current.number;
+
+            document.getElementById('color-swatch').style.backgroundColor = current.colour.hex;
+            document.getElementById('color-name').textContent = current.colour[currentLang];
+
+            document.getElementById('icon-art').innerHTML = current.icon.art;
+            document.getElementById('icon-name').textContent = current.icon[currentLang];
+
+            document.getElementById('challenge').textContent = current.challenge[currentLang];
+
+            document.getElementById('label-number').textContent = en ? 'Lucky number' : '행운의 숫자';
+            document.getElementById('label-color').textContent = en ? 'Lucky colour' : '행운의 색깔';
+            document.getElementById('label-icon').textContent = en ? 'Lucky charm' : '행운의 부적';
+            document.getElementById('label-challenge').textContent = en ? "Today's little challenge" : '오늘의 작은 도전';
+        }
+
+        function updateHint() {
+            const hint = document.getElementById('hint');
+            const en = currentLang === 'en';
+            hint.textContent = cracked
+                ? (en ? 'Here is your fortune!' : '당신의 운세예요!')
+                : (en ? 'Click the cookie to crack it open!' : '쿠키를 클릭해서 열어보세요!');
+            document.getElementById('again').textContent = en ? 'Crack another cookie' : '쿠키 하나 더 열기';
+        }
+
+        function updateCounter() {
+            document.getElementById('counter').textContent = opened === 0 ? '' :
+                (currentLang === 'en'
+                    ? 'Cookies opened: ' + opened
+                    : '열어 본 쿠키: ' + opened + '개');
+        }
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent =
+                currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+
+            fillSlip();
+            updateHint();
+            updateCounter();
+        }
+
+        /* ---------- start up ---------- */
+        try {
+            opened = parseInt(localStorage.getItem('cookiesOpened') || '0', 10) || 0;
+        } catch (e) {
+            opened = 0;
+        }
+        updateHint();
+        updateCounter();
+    </script>
+
+</body>
+</html>
