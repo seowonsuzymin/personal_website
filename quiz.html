@@ -246,6 +246,12 @@
             margin: -12px 0 18px;
         }
 
+        #keyboard-hint {
+            color: #b8b8c8;
+            font-size: 12px;
+            margin: 4px 0 0;
+        }
+
         #reveal {
             margin-top: 6px;
             padding-top: 14px;
@@ -397,6 +403,7 @@
         <p id="question-text"></p>
         <p id="question-hint" class="hidden"></p>
         <div id="options"></div>
+        <p id="keyboard-hint"></p>
         <div id="reveal" class="hidden">
             <div id="reveal-art"></div>
             <p id="reveal-verdict"></p>
@@ -558,6 +565,11 @@
                 btn.innerHTML = '<span class="letter">' + LETTERS[i] + '</span><span>' + label + '</span>';
                 box.appendChild(btn);
             });
+
+            const last = LETTERS[shown.length - 1];
+            document.getElementById('keyboard-hint').textContent = currentLang === 'en'
+                ? '⌨️ You can also press A–' + last + ' on your keyboard'
+                : '⌨️ 키보드의 A–' + last + ' 키로도 답할 수 있어요';
 
             document.getElementById('reveal').classList.add('hidden');
             answeredThis = false;
@@ -782,6 +794,41 @@
                 showMenu();
             }
         }
+
+        /* ---------- answering with the keyboard ---------- */
+        /* A, B, C... pick that answer. Keys are read by where they sit on the
+           keyboard (e.code), so they still work when typing in Korean. */
+        document.addEventListener('keydown', function (e) {
+            if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;   // leave shortcuts like Cmd+R alone
+            if (e.repeat) return;                              // holding a key should not answer every question
+
+            const quiz = quizById(currentQuizId);
+            const revealShowing = !document.getElementById('reveal').classList.contains('hidden');
+
+            /* trivia: Enter moves on once the answer is showing */
+            if (e.key === 'Enter' && revealShowing) {
+                e.preventDefault();
+                nextTriviaQuestion();
+                return;
+            }
+
+            /* personality: Backspace goes back a question */
+            if (e.key === 'Backspace' && quiz.type !== 'trivia') {
+                e.preventDefault();
+                previousQuestion();
+                return;
+            }
+
+            const match = /^Key([A-Z])$/.exec(e.code);
+            if (!match) return;
+            const position = LETTERS.indexOf(match[1]);
+            const count = document.getElementById('options').children.length;
+            if (position === -1 || position >= count) return;
+
+            e.preventDefault();
+            chooseOption(position);
+        });
 
         showMenu();
     </script>
