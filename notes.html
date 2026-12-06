@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #eef0ff, #fbeaff);
+            min-height: 100vh;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 20px 60px;
+            text-align: center;
+            box-sizing: border-box;
+            /* Korean: only wrap at spaces, never in the middle of a word */
+            word-break: keep-all;
+        }
+
+        h1 {
+            color: #7b6fd6;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        .hint {
+            color: #8f88b0;
+            font-size: 14px;
+            margin: 0 0 18px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* ---------- the two modes ---------- */
+        #mode-tabs {
+            display: inline-flex;
+            gap: 6px;
+            background-color: #ffffff;
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(123, 111, 214, 0.15);
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            background-color: transparent;
+            color: #8f88b0;
+            border-radius: 10px;
+            padding: 10px 18px;
+            font-weight: 700;
+        }
+
+        .tab:hover {
+            background-color: #f1eefc;
+        }
+
+        .tab.active {
+            background-color: #7b6fd6;
+            color: #ffffff;
+        }
+
+        /* ---------- the card everything sits on ---------- */
+        #panel {
+            max-width: 520px;
+            margin: 0 auto;
+            background-color: #fffdf8;
+            border: 4px solid #c9c0f0;
+            border-radius: 26px;
+            padding: 22px 22px 18px;
+            box-shadow: 0 10px 28px rgba(123, 111, 214, 0.15);
+        }
+
+        #progress {
+            color: #9b89c4;
+            font-size: 13px;
+            font-weight: 700;
+            margin: 0 0 12px;
+            min-height: 16px;
+        }
+
+        #prompt-area {
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* listen mode */
+        #play-btn {
+            background-color: #7b6fd6;
+            font-size: 18px;
+            padding: 18px 30px;
+            border-radius: 50px;
+            box-shadow: 0 6px 0 #5e53b3;
+            transition: transform 0.1s;
+        }
+
+        #play-btn:hover {
+            background-color: #6b5fc6;
+        }
+
+        #play-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #5e53b3;
+        }
+
+        #play-btn .bi {
+            font-size: 22px;
+            vertical-align: -3px;
+            margin-right: 4px;
+        }
+
+        .small-button {
+            background-color: transparent;
+            color: #7b6fd6;
+            font-size: 13px;
+            margin-top: 14px;
+            padding: 6px 12px;
+        }
+
+        .small-button:hover {
+            background-color: #f1eefc;
+        }
+
+        /* read mode */
+        #staff {
+            width: 100%;
+            max-width: 320px;
+        }
+
+        #note-group.pop {
+            animation: pop 0.25s ease-out;
+        }
+
+        @keyframes pop {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* start and end screens */
+        #start-text,
+        #end-msg {
+            color: #6d6690;
+            font-size: 15px;
+            margin: 0 0 14px;
+            line-height: 1.5;
+        }
+
+        #start-btn,
+        #again-btn {
+            background-color: #f2879f;
+            font-size: 16px;
+            padding: 12px 28px;
+            border-radius: 30px;
+        }
+
+        #start-btn:hover,
+        #again-btn:hover {
+            background-color: #d96d85;
+        }
+
+        #end-score {
+            font-size: 44px;
+            font-weight: 700;
+            color: #7b6fd6;
+            margin-bottom: 6px;
+        }
+
+        #end-stars {
+            font-size: 26px;
+            letter-spacing: 4px;
+            margin-bottom: 8px;
+        }
+
+        #end-best {
+            color: #b0a8cc;
+            font-size: 13px;
+            margin: -6px 0 14px;
+        }
+
+        #feedback {
+            font-size: 16px;
+            font-weight: 700;
+            min-height: 22px;
+            margin: 10px 0 14px;
+        }
+
+        #feedback.right { color: #4e9c3c; }
+        #feedback.wrong { color: #d4705f; }
+
+        /* ---------- the piano ---------- */
+        #piano {
+            position: relative;
+            width: 100%;
+            max-width: 440px;
+            height: 170px;
+            margin: 0 auto;
+            user-select: none;
+        }
+
+        .white-key {
+            position: absolute;
+            top: 0;
+            width: 12.5%;
+            height: 100%;
+            box-sizing: border-box;
+            background: linear-gradient(to bottom, #ffffff 80%, #f2f0fa);
+            border: 2px solid #3d3550;
+            border-radius: 0 0 10px 10px;
+            color: #9b89c4;
+            font-size: 14px;
+            font-weight: 700;
+            padding: 0 0 12px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transition: background 0.1s;
+        }
+
+        .white-key:hover {
+            background: #f6f3ff;
+        }
+
+        .black-key {
+            position: absolute;
+            top: 0;
+            width: 7.6%;
+            height: 62%;
+            z-index: 2;
+            padding: 0;
+            background: linear-gradient(to bottom, #3d3550, #26212f);
+            border: 2px solid #1c1823;
+            border-radius: 0 0 6px 6px;
+        }
+
+        .black-key:hover {
+            background: #4b4260;
+        }
+
+        .white-key.pressed { background: #e5defc; }
+        .black-key.pressed { background: #6b5fc6; }
+
+        .white-key.right {
+            background: #c8efc0;
+            color: #3f7a32;
+        }
+
+        .white-key.wrong {
+            background: #fdd3cc;
+            color: #a8402f;
+        }
+
+        #labels-toggle {
+            display: inline-block;
+            color: #8f88b0;
+            font-size: 13px;
+            margin-top: 14px;
+            cursor: pointer;
+        }
+
+        #keyboard-hint {
+            color: #b8b8c8;
+            font-size: 12px;
+            margin: 6px 0 0;
+        }
+    </style>
+    <title data-en="Guess the Note" data-ko="음 맞히기">Guess the Note</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-music-note-beamed"></i> <span data-en="Guess the Note" data-ko="음 맞히기">Guess the Note</span> <i class="bi bi-music-note-beamed"></i></h1>
+    <p class="hint" data-en="Listen to a note or read it on the staff, then find it on the piano!" data-ko="소리를 듣거나 악보를 보고, 피아노에서 맞는 음을 찾아보세요!">Listen to a note or read it on the staff, then find it on the piano!</p>
+
+    <div id="mode-tabs">
+        <button class="tab active" id="tab-listen" onclick="setMode('listen')"><i class="bi bi-ear"></i> <span data-en="Listen" data-ko="듣고 맞히기">Listen</span></button>
+        <button class="tab" id="tab-read" onclick="setMode('read')"><i class="bi bi-music-note-list"></i> <span data-en="Read" data-ko="보고 맞히기">Read</span></button>
+    </div>
+
+    <div id="panel">
+        <p id="progress"></p>
+
+        <div id="prompt-area">
+            <!-- before a round -->
+            <div id="start-area">
+                <p id="start-text"></p>
+                <button id="start-btn" onclick="startRound()"></button>
+            </div>
+
+            <!-- listen mode: play the mystery note -->
+            <div id="listen-area" class="hidden">
+                <button id="play-btn" onclick="playCurrent()"><i class="bi bi-volume-up-fill"></i> <span id="play-label"></span></button>
+                <br>
+                <button id="ref-btn" class="small-button" onclick="playReference()"></button>
+            </div>
+
+            <!-- read mode: the note on a treble staff -->
+            <svg id="staff" class="hidden" viewBox="0 0 260 130" aria-hidden="true">
+                <g stroke="#3d3550" stroke-width="1.6">
+                    <line x1="10" y1="30" x2="250" y2="30"/>
+                    <line x1="10" y1="42" x2="250" y2="42"/>
+                    <line x1="10" y1="54" x2="250" y2="54"/>
+                    <line x1="10" y1="66" x2="250" y2="66"/>
+                    <line x1="10" y1="78" x2="250" y2="78"/>
+                </g>
+                <text x="14" y="88" font-size="76" fill="#3d3550" font-family="'Apple Symbols', 'Segoe UI Symbol', 'Noto Music', serif">𝄞</text>
+                <g id="note-group"></g>
+            </svg>
+
+            <!-- after a round -->
+            <div id="end-area" class="hidden">
+                <div id="end-score"></div>
+                <div id="end-stars"></div>
+                <p id="end-msg"></p>
+                <p id="end-best"></p>
+                <button id="again-btn" onclick="startRound()"></button>
+            </div>
+        </div>
+
+        <p id="feedback"></p>
+
+        <div id="piano"></div>
+
+        <label id="labels-toggle"><input type="checkbox" id="show-labels" checked onchange="renderPiano()"> <span data-en="Show note names on the piano" data-ko="피아노에 음 이름 보이기">Show note names on the piano</span></label>
+        <p id="keyboard-hint"></p>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        /* ---------- the notes: one octave, middle C up to the next C ---------- */
+        /* step = how far the note sits above the bottom line of the staff (E), in half-gaps */
+        const NOTES = [
+            { id: 'C4', en: 'C', ko: '도', freq: 261.63, step: -2 },
+            { id: 'D4', en: 'D', ko: '레', freq: 293.66, step: -1 },
+            { id: 'E4', en: 'E', ko: '미', freq: 329.63, step: 0 },
+            { id: 'F4', en: 'F', ko: '파', freq: 349.23, step: 1 },
+            { id: 'G4', en: 'G', ko: '솔', freq: 392.00, step: 2 },
+            { id: 'A4', en: 'A', ko: '라', freq: 440.00, step: 3 },
+            { id: 'B4', en: 'B', ko: '시', freq: 493.88, step: 4 },
+            { id: 'C5', en: 'C', ko: '도', freq: 523.25, step: 5 }
+        ];
+
+        /* black keys only play a sound; the questions use the white keys */
+        const BLACK_KEYS = [
+            { after: 0, freq: 277.18 },
+            { after: 1, freq: 311.13 },
+            { after: 3, freq: 369.99 },
+            { after: 4, freq: 415.30 },
+            { after: 5, freq: 466.16 }
+        ];
+
+        const ROUND_LENGTH = 10;
+
+        let mode = 'listen';
+        let phase = 'ready';        // ready, question, feedback, done
+        let questionNumber = 0;     // 1 to ROUND_LENGTH
+        let score = 0;
+        let streak = 0;
+        let current = null;         // index into NOTES
+        let lastFeedback = null;    // { right, picked } so it can be redrawn in the other language
+        let nextTimer = null;
+
+        function t(en, ko) {
+            return currentLang === 'en' ? en : ko;
+        }
+
+        function noteName(note) {
+            return note[currentLang];
+        }
+
+        /* Korean "it is ...": 솔이에요 after a final consonant, 도예요 otherwise */
+        function itIsKo(word) {
+            const code = word.charCodeAt(word.length - 1) - 0xAC00;
+            const hasFinal = code >= 0 && code < 11172 && code % 28 !== 0;
+            return word + (hasFinal ? '이에요' : '예요');
+        }
+
+        /* ---------- sound: a soft piano-ish tone made in the browser ---------- */
+        let audioCtx = null;
+
+        function playFreq(freq) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (e) {
+                return;     // no sound available; the game still works
+            }
+            const now = audioCtx.currentTime;
+            const out = audioCtx.createGain();
+            out.gain.setValueAtTime(0.0001, now);
+            out.gain.exponentialRampToValueAtTime(0.35, now + 0.015);
+            out.gain.exponentialRampToValueAtTime(0.0001, now + 1.6);
+            out.connect(audioCtx.destination);
+
+            /* the main tone plus two quieter overtones */
+            [[1, 'triangle', 1], [2, 'sine', 0.35], [3, 'sine', 0.12]].forEach(function (part) {
+                const osc = audioCtx.createOscillator();
+                const level = audioCtx.createGain();
+                osc.type = part[1];
+                osc.frequency.value = freq * part[0];
+                level.gain.value = part[2];
+                osc.connect(level);
+                level.connect(out);
+                osc.start(now);
+                osc.stop(now + 1.7);
+            });
+        }
+
+        function playCurrent() {
+            if (current !== null) playFreq(NOTES[current].freq);
+        }
+
+        function playReference() {
+            playFreq(NOTES[0].freq);
+        }
+
+        /* ---------- the piano ---------- */
+        function buildPiano() {
+            const piano = document.getElementById('piano');
+            NOTES.forEach(function (note, i) {
+                const key = document.createElement('button');
+                key.className = 'white-key';
+                key.style.left = (i * 12.5) + '%';
+                key.onmousedown = function (e) { e.preventDefault(); };   // keep focus off the key
+                key.onclick = function () { pressWhite(i); };
+                piano.appendChild(key);
+            });
+            BLACK_KEYS.forEach(function (black) {
+                const key = document.createElement('button');
+                key.className = 'black-key';
+                key.style.left = ((black.after + 1) * 12.5 - 3.8) + '%';
+                key.onmousedown = function (e) { e.preventDefault(); };
+                key.onclick = function () {
+                    playFreq(black.freq);
+                    flash(key);
+                };
+                piano.appendChild(key);
+            });
+        }
+
+        function whiteKeys() {
+            return document.querySelectorAll('#piano .white-key');
+        }
+
+        function renderPiano() {
+            const show = document.getElementById('show-labels').checked;
+            whiteKeys().forEach(function (key, i) {
+                key.textContent = show ? noteName(NOTES[i]) : '';
+            });
+        }
+
+        function flash(key) {
+            key.classList.add('pressed');
+            setTimeout(function () { key.classList.remove('pressed'); }, 160);
+        }
+
+        function clearKeyColours() {
+            whiteKeys().forEach(function (key) { key.classList.remove('right', 'wrong'); });
+        }
+
+        function pressWhite(i) {
+            playFreq(NOTES[i].freq);
+            flash(whiteKeys()[i]);
+            if (phase === 'question') answer(i);
+        }
+
+        /* ---------- a round ---------- */
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('tab-listen').classList.toggle('active', mode === 'listen');
+            document.getElementById('tab-read').classList.toggle('active', mode === 'read');
+            clearTimeout(nextTimer);
+            phase = 'ready';
+            current = null;
+            lastFeedback = null;
+            clearKeyColours();
+            render();
+        }
+
+        function startRound() {
+            clearTimeout(nextTimer);
+            questionNumber = 0;
+            score = 0;
+            streak = 0;
+            current = null;
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            /* never the same note twice in a row */
+            let pick;
+            do {
+                pick = Math.floor(Math.random() * NOTES.length);
+            } while (pick === current);
+            current = pick;
+            questionNumber++;
+            phase = 'question';
+            lastFeedback = null;
+            clearKeyColours();
+            render();
+
+            if (mode === 'listen') {
+                setTimeout(playCurrent, 250);
+            } else {
+                const group = document.getElementById('note-group');
+                group.classList.remove('pop');
+                void group.getBBox();       // restart the little drop-in animation
+                group.classList.add('pop');
+            }
+        }
+
+        function answer(pickedIndex) {
+            const note = NOTES[current];
+            const right = NOTES[pickedIndex].en === note.en;   // either C counts as C
+
+            if (right) {
+                score++;
+                streak++;
+            } else {
+                streak = 0;
+            }
+
+            const keys = whiteKeys();
+            if (right) {
+                keys[pickedIndex].classList.add('right');
+            } else {
+                keys[pickedIndex].classList.add('wrong');
+                keys[current].classList.add('right');
+                /* then play the right note, so you hear what it should have been */
+                setTimeout(function () { playFreq(note.freq); }, 450);
+            }
+
+            phase = 'feedback';
+            lastFeedback = { right: right, picked: pickedIndex };
+            render();
+
+            nextTimer = setTimeout(function () {
+                if (questionNumber >= ROUND_LENGTH) {
+                    finishRound();
+                } else {
+                    nextQuestion();
+                }
+            }, right ? 1100 : 1900);
+        }
+
+        function finishRound() {
+            phase = 'done';
+            current = null;
+            lastFeedback = null;
+            clearKeyColours();
+
+            try {
+                const key = 'noteBest_' + mode;
+                const best = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+                if (score > best) localStorage.setItem(key, String(score));
+            } catch (e) { /* private browsing: just skip saving */ }
+
+            render();
+        }
+
+        function bestScore() {
+            try {
+                return parseInt(localStorage.getItem('noteBest_' + mode) || '0', 10) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        /* ---------- drawing the screen from the state above ---------- */
+        function drawNote(note) {
+            const x = 160;
+            const y = 78 - note.step * 6;
+            let svg = '';
+            if (note.step <= -2) {
+                svg += '<line x1="' + (x - 16) + '" y1="90" x2="' + (x + 16) + '" y2="90" stroke="#3d3550" stroke-width="1.6"/>';
+            }
+            svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="8.4" ry="6" transform="rotate(-20 ' + x + ' ' + y + ')" fill="#3d3550"/>';
+            /* stems point up for low notes and down from the middle line up */
+            if (note.step < 4) {
+                svg += '<line x1="' + (x + 7.6) + '" y1="' + (y - 1) + '" x2="' + (x + 7.6) + '" y2="' + (y - 38) + '" stroke="#3d3550" stroke-width="2"/>';
+            } else {
+                svg += '<line x1="' + (x - 7.6) + '" y1="' + (y + 1) + '" x2="' + (x - 7.6) + '" y2="' + (y + 38) + '" stroke="#3d3550" stroke-width="2"/>';
+            }
+            document.getElementById('note-group').innerHTML = svg;
+        }
+
+        function render() {
+            const show = function (id, on) { document.getElementById(id).classList.toggle('hidden', !on); };
+            const playing = phase === 'question' || phase === 'feedback';
+
+            show('start-area', phase === 'ready');
+            show('listen-area', playing && mode === 'listen');
+            show('staff', playing && mode === 'read');
+            show('end-area', phase === 'done');
+
+            /* progress line */
+            let progress = '';
+            if (playing) {
+                progress = t('Note ' + questionNumber + ' of ' + ROUND_LENGTH + '   ·   Score ' + score,
+                             ROUND_LENGTH + '개 중 ' + questionNumber + '번째   ·   점수 ' + score);
+                if (streak >= 2) progress += '   ·   🔥 ' + streak;
+            }
+            document.getElementById('progress').textContent = progress;
+
+            /* start screen */
+            document.getElementById('start-text').textContent = mode === 'listen'
+                ? t('A note will play. Find it on the piano! You can play it again, or hear C (do) to compare.',
+                    '음이 하나 나와요. 피아노에서 찾아보세요! 다시 듣거나, 비교할 수 있게 도(C) 소리를 들을 수도 있어요.')
+                : t('A note will appear on the staff. Find it on the piano!',
+                    '오선지에 음표가 하나 나와요. 피아노에서 찾아보세요!');
+            document.getElementById('start-btn').textContent = t('Start ▶', '시작 ▶');
+
+            /* listen mode buttons */
+            document.getElementById('play-label').textContent = t('Play the note', '음 듣기');
+            document.getElementById('ref-btn').textContent = t('Hear C (do) to compare', '비교용 도(C) 소리 듣기');
+
+            /* read mode note */
+            if (playing && mode === 'read') drawNote(NOTES[current]);
+
+            /* feedback line */
+            const feedback = document.getElementById('feedback');
+            feedback.className = '';
+            if (lastFeedback) {
+                const name = noteName(NOTES[current]);
+                if (lastFeedback.right) {
+                    feedback.textContent = t('Correct! That is ' + name + '. 🎉', '정답! ' + itIsKo(name) + '. 🎉');
+                    feedback.className = 'right';
+                } else {
+                    feedback.textContent = t('Not quite. It was ' + name + '.', '아쉬워요. 정답은 ' + itIsKo(name) + '.');
+                    feedback.className = 'wrong';
+                }
+            } else if (phase === 'question') {
+                feedback.textContent = mode === 'listen'
+                    ? t('Which note is it?', '어떤 음일까요?')
+                    : t('What is this note?', '이 음은 뭘까요?');
+            } else {
+                feedback.textContent = '';
+            }
+
+            /* end screen */
+            if (phase === 'done') {
+                document.getElementById('end-score').textContent = score + ' / ' + ROUND_LENGTH;
+                const stars = score === ROUND_LENGTH ? 3 : score >= 7 ? 2 : score >= 4 ? 1 : 0;
+                document.getElementById('end-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+                document.getElementById('end-msg').textContent =
+                    score === ROUND_LENGTH ? t('Perfect! You really know your notes! 🎉', '완벽해요! 음을 정말 잘 아는군요! 🎉')
+                    : score >= 7 ? t('Amazing! Just a few more to a perfect score.', '대단해요! 만점까지 얼마 안 남았어요.')
+                    : score >= 4 ? t('Nice work! A little more practice and you will be a pro.', '잘했어요! 조금만 더 연습하면 프로가 될 거예요.')
+                    : t('Good start! Every musician begins somewhere.', '좋은 시작이에요! 모든 음악가도 처음엔 이렇게 시작했어요.');
+                document.getElementById('end-best').textContent = t('Best score: ', '최고 점수: ') + bestScore() + ' / ' + ROUND_LENGTH;
+                document.getElementById('again-btn').textContent = t('Play again ↻', '다시 하기 ↻');
+            }
+
+            /* keyboard tip */
+            document.getElementById('keyboard-hint').textContent = mode === 'listen'
+                ? t('⌨️ You can also press C D E F G A B to answer, and Space to hear the note again',
+                    '⌨️ 키보드 C D E F G A B 키로 답하고, 스페이스바로 다시 들을 수 있어요 (C=도, D=레, E=미…)')
+                : t('⌨️ You can also press C D E F G A B on your keyboard',
+                    '⌨️ 키보드 C D E F G A B 키로도 답할 수 있어요 (C=도, D=레, E=미…)');
+
+            renderPiano();
+        }
+
+        /* ---------- keyboard: C D E F G A B answer, Space replays, Enter starts ---------- */
+        /* keys are read by where they sit on the keyboard (e.code), so they work while typing in Korean too */
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+
+            if ((e.key === 'Enter' || e.code === 'Space') && (phase === 'ready' || phase === 'done')) {
+                e.preventDefault();
+                startRound();
+                return;
+            }
+
+            if (e.code === 'Space' && phase !== 'ready') {
+                e.preventDefault();
+                if (mode === 'listen') playCurrent();
+                return;
+            }
+
+            const match = /^Key([A-G])$/.exec(e.code);
+            if (!match || phase !== 'question') return;
+            e.preventDefault();
+
+            /* both Cs are a C: light up the one that is the answer, if C is right */
+            const letter = match[1];
+            let index = NOTES[current].en === letter ? current : -1;
+            if (index === -1) {
+                index = NOTES.findIndex(function (n) { return n.en === letter; });
+            }
+            pressWhite(index);
+        });
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent =
+                currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+
+            render();
+        }
+
+        /* a clicked button keeps focus, and Space or Enter would click it again */
+        document.addEventListener('click', function (e) {
+            const button = e.target.closest('button');
+            if (button) button.blur();
+        });
+
+        /* ---------- start up ---------- */
+        buildPiano();
+        render();
+    </script>
+
+</body>
+</html>
