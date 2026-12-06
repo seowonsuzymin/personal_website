@@ -17,6 +17,8 @@
             margin: 0;
             padding: 20px 20px 60px;
             text-align: center;
+            /* Korean: only wrap at spaces, never in the middle of a word */
+            word-break: keep-all;
         }
 
         h1 {
@@ -423,13 +425,16 @@
 
         /* each quiz lives in its own folder, quizzes/<name>/quiz.js,
            and adds itself to this list. To add a quiz, make a new folder
-           and add a <script> line for it below. */
+           and add a <script> line for it below.
+           The menu always shows personality quizzes first and trivia
+           last; within each group, quizzes keep the order of the lines below. */
         const QUIZZES = [];
     </script>
     <script src="quizzes/creature/quiz.js"></script>
-    <script src="quizzes/animals/quiz.js"></script>
-    <script src="quizzes/sorting/quiz.js"></script>
     <script src="quizzes/horse/quiz.js"></script>
+    <script src="quizzes/sorting/quiz.js"></script>
+    <script src="quizzes/sport/quiz.js"></script>
+    <script src="quizzes/animals/quiz.js"></script>
     <script>
         const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
 
@@ -454,7 +459,11 @@
             menu.classList.remove('hidden');
             menu.innerHTML = '';
 
-            QUIZZES.forEach(function (quiz) {
+            /* personality quizzes on top, trivia at the bottom */
+            const personality = QUIZZES.filter(function (q) { return q.type !== 'trivia'; });
+            const trivia = QUIZZES.filter(function (q) { return q.type === 'trivia'; });
+
+            personality.concat(trivia).forEach(function (quiz) {
                 const card = document.createElement('button');
                 card.className = 'quiz-card';
                 card.onclick = function () { startQuiz(quiz.id); };

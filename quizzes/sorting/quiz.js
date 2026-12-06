@@ -58,8 +58,8 @@
         icon: 'bi bi-mortarboard-fill',
         title: { en: 'The Sorting Ceremony', ko: '기숙사 배정식' },
         blurb: {
-            en: 'Sit on the stool, let the hat decide. Which house claims you?',
-            ko: '의자에 앉으면 모자가 결정해요. 어느 기숙사가 당신을 부를까요?'
+            en: 'Sit on the stool, let the hat decide. Which house claims you? (Harry\u00a0Potter)',
+            ko: '의자에 앉으면 모자가 결정해요. 어느 기숙사가 당신을 부를까요? (해리\u00a0포터)'
         },
 
         questions: [
