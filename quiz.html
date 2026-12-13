@@ -346,6 +346,31 @@
             font-size: 13px;
         }
 
+        /* "books to try", for quizzes whose results have a reading list */
+        #result-books {
+            background-color: #fbf7ff;
+            border-radius: 16px;
+            padding: 14px 18px;
+            margin: 14px auto 0;
+            max-width: 440px;
+            text-align: left;
+        }
+
+        #result-books h3 {
+            color: #9b89c4;
+            font-size: 14px;
+            margin: 0 0 8px;
+            text-align: center;
+        }
+
+        #result-books ul {
+            margin: 0;
+            padding-left: 20px;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
         #runner-up {
             color: #999;
             font-size: 13px;
@@ -420,6 +445,7 @@
         <p id="result-tagline"></p>
         <p id="result-desc"></p>
         <div id="result-traits"></div>
+        <div id="result-books" class="hidden"></div>
         <p id="runner-up"></p>
         <div class="result-buttons">
             <button id="again-btn" onclick="startQuiz(currentQuizId)"></button>
@@ -441,6 +467,7 @@
     <script src="quizzes/horse/quiz.js"></script>
     <script src="quizzes/sorting/quiz.js"></script>
     <script src="quizzes/sport/quiz.js"></script>
+    <script src="quizzes/book/quiz.js"></script>
     <script src="quizzes/animals/quiz.js"></script>
     <script>
         const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
@@ -726,6 +753,8 @@
                 traitBox.appendChild(chip);
             });
 
+            showBooks(null);
+
             document.getElementById('runner-up').textContent = currentLang === 'en'
                 ? 'Tip: the answers move around every time you play!'
                 : '팁: 할 때마다 답의 순서가 바뀌어요!';
@@ -745,10 +774,12 @@
             badge.innerHTML = quiz.art[winner.art];
 
             const nameEl = document.getElementById('result-name');
-            /* "an Arabian", "a Friesian" */
+            /* "an Arabian", "a Friesian"; a quiz can word this itself with resultIntro */
             const article = /^[AEIOU]/.test(winner.name.en) ? 'You are an ' : 'You are a ';
-            nameEl.textContent = (currentLang === 'en' ? article : '당신은 ') +
-                winner.name[currentLang] + '!';
+            const intro = quiz.resultIntro
+                ? quiz.resultIntro[currentLang]
+                : (currentLang === 'en' ? article : '당신은 ');
+            nameEl.textContent = intro + winner.name[currentLang] + '!';
             nameEl.style.color = winner.color;
 
             document.getElementById('result-tagline').textContent = winner.tagline[currentLang];
@@ -763,6 +794,8 @@
                 traitBox.appendChild(chip);
             });
 
+            showBooks(winner.books);
+
             document.getElementById('runner-up').textContent = currentLang === 'en'
                 ? 'There is a little bit of ' + second.name.en + ' in you too.'
                 : '당신 안에는 ' + second.name.ko + '의 모습도 조금 있어요.';
@@ -771,6 +804,25 @@
                 currentLang === 'en' ? 'Take it again' : '다시 하기';
             document.getElementById('menu-btn').textContent =
                 currentLang === 'en' ? 'All quizzes' : '퀴즈 목록';
+        }
+
+        /* a short reading list under the result, or nothing if there isn't one */
+        function showBooks(books) {
+            const bookBox = document.getElementById('result-books');
+            bookBox.innerHTML = '';
+            bookBox.classList.toggle('hidden', !books);
+            if (!books) return;
+
+            const heading = document.createElement('h3');
+            heading.textContent = currentLang === 'en' ? 'Books to try' : '읽어 볼 만한 책';
+            const list = document.createElement('ul');
+            books.forEach(function (b) {
+                const item = document.createElement('li');
+                item.textContent = b[currentLang];
+                list.appendChild(item);
+            });
+            bookBox.appendChild(heading);
+            bookBox.appendChild(list);
         }
 
         /* ---------- English / Korean ---------- */
