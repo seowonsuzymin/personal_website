@@ -364,6 +364,18 @@
             color: #ffffff;
         }
 
+        /* the two switches above the violin sit side by side */
+        #switches {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        #input-tabs .tab.active {
+            background-color: #b6a6d9;
+        }
+
         #song-mode-tabs {
             margin: 0 0 10px;
         }
@@ -523,9 +535,15 @@
     <h1><i class="bi bi-music-note-beamed"></i> <span data-en="Play the Violin" data-ko="바이올린 연주하기">Play the Violin</span> <i class="bi bi-music-note-beamed"></i></h1>
     <p class="hint" data-en="Press a spot on a string, or use your keyboard. Bow and hold for a long note, or pluck it!" data-ko="현 위의 점을 누르거나 키보드를 쓰세요. 활로 길게 켜거나, 손가락으로 튕겨 보세요!">Press a spot on a string, or use your keyboard. Bow and hold for a long note, or pluck it!</p>
 
-    <div id="mode-tabs" class="tab-row">
-        <button class="tab active" id="tab-bow" onclick="setStyle('bow')"><span data-en="🎻 Bow" data-ko="🎻 활로 켜기">🎻 Bow</span></button>
-        <button class="tab" id="tab-pizz" onclick="setStyle('pizz')"><span data-en="👆 Pizzicato" data-ko="👆 피치카토">👆 Pizzicato</span></button>
+    <div id="switches">
+        <div id="mode-tabs" class="tab-row">
+            <button class="tab active" id="tab-bow" onclick="setStyle('bow')"><span data-en="🎻 Bow" data-ko="🎻 활로 켜기">🎻 Bow</span></button>
+            <button class="tab" id="tab-pizz" onclick="setStyle('pizz')"><span data-en="👆 Pizzicato" data-ko="👆 피치카토">👆 Pizzicato</span></button>
+        </div>
+        <div id="input-tabs" class="tab-row">
+            <button class="tab" id="tab-keys" onclick="setInput('keys')"><span data-en="⌨️ Keyboard" data-ko="⌨️ 키보드">⌨️ Keyboard</span></button>
+            <button class="tab" id="tab-touch" onclick="setInput('touch')"><span data-en="🖐️ Click / Touch" data-ko="🖐️ 클릭 / 터치">🖐️ Click / Touch</span></button>
+        </div>
     </div>
 
     <div id="stage">
@@ -796,11 +814,11 @@
                     cx: spot.x, cy: spot.y, r: spot.sharp ? 11.5 : 14,
                     'class': 'spot' + (spot.sharp ? ' sharp' : '')
                 }, spots);
-                const key = svgEl('text', {
+                /* the label: the computer key in Keyboard mode, the note name in Click mode */
+                spot.label = svgEl('text', {
                     x: spot.x, y: spot.y + (spot.sharp ? 3.5 : 4), 'text-anchor': 'middle',
                     'class': 'spot-key' + (spot.sharp ? ' small' : '')
                 }, spots);
-                key.textContent = spot.key;
 
                 spot.el.addEventListener('pointerdown', function (e) { pointerDown(e, spot); });
                 spot.el.addEventListener('pointerenter', function (e) { pointerSlide(e, spot); });
@@ -1020,6 +1038,32 @@
         /* ---------- playing notes ---------- */
         /* 'bow' holds a note for as long as it is pressed; 'pizz' plucks it */
         let playStyle = 'bow';
+
+        /* ---------- Keyboard mode or Click (touch) mode ---------- */
+        /* both kinds of input always work; the mode changes what the spots
+           and tips show. Phones and tablets start in Click mode. */
+        let inputMode = localStorage.getItem('violinInput') ||
+            (window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 'touch' : 'keys');
+
+        function setInput(mode) {
+            inputMode = mode;
+            localStorage.setItem('violinInput', mode);
+            renderAll();
+        }
+
+        /* in Click mode, a sharp/flat spot is named with a flat when the
+           chosen song's key has flats, and with a sharp otherwise */
+        function spotLabel(spot) {
+            if (inputMode === 'keys') return spot.key;
+            const names = song && song.key < 0 ? FLAT_NAMES : SHARP_NAMES;
+            return noteName(names[spot.midi % 12]);
+        }
+
+        function renderSpots() {
+            SPOTS.forEach(function (spot) { spot.label.textContent = spotLabel(spot); });
+            document.getElementById('tab-keys').classList.toggle('active', inputMode === 'keys');
+            document.getElementById('tab-touch').classList.toggle('active', inputMode === 'touch');
+        }
 
         function setStyle(style) {
             stopEverything();
@@ -1824,11 +1868,10 @@
             } else {
                 const n = song.events[songIndex].name;
                 const spot = spotForNote(n);
+                const keyTip = inputMode === 'keys' ? t(' (key ' + spot.key + ')', ' (' + spot.key + ' 키)') : '';
                 status = currentLang === 'en'
-                    ? 'Note ' + (songIndex + 1) + ' of ' + song.events.length + ': ' + noteName(n) +
-                      ' (key ' + spot.key + ')'
-                    : song.events.length + '개 중 ' + (songIndex + 1) + '번째 음: ' + noteName(n) +
-                      ' (' + spot.key + ' 키)';
+                    ? 'Note ' + (songIndex + 1) + ' of ' + song.events.length + ': ' + noteName(n) + keyTip
+                    : song.events.length + '개 중 ' + (songIndex + 1) + '번째 음: ' + noteName(n) + keyTip;
             }
             document.getElementById('song-status').textContent = status;
 
@@ -1967,9 +2010,12 @@
             renderNow();
             renderSong();
             renderRecorder();
-            document.getElementById('keyboard-hint').textContent = t(
-                '⌨️ Keys 1–8 play the E string, Q–I the A string, A–K the D string and Z–, (comma) the G string. Small dark spots are sharps and flats.',
-                '⌨️ 1–8 키는 E현, Q–I는 A현, A–K는 D현, Z–,(쉼표)는 G현이에요. 작고 어두운 점은 샵(♯)과 플랫(♭)이에요.');
+            renderSpots();
+            document.getElementById('keyboard-hint').textContent = inputMode === 'keys'
+                ? t('⌨️ Keys 1–8 play the E string, Q–I the A string, A–K the D string and Z–, (comma) the G string. Small dark spots are sharps and flats.',
+                    '⌨️ 1–8 키는 E현, Q–I는 A현, A–K는 D현, Z–,(쉼표)는 G현이에요. 작고 어두운 점은 샵(♯)과 플랫(♭)이에요.')
+                : t('🖐️ Click or touch a spot to play it. Slide along a string to change notes. Small dark spots are sharps and flats.',
+                    '🖐️ 점을 클릭하거나 터치하면 소리가 나요. 현을 따라 미끄러지면 음이 바뀌어요. 작고 어두운 점은 샵(♯)과 플랫(♭)이에요.');
             renderVolume();
         }
 
