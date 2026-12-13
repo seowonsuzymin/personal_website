@@ -83,14 +83,27 @@
         }
 
         /* ---------- the two modes ---------- */
-        #mode-tabs {
+        .tab-row {
             display: inline-flex;
             gap: 6px;
             background-color: #ffffff;
             padding: 6px;
             border-radius: 14px;
             box-shadow: 0 4px 14px rgba(123, 111, 214, 0.15);
+            margin-bottom: 10px;
+        }
+
+        #level-tabs {
             margin-bottom: 16px;
+        }
+
+        #level-tabs .tab {
+            font-size: 13px;
+            padding: 7px 14px;
+        }
+
+        #level-tabs .tab.active {
+            background-color: #f2879f;
         }
 
         .tab {
@@ -289,6 +302,24 @@
             background: #4b4260;
         }
 
+        /* the black keys' names, shown on Hard */
+        .black-key {
+            color: #e5defc;
+            font-size: 9px;
+            font-weight: 700;
+            line-height: 1.25;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 6px;
+            white-space: pre;
+        }
+
+        /* Easy only uses C to G; the other keys fade back */
+        .white-key.unused {
+            opacity: 0.45;
+        }
+
         .white-key.pressed { background: #e5defc; }
         .black-key.pressed { background: #6b5fc6; }
 
@@ -301,6 +332,9 @@
             background: #fdd3cc;
             color: #a8402f;
         }
+
+        .black-key.right { background: #4e9c3c; }
+        .black-key.wrong { background: #d4705f; }
 
         #labels-toggle {
             display: inline-block;
@@ -326,9 +360,15 @@
     <h1><i class="bi bi-music-note-beamed"></i> <span data-en="Guess the Note" data-ko="음 맞히기">Guess the Note</span> <i class="bi bi-music-note-beamed"></i></h1>
     <p class="hint" data-en="Listen to a note or read it on the staff, then find it on the piano!" data-ko="소리를 듣거나 악보를 보고, 피아노에서 맞는 음을 찾아보세요!">Listen to a note or read it on the staff, then find it on the piano!</p>
 
-    <div id="mode-tabs">
+    <div id="mode-tabs" class="tab-row">
         <button class="tab active" id="tab-listen" onclick="setMode('listen')"><i class="bi bi-ear"></i> <span data-en="Listen" data-ko="듣고 맞히기">Listen</span></button>
         <button class="tab" id="tab-read" onclick="setMode('read')"><i class="bi bi-music-note-list"></i> <span data-en="Read" data-ko="보고 맞히기">Read</span></button>
+    </div>
+    <br>
+    <div id="level-tabs" class="tab-row">
+        <button class="tab" id="level-easy" onclick="setLevel('easy')"><span data-en="Easy" data-ko="쉬움">Easy</span></button>
+        <button class="tab active" id="level-normal" onclick="setLevel('normal')"><span data-en="Normal" data-ko="보통">Normal</span></button>
+        <button class="tab" id="level-hard" onclick="setLevel('hard')"><span data-en="Hard ♯♭" data-ko="어려움 ♯♭">Hard ♯♭</span></button>
     </div>
 
     <div id="panel">
@@ -382,49 +422,62 @@
     <script>
         let currentLang = 'en';
 
-        /* ---------- the notes: one octave, middle C up to the next C ---------- */
-        /* step = how far the note sits above the bottom line of the staff (E), in half-gaps */
-        const NOTES = [
-            { id: 'C4', en: 'C', ko: '도', freq: 261.63, step: -2 },
-            { id: 'D4', en: 'D', ko: '레', freq: 293.66, step: -1 },
-            { id: 'E4', en: 'E', ko: '미', freq: 329.63, step: 0 },
-            { id: 'F4', en: 'F', ko: '파', freq: 349.23, step: 1 },
-            { id: 'G4', en: 'G', ko: '솔', freq: 392.00, step: 2 },
-            { id: 'A4', en: 'A', ko: '라', freq: 440.00, step: 3 },
-            { id: 'B4', en: 'B', ko: '시', freq: 493.88, step: 4 },
-            { id: 'C5', en: 'C', ko: '도', freq: 523.25, step: 5 }
+        /* ---------- the keys: one octave, middle C up to the next C ---------- */
+        /* pc = which of the 12 notes it is (C = 0, C♯ = 1 ... B = 11), so both Cs match.
+           step = how far a note sits above the bottom line of the staff (E), in half-gaps. */
+        const WHITE_KEYS = [
+            { pc: 0,  freq: 261.63, natural: { en: 'C', ko: '도', step: -2 } },
+            { pc: 2,  freq: 293.66, natural: { en: 'D', ko: '레', step: -1 } },
+            { pc: 4,  freq: 329.63, natural: { en: 'E', ko: '미', step: 0 } },
+            { pc: 5,  freq: 349.23, natural: { en: 'F', ko: '파', step: 1 } },
+            { pc: 7,  freq: 392.00, natural: { en: 'G', ko: '솔', step: 2 } },
+            { pc: 9,  freq: 440.00, natural: { en: 'A', ko: '라', step: 3 } },
+            { pc: 11, freq: 493.88, natural: { en: 'B', ko: '시', step: 4 } },
+            { pc: 0,  freq: 523.25, natural: { en: 'C', ko: '도', step: 5 } }
         ];
 
-        /* black keys only play a sound; the questions use the white keys */
+        /* each black key has two names: a sharp of the note below, a flat of the note above */
         const BLACK_KEYS = [
-            { after: 0, freq: 277.18 },
-            { after: 1, freq: 311.13 },
-            { after: 3, freq: 369.99 },
-            { after: 4, freq: 415.30 },
-            { after: 5, freq: 466.16 }
+            { after: 0, pc: 1,  freq: 277.18, sharp: { en: 'C♯', ko: '도♯', step: -2 }, flat: { en: 'D♭', ko: '레♭', step: -1 } },
+            { after: 1, pc: 3,  freq: 311.13, sharp: { en: 'D♯', ko: '레♯', step: -1 }, flat: { en: 'E♭', ko: '미♭', step: 0 } },
+            { after: 3, pc: 6,  freq: 369.99, sharp: { en: 'F♯', ko: '파♯', step: 1 },  flat: { en: 'G♭', ko: '솔♭', step: 2 } },
+            { after: 4, pc: 8,  freq: 415.30, sharp: { en: 'G♯', ko: '솔♯', step: 2 },  flat: { en: 'A♭', ko: '라♭', step: 3 } },
+            { after: 5, pc: 10, freq: 466.16, sharp: { en: 'A♯', ko: '라♯', step: 3 },  flat: { en: 'B♭', ko: '시♭', step: 4 } }
         ];
+
+        /* which keys each level asks about */
+        const LEVELS = {
+            easy:   { whites: [0, 1, 2, 3, 4],          blacks: false },   // C D E F G
+            normal: { whites: [0, 1, 2, 3, 4, 5, 6, 7], blacks: false },   // C to C
+            hard:   { whites: [0, 1, 2, 3, 4, 5, 6, 7], blacks: true }     // every key, with ♯ and ♭
+        };
 
         const ROUND_LENGTH = 10;
 
         let mode = 'listen';
+        let level = 'normal';
         let phase = 'ready';        // ready, question, feedback, done
         let questionNumber = 0;     // 1 to ROUND_LENGTH
         let score = 0;
         let streak = 0;
-        let current = null;         // index into NOTES
-        let lastFeedback = null;    // { right, picked } so it can be redrawn in the other language
+        let current = null;         // { key, spelling: 'natural' | 'sharp' | 'flat' }
+        let lastFeedback = null;    // { right } so it can be redrawn in the other language
         let nextTimer = null;
 
         function t(en, ko) {
             return currentLang === 'en' ? en : ko;
         }
 
-        function noteName(note) {
-            return note[currentLang];
+        /* the name of the current question, as it was asked (F♯ or G♭) */
+        function currentName() {
+            return current.key[current.spelling][currentLang];
         }
 
-        /* Korean "it is ...": 솔이에요 after a final consonant, 도예요 otherwise */
+        /* Korean "it is ...": 솔이에요 / 파♯이에요 (샵) after a final consonant, 도예요 / 솔♭예요 (플랫) otherwise */
         function itIsKo(word) {
+            const last = word[word.length - 1];
+            if (last === '♯') return word + '이에요';
+            if (last === '♭') return word + '예요';
             const code = word.charCodeAt(word.length - 1) - 0xAC00;
             const hasFinal = code >= 0 && code < 11172 && code % 28 !== 0;
             return word + (hasFinal ? '이에요' : '예요');
@@ -450,86 +503,108 @@
             /* the main tone plus two quieter overtones */
             [[1, 'triangle', 1], [2, 'sine', 0.35], [3, 'sine', 0.12]].forEach(function (part) {
                 const osc = audioCtx.createOscillator();
-                const level = audioCtx.createGain();
+                const volume = audioCtx.createGain();
                 osc.type = part[1];
                 osc.frequency.value = freq * part[0];
-                level.gain.value = part[2];
-                osc.connect(level);
-                level.connect(out);
+                volume.gain.value = part[2];
+                osc.connect(volume);
+                volume.connect(out);
                 osc.start(now);
                 osc.stop(now + 1.7);
             });
         }
 
         function playCurrent() {
-            if (current !== null) playFreq(NOTES[current].freq);
+            if (current) playFreq(current.key.freq);
         }
 
         function playReference() {
-            playFreq(NOTES[0].freq);
+            playFreq(WHITE_KEYS[0].freq);
         }
 
         /* ---------- the piano ---------- */
         function buildPiano() {
             const piano = document.getElementById('piano');
-            NOTES.forEach(function (note, i) {
-                const key = document.createElement('button');
-                key.className = 'white-key';
-                key.style.left = (i * 12.5) + '%';
-                key.onmousedown = function (e) { e.preventDefault(); };   // keep focus off the key
-                key.onclick = function () { pressWhite(i); };
-                piano.appendChild(key);
+            WHITE_KEYS.forEach(function (key, i) {
+                const el = document.createElement('button');
+                el.className = 'white-key';
+                el.style.left = (i * 12.5) + '%';
+                el.onmousedown = function (e) { e.preventDefault(); };   // keep focus off the key
+                el.onclick = function () { pressKey(key); };
+                key.el = el;
+                piano.appendChild(el);
             });
-            BLACK_KEYS.forEach(function (black) {
-                const key = document.createElement('button');
-                key.className = 'black-key';
-                key.style.left = ((black.after + 1) * 12.5 - 3.8) + '%';
-                key.onmousedown = function (e) { e.preventDefault(); };
-                key.onclick = function () {
-                    playFreq(black.freq);
-                    flash(key);
-                };
-                piano.appendChild(key);
+            BLACK_KEYS.forEach(function (key) {
+                const el = document.createElement('button');
+                el.className = 'black-key';
+                el.style.left = ((key.after + 1) * 12.5 - 3.8) + '%';
+                el.onmousedown = function (e) { e.preventDefault(); };
+                el.onclick = function () { pressKey(key); };
+                key.el = el;
+                piano.appendChild(el);
             });
-        }
-
-        function whiteKeys() {
-            return document.querySelectorAll('#piano .white-key');
         }
 
         function renderPiano() {
             const show = document.getElementById('show-labels').checked;
-            whiteKeys().forEach(function (key, i) {
-                key.textContent = show ? noteName(NOTES[i]) : '';
+            const inPlay = LEVELS[level].whites;
+            WHITE_KEYS.forEach(function (key, i) {
+                key.el.textContent = show ? key.natural[currentLang] : '';
+                key.el.classList.toggle('unused', inPlay.indexOf(i) === -1);
+            });
+            /* black keys only get names on Hard, where they are answers */
+            BLACK_KEYS.forEach(function (key) {
+                key.el.textContent = (show && LEVELS[level].blacks)
+                    ? key.sharp[currentLang] + '\n' + key.flat[currentLang]
+                    : '';
             });
         }
 
-        function flash(key) {
-            key.classList.add('pressed');
-            setTimeout(function () { key.classList.remove('pressed'); }, 160);
+        function allKeys() {
+            return WHITE_KEYS.concat(BLACK_KEYS);
+        }
+
+        function flash(el) {
+            el.classList.add('pressed');
+            setTimeout(function () { el.classList.remove('pressed'); }, 160);
         }
 
         function clearKeyColours() {
-            whiteKeys().forEach(function (key) { key.classList.remove('right', 'wrong'); });
+            allKeys().forEach(function (key) { key.el.classList.remove('right', 'wrong'); });
         }
 
-        function pressWhite(i) {
-            playFreq(NOTES[i].freq);
-            flash(whiteKeys()[i]);
-            if (phase === 'question') answer(i);
+        function pressKey(key) {
+            playFreq(key.freq);
+            flash(key.el);
+            if (phase !== 'question') return;
+            /* below Hard, the black keys just make a sound */
+            if (BLACK_KEYS.indexOf(key) !== -1 && !LEVELS[level].blacks) return;
+            answer(key);
         }
 
         /* ---------- a round ---------- */
-        function setMode(newMode) {
-            mode = newMode;
-            document.getElementById('tab-listen').classList.toggle('active', mode === 'listen');
-            document.getElementById('tab-read').classList.toggle('active', mode === 'read');
+        function resetToStart() {
             clearTimeout(nextTimer);
             phase = 'ready';
             current = null;
             lastFeedback = null;
             clearKeyColours();
             render();
+        }
+
+        function setMode(newMode) {
+            mode = newMode;
+            document.getElementById('tab-listen').classList.toggle('active', mode === 'listen');
+            document.getElementById('tab-read').classList.toggle('active', mode === 'read');
+            resetToStart();
+        }
+
+        function setLevel(newLevel) {
+            level = newLevel;
+            ['easy', 'normal', 'hard'].forEach(function (name) {
+                document.getElementById('level-' + name).classList.toggle('active', name === level);
+            });
+            resetToStart();
         }
 
         function startRound() {
@@ -541,13 +616,25 @@
             nextQuestion();
         }
 
+        /* every question the level allows; a black key comes up as its sharp or its flat */
+        function questionPool() {
+            const pool = LEVELS[level].whites.map(function (i) {
+                return { key: WHITE_KEYS[i], spelling: 'natural' };
+            });
+            if (LEVELS[level].blacks) {
+                BLACK_KEYS.forEach(function (key) {
+                    pool.push({ key: key, spelling: Math.random() < 0.5 ? 'sharp' : 'flat' });
+                });
+            }
+            return pool;
+        }
+
         function nextQuestion() {
-            /* never the same note twice in a row */
-            let pick;
-            do {
-                pick = Math.floor(Math.random() * NOTES.length);
-            } while (pick === current);
-            current = pick;
+            /* never the same key twice in a row */
+            const pool = questionPool().filter(function (q) {
+                return !current || q.key !== current.key;
+            });
+            current = pool[Math.floor(Math.random() * pool.length)];
             questionNumber++;
             phase = 'question';
             lastFeedback = null;
@@ -564,29 +651,24 @@
             }
         }
 
-        function answer(pickedIndex) {
-            const note = NOTES[current];
-            const right = NOTES[pickedIndex].en === note.en;   // either C counts as C
+        function answer(picked) {
+            const right = picked.pc === current.key.pc;   // either C counts as C
 
             if (right) {
                 score++;
                 streak++;
+                picked.el.classList.add('right');
             } else {
                 streak = 0;
-            }
-
-            const keys = whiteKeys();
-            if (right) {
-                keys[pickedIndex].classList.add('right');
-            } else {
-                keys[pickedIndex].classList.add('wrong');
-                keys[current].classList.add('right');
+                picked.el.classList.add('wrong');
+                current.key.el.classList.add('right');
                 /* then play the right note, so you hear what it should have been */
-                setTimeout(function () { playFreq(note.freq); }, 450);
+                const freq = current.key.freq;
+                setTimeout(function () { playFreq(freq); }, 450);
             }
 
             phase = 'feedback';
-            lastFeedback = { right: right, picked: pickedIndex };
+            lastFeedback = { right: right };
             render();
 
             nextTimer = setTimeout(function () {
@@ -598,43 +680,61 @@
             }, right ? 1100 : 1900);
         }
 
-        function finishRound() {
-            phase = 'done';
-            current = null;
-            lastFeedback = null;
-            clearKeyColours();
-
-            try {
-                const key = 'noteBest_' + mode;
-                const best = parseInt(localStorage.getItem(key) || '0', 10) || 0;
-                if (score > best) localStorage.setItem(key, String(score));
-            } catch (e) { /* private browsing: just skip saving */ }
-
-            render();
+        /* Normal keeps the key it had before levels existed, so old best scores stay */
+        function bestKey() {
+            return 'noteBest_' + mode + (level === 'normal' ? '' : '_' + level);
         }
 
         function bestScore() {
             try {
-                return parseInt(localStorage.getItem('noteBest_' + mode) || '0', 10) || 0;
+                return parseInt(localStorage.getItem(bestKey()) || '0', 10) || 0;
             } catch (e) {
                 return 0;
             }
         }
 
+        function finishRound() {
+            phase = 'done';
+            current = null;
+            lastFeedback = null;
+            clearKeyColours();
+            try {
+                if (score > bestScore()) localStorage.setItem(bestKey(), String(score));
+            } catch (e) { /* private browsing: just skip saving */ }
+            render();
+        }
+
         /* ---------- drawing the screen from the state above ---------- */
-        function drawNote(note) {
+        function drawNote() {
+            const spelled = current.key[current.spelling];
             const x = 160;
-            const y = 78 - note.step * 6;
+            const y = 78 - spelled.step * 6;
+            const ink = '#3d3550';
             let svg = '';
-            if (note.step <= -2) {
-                svg += '<line x1="' + (x - 16) + '" y1="90" x2="' + (x + 16) + '" y2="90" stroke="#3d3550" stroke-width="1.6"/>';
+
+            if (spelled.step <= -2) {
+                svg += '<line x1="' + (x - 16) + '" y1="90" x2="' + (x + 16) + '" y2="90" stroke="' + ink + '" stroke-width="1.6"/>';
             }
-            svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="8.4" ry="6" transform="rotate(-20 ' + x + ' ' + y + ')" fill="#3d3550"/>';
+
+            /* the ♯ or ♭ sign, just left of the note */
+            const ax = x - 24;
+            if (current.spelling === 'sharp') {
+                svg += '<path d="M' + (ax - 3) + ' ' + (y - 11) + ' L' + (ax - 3) + ' ' + (y + 9) +
+                       ' M' + (ax + 3) + ' ' + (y - 9) + ' L' + (ax + 3) + ' ' + (y + 11) + '" stroke="' + ink + '" stroke-width="1.5"/>';
+                svg += '<path d="M' + (ax - 7) + ' ' + (y - 1) + ' L' + (ax + 7) + ' ' + (y - 5) +
+                       ' M' + (ax - 7) + ' ' + (y + 6) + ' L' + (ax + 7) + ' ' + (y + 2) + '" stroke="' + ink + '" stroke-width="3"/>';
+            } else if (current.spelling === 'flat') {
+                svg += '<path d="M' + (ax - 4) + ' ' + (y - 17) + ' L' + (ax - 4) + ' ' + (y + 6) + '" stroke="' + ink + '" stroke-width="1.6"/>';
+                svg += '<path d="M' + (ax - 4) + ' ' + (y + 6) + ' C' + (ax + 7) + ' ' + (y) + ' ' + (ax + 6) + ' ' + (y - 7) +
+                       ' ' + (ax - 4) + ' ' + (y - 1) + '" stroke="' + ink + '" stroke-width="2" fill="none"/>';
+            }
+
+            svg += '<ellipse cx="' + x + '" cy="' + y + '" rx="8.4" ry="6" transform="rotate(-20 ' + x + ' ' + y + ')" fill="' + ink + '"/>';
             /* stems point up for low notes and down from the middle line up */
-            if (note.step < 4) {
-                svg += '<line x1="' + (x + 7.6) + '" y1="' + (y - 1) + '" x2="' + (x + 7.6) + '" y2="' + (y - 38) + '" stroke="#3d3550" stroke-width="2"/>';
+            if (spelled.step < 4) {
+                svg += '<line x1="' + (x + 7.6) + '" y1="' + (y - 1) + '" x2="' + (x + 7.6) + '" y2="' + (y - 38) + '" stroke="' + ink + '" stroke-width="2"/>';
             } else {
-                svg += '<line x1="' + (x - 7.6) + '" y1="' + (y + 1) + '" x2="' + (x - 7.6) + '" y2="' + (y + 38) + '" stroke="#3d3550" stroke-width="2"/>';
+                svg += '<line x1="' + (x - 7.6) + '" y1="' + (y + 1) + '" x2="' + (x - 7.6) + '" y2="' + (y + 38) + '" stroke="' + ink + '" stroke-width="2"/>';
             }
             document.getElementById('note-group').innerHTML = svg;
         }
@@ -642,6 +742,7 @@
         function render() {
             const show = function (id, on) { document.getElementById(id).classList.toggle('hidden', !on); };
             const playing = phase === 'question' || phase === 'feedback';
+            const hard = LEVELS[level].blacks;
 
             show('start-area', phase === 'ready');
             show('listen-area', playing && mode === 'listen');
@@ -657,12 +758,17 @@
             }
             document.getElementById('progress').textContent = progress;
 
-            /* start screen */
-            document.getElementById('start-text').textContent = mode === 'listen'
-                ? t('A note will play. Find it on the piano! You can play it again, or hear C (do) to compare.',
-                    '음이 하나 나와요. 피아노에서 찾아보세요! 다시 듣거나, 비교할 수 있게 도(C) 소리를 들을 수도 있어요.')
-                : t('A note will appear on the staff. Find it on the piano!',
-                    '오선지에 음표가 하나 나와요. 피아노에서 찾아보세요!');
+            /* start screen: what to do, and which notes this level uses */
+            const notes = level === 'easy'
+                ? t('Notes: C D E F G.', '나오는 음: 도 레 미 파 솔')
+                : level === 'normal'
+                    ? t('Notes: C to the next C (white keys).', '나오는 음: 도부터 높은 도까지 (흰 건반)')
+                    : t('Notes: every key, with sharps (♯) and flats (♭) on the black keys.', '나오는 음: 모든 건반! 검은 건반은 ♯(샵)과 ♭(플랫)으로 나와요.');
+            document.getElementById('start-text').textContent = (mode === 'listen'
+                ? t('A note will play. Find it on the piano! You can play it again, or hear C (do) to compare. ',
+                    '음이 하나 나와요. 피아노에서 찾아보세요! 다시 듣거나, 비교할 수 있게 도(C) 소리를 들을 수도 있어요. ')
+                : t('A note will appear on the staff. Find it on the piano! ',
+                    '오선지에 음표가 하나 나와요. 피아노에서 찾아보세요! ')) + notes;
             document.getElementById('start-btn').textContent = t('Start ▶', '시작 ▶');
 
             /* listen mode buttons */
@@ -670,13 +776,13 @@
             document.getElementById('ref-btn').textContent = t('Hear C (do) to compare', '비교용 도(C) 소리 듣기');
 
             /* read mode note */
-            if (playing && mode === 'read') drawNote(NOTES[current]);
+            if (playing && mode === 'read') drawNote();
 
             /* feedback line */
             const feedback = document.getElementById('feedback');
             feedback.className = '';
             if (lastFeedback) {
-                const name = noteName(NOTES[current]);
+                const name = currentName();
                 if (lastFeedback.right) {
                     feedback.textContent = t('Correct! That is ' + name + '. 🎉', '정답! ' + itIsKo(name) + '. 🎉');
                     feedback.className = 'right';
@@ -702,24 +808,34 @@
                     : score >= 7 ? t('Amazing! Just a few more to a perfect score.', '대단해요! 만점까지 얼마 안 남았어요.')
                     : score >= 4 ? t('Nice work! A little more practice and you will be a pro.', '잘했어요! 조금만 더 연습하면 프로가 될 거예요.')
                     : t('Good start! Every musician begins somewhere.', '좋은 시작이에요! 모든 음악가도 처음엔 이렇게 시작했어요.');
-                document.getElementById('end-best').textContent = t('Best score: ', '최고 점수: ') + bestScore() + ' / ' + ROUND_LENGTH;
+                const levelName = { easy: t('Easy', '쉬움'), normal: t('Normal', '보통'), hard: t('Hard', '어려움') }[level];
+                document.getElementById('end-best').textContent =
+                    t('Best score (' + levelName + '): ', '최고 점수 (' + levelName + '): ') + bestScore() + ' / ' + ROUND_LENGTH;
                 document.getElementById('again-btn').textContent = t('Play again ↻', '다시 하기 ↻');
             }
 
             /* keyboard tip */
-            document.getElementById('keyboard-hint').textContent = mode === 'listen'
-                ? t('⌨️ You can also press C D E F G A B to answer, and Space to hear the note again',
-                    '⌨️ 키보드 C D E F G A B 키로 답하고, 스페이스바로 다시 들을 수 있어요 (C=도, D=레, E=미…)')
+            let tip = mode === 'listen'
+                ? t('⌨️ Press C D E F G A B to answer, Space to hear it again',
+                    '⌨️ 키보드 C D E F G A B 키로 답하고, 스페이스바로 다시 들어요 (C=도, D=레, E=미…)')
                 : t('⌨️ You can also press C D E F G A B on your keyboard',
                     '⌨️ 키보드 C D E F G A B 키로도 답할 수 있어요 (C=도, D=레, E=미…)');
+            if (hard) {
+                tip += t(' · Shift + letter = ♯, Option/Alt + letter = ♭',
+                         ' · Shift + 글자 = ♯, Option/Alt + 글자 = ♭');
+            }
+            document.getElementById('keyboard-hint').textContent = tip;
 
             renderPiano();
         }
 
         /* ---------- keyboard: C D E F G A B answer, Space replays, Enter starts ---------- */
-        /* keys are read by where they sit on the keyboard (e.code), so they work while typing in Korean too */
+        /* keys are read by where they sit on the keyboard (e.code), so they work while typing in Korean too.
+           On Hard, Shift raises the letter to its sharp and Option/Alt lowers it to its flat. */
+        const LETTER_PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
         document.addEventListener('keydown', function (e) {
-            if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+            if (e.ctrlKey || e.metaKey || e.repeat) return;
 
             if ((e.key === 'Enter' || e.code === 'Space') && (phase === 'ready' || phase === 'done')) {
                 e.preventDefault();
@@ -735,15 +851,19 @@
 
             const match = /^Key([A-G])$/.exec(e.code);
             if (!match || phase !== 'question') return;
+            const hard = LEVELS[level].blacks;
+            if ((e.shiftKey || e.altKey) && !hard) return;
             e.preventDefault();
 
+            let pc = LETTER_PC[match[1]];
+            if (e.shiftKey) pc = (pc + 1) % 12;
+            if (e.altKey) pc = (pc + 11) % 12;
+
             /* both Cs are a C: light up the one that is the answer, if C is right */
-            const letter = match[1];
-            let index = NOTES[current].en === letter ? current : -1;
-            if (index === -1) {
-                index = NOTES.findIndex(function (n) { return n.en === letter; });
-            }
-            pressWhite(index);
+            const key = current.key.pc === pc
+                ? current.key
+                : allKeys().filter(function (k) { return k.pc === pc; })[0];
+            pressKey(key);
         });
 
         /* ---------- English / Korean ---------- */
