@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #fff1e6, #fbeaff);
+            min-height: 100vh;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 20px 60px;
+            text-align: center;
+            box-sizing: border-box;
+            /* Korean: only wrap at spaces, never in the middle of a word */
+            word-break: keep-all;
+        }
+
+        h1 {
+            color: #b8602a;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        h3 {
+            color: #b8602a;
+            margin: 0 0 12px;
+            font-size: 17px;
+        }
+
+        .hint {
+            color: #a08a7c;
+            font-size: 14px;
+            margin: 0 0 18px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        /* ---------- the violin ---------- */
+        #stage {
+            max-width: 940px;
+            margin: 0 auto;
+            background-color: #fffdf8;
+            border: 4px solid #f0c9a8;
+            border-radius: 26px;
+            padding: 18px 18px 14px;
+            box-shadow: 0 10px 28px rgba(184, 96, 42, 0.15);
+        }
+
+        #violin {
+            width: 100%;
+            height: auto;
+            display: block;
+            overflow: visible;
+            /* on a touch screen, sliding a finger plays notes instead of scrolling */
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .string {
+            transition: stroke 0.1s;
+        }
+
+        /* a sounding string turns gold and shivers */
+        .string.ringing {
+            stroke: #ffd66b;
+            animation: shiver 0.06s linear infinite alternate;
+        }
+
+        @keyframes shiver {
+            from { transform: translateY(-0.7px); }
+            to   { transform: translateY(0.7px); }
+        }
+
+        .spot {
+            fill: rgba(255, 255, 255, 0.16);
+            stroke: rgba(255, 255, 255, 0.55);
+            stroke-width: 2;
+            cursor: pointer;
+            transition: fill 0.08s;
+        }
+
+        .spot.sharp {
+            fill: rgba(0, 0, 0, 0.35);
+            stroke: rgba(255, 255, 255, 0.35);
+        }
+
+        .spot:hover,
+        .spot.sharp:hover {
+            fill: rgba(255, 255, 255, 0.35);
+        }
+
+        .spot.down,
+        .spot.sharp.down {
+            fill: #f2879f;
+            stroke: #ffffff;
+        }
+
+        /* the next note to play in a song */
+        .spot.target,
+        .spot.sharp.target {
+            fill: #ffd66b;
+            stroke: #ffffff;
+            animation: glow 0.9s ease-in-out infinite alternate;
+        }
+
+        .spot.target.down {
+            fill: #f2879f;
+        }
+
+        @keyframes glow {
+            from { stroke-width: 2; }
+            to   { stroke-width: 6; }
+        }
+
+        .spot-key {
+            fill: rgba(255, 255, 255, 0.75);
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            pointer-events: none;
+        }
+
+        .spot-key.small {
+            font-size: 9px;
+        }
+
+        .spot.target + .spot-key,
+        .spot.down + .spot-key {
+            fill: #5a3418;
+        }
+
+        /* the bow rests faintly, and moves back and forth while a note plays */
+        #bow {
+            opacity: 0.35;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        #violin.pizz #bow {
+            opacity: 0;
+        }
+
+        /* a plucked string wobbles hard, then settles */
+        .string.plucked {
+            stroke: #ffd66b;
+            animation: twang 0.05s linear infinite alternate;
+        }
+
+        @keyframes twang {
+            from { transform: translateY(-1.8px); }
+            to   { transform: translateY(1.8px); }
+        }
+
+        #violin.playing #bow {
+            opacity: 1;
+            animation: bowing 1.4s ease-in-out infinite alternate;
+        }
+
+        @keyframes bowing {
+            from { transform: translateY(-16px); }
+            to   { transform: translateY(16px); }
+        }
+
+        #now {
+            min-height: 54px;
+            margin-top: 6px;
+        }
+
+        #now-note {
+            color: #b8602a;
+            font-size: 28px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        #now-detail {
+            color: #a08a7c;
+            font-size: 13px;
+            margin: 2px 0 0;
+        }
+
+        #keyboard-hint {
+            color: #a08a7c;
+            font-size: 12px;
+            margin: 8px 0 0;
+        }
+
+        /* ---------- bow / pizzicato, and the volume ---------- */
+        .tab-row {
+            display: inline-flex;
+            gap: 6px;
+            background-color: #ffffff;
+            padding: 6px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(184, 96, 42, 0.15);
+            margin-bottom: 14px;
+        }
+
+        .tab {
+            background-color: transparent;
+            color: #a08a7c;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 700;
+        }
+
+        .tab:hover {
+            background-color: #fdebdc;
+        }
+
+        .tab.active {
+            background-color: #e08a45;
+            color: #ffffff;
+        }
+
+        #volume-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        #mute-btn {
+            background-color: #fdebdc;
+            color: #b8602a;
+            padding: 6px 10px;
+            font-size: 18px;
+            line-height: 1;
+        }
+
+        #mute-btn:hover {
+            background-color: #f8d9bf;
+        }
+
+        #volume {
+            width: 180px;
+            accent-color: #e08a45;
+        }
+
+        #volume-number {
+            color: #a08a7c;
+            font-size: 13px;
+            min-width: 38px;
+            text-align: left;
+        }
+
+        /* ---------- the two cards under the violin ---------- */
+        #cards {
+            max-width: 940px;
+            margin: 18px auto 0;
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            flex: 1 1 380px;
+            background-color: #fffdf8;
+            border: 4px solid #f0c9a8;
+            border-radius: 22px;
+            padding: 18px;
+            box-shadow: 0 8px 22px rgba(184, 96, 42, 0.12);
+        }
+
+        .song-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .song-btn {
+            background-color: #fdebdc;
+            color: #9a5a35;
+            border-radius: 20px;
+            font-size: 13px;
+            padding: 8px 14px;
+        }
+
+        .song-btn:hover {
+            background-color: #f8d9bf;
+        }
+
+        .song-btn.active {
+            background-color: #e08a45;
+            color: #ffffff;
+        }
+
+        #song-area {
+            margin-top: 14px;
+        }
+
+        #song-card {
+            flex-basis: 100%;
+        }
+
+        .song-btn.wide {
+            background-color: #e3f2e1;
+            color: #3f7a32;
+        }
+
+        .song-btn.wide.active {
+            background-color: #5aa36b;
+            color: #ffffff;
+        }
+
+        #song-mode-tabs {
+            margin: 0 0 10px;
+        }
+
+        #song-mode-tabs .tab {
+            font-size: 13px;
+            padding: 7px 14px;
+        }
+
+        /* ---------- the sheet music ---------- */
+        #score-box {
+            background-color: #ffffff;
+            border: 2px solid #f4e4d6;
+            border-radius: 14px;
+            padding: 8px 10px 4px;
+        }
+
+        #score-head {
+            display: flex;
+            justify-content: space-between;
+            color: #b3a294;
+            font-size: 11px;
+            padding: 0 4px;
+        }
+
+        #score {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #score .staff { stroke: #6b5b55; stroke-width: 1; }
+        #score .bar-thin { stroke: #2a2326; stroke-width: 1.5; }
+        #score .ink { fill: #2a2326; }
+        #score .clef { font-size: 84px; fill: #2a2326; }
+        #score .time-sig { font: 700 20px Georgia, serif; fill: #2a2326; }
+        #score .bar-no { font: italic 10px Georgia, serif; fill: #8a7468; }
+        #score .accidental { stroke: #2a2326; stroke-width: 1.6; fill: none; }
+        #score .stem { stroke: #2a2326; stroke-width: 1.4; }
+        #score .beam { stroke: #2a2326; stroke-width: 4.5; }
+        #score .tie { stroke: #2a2326; stroke-width: 1.5; fill: none; }
+        #score .rest { stroke: #2a2326; stroke-width: 2.6; fill: none; stroke-linejoin: round; }
+        #score .head { fill: #2a2326; stroke: #2a2326; }
+        #score .head.open { fill: #ffffff; }
+
+        #score .note-name {
+            font: 700 11px 'Comfortaa', sans-serif;
+            fill: #b3a294;
+        }
+
+        /* the next note, played notes, and notes hit or missed in time */
+        #score .note.current .head,
+        #score .note.current .stem { fill: #f2879f; stroke: #f2879f; }
+        #score .note.current .head.open { fill: #ffe3ea; }
+        #score .note-name.current { fill: #f2879f; font-size: 14px; }
+        #score .note.done .head,
+        #score .note.hit .head { fill: #5aa36b; stroke: #5aa36b; }
+        #score .note.done .head.open,
+        #score .note.hit .head.open { fill: #e4f7e2; }
+        #score .note-name.done,
+        #score .note-name.hit { fill: #5aa36b; }
+        #score .note.miss .head { fill: #e0594f; stroke: #e0594f; }
+        #score .note.miss .head.open { fill: #fde8e6; }
+        #score .note-name.miss { fill: #e0594f; }
+
+        #score-cursor {
+            stroke: #f2879f;
+            stroke-width: 3;
+            stroke-linecap: round;
+            opacity: 0.8;
+        }
+
+        #speed-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 12px;
+            color: #a08a7c;
+            font-size: 13px;
+        }
+
+        #speed {
+            width: 160px;
+            accent-color: #e08a45;
+        }
+
+        #beat-btn {
+            background-color: #5aa36b;
+        }
+
+        #beat-btn:hover {
+            background-color: #468855;
+        }
+
+        .status {
+            color: #8a7468;
+            font-size: 14px;
+            min-height: 20px;
+            margin: 6px 0 12px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .soft {
+            background-color: #b6a6d9;
+        }
+
+        .soft:hover {
+            background-color: #9b89c4;
+        }
+
+        #rec-btn {
+            background-color: #e0594f;
+        }
+
+        #rec-btn:hover {
+            background-color: #c4443b;
+        }
+
+        #rec-btn.on {
+            animation: blink 1s steps(2) infinite;
+        }
+
+        @keyframes blink {
+            50% { background-color: #a8402f; }
+        }
+
+        #play-rec-btn {
+            background-color: #5aa36b;
+        }
+
+        #play-rec-btn:hover {
+            background-color: #468855;
+        }
+
+        #clear-btn {
+            background-color: #c9bfb6;
+        }
+
+        #clear-btn:hover {
+            background-color: #b3a89e;
+        }
+    </style>
+    <title data-en="Violin" data-ko="바이올린">Violin</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-music-note-beamed"></i> <span data-en="Play the Violin" data-ko="바이올린 연주하기">Play the Violin</span> <i class="bi bi-music-note-beamed"></i></h1>
+    <p class="hint" data-en="Press a spot on a string, or use your keyboard. Bow and hold for a long note, or pluck it!" data-ko="현 위의 점을 누르거나 키보드를 쓰세요. 활로 길게 켜거나, 손가락으로 튕겨 보세요!">Press a spot on a string, or use your keyboard. Bow and hold for a long note, or pluck it!</p>
+
+    <div id="mode-tabs" class="tab-row">
+        <button class="tab active" id="tab-bow" onclick="setStyle('bow')"><span data-en="🎻 Bow" data-ko="🎻 활로 켜기">🎻 Bow</span></button>
+        <button class="tab" id="tab-pizz" onclick="setStyle('pizz')"><span data-en="👆 Pizzicato" data-ko="👆 피치카토">👆 Pizzicato</span></button>
+    </div>
+
+    <div id="stage">
+        <!-- the violin lies on its side: scroll on the left, G string on top, E string at the bottom -->
+        <svg id="violin" viewBox="0 0 900 300">
+            <defs>
+                <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#d9873d"/>
+                    <stop offset="0.5" stop-color="#b8602a"/>
+                    <stop offset="1" stop-color="#8a4416"/>
+                </linearGradient>
+                <linearGradient id="ebony" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#3a3036"/>
+                    <stop offset="1" stop-color="#1f1a1e"/>
+                </linearGradient>
+            </defs>
+
+            <!-- the body: upper bout, waist, lower bout -->
+            <path d="M470 150 C470 70 500 35 560 35 C610 35 625 55 640 75 Q665 98 690 75 C712 40 760 20 820 22 C870 25 890 80 890 150 C890 220 870 275 820 278 C760 280 712 260 690 225 Q665 202 640 225 C625 245 610 265 560 265 C500 265 470 230 470 150 Z"
+                  fill="url(#wood)" stroke="#5e2f10" stroke-width="4"/>
+            <!-- a thin line just inside the edge (the purfling) -->
+            <path d="M482 150 C482 78 508 47 560 47 C602 47 616 64 630 82 Q665 112 700 82 C720 52 764 34 818 34 C860 37 878 86 878 150 C878 214 860 263 818 266 C764 266 720 248 700 218 Q665 188 630 218 C616 236 602 253 560 253 C508 253 482 222 482 150 Z"
+                  fill="none" stroke="#e9b27a" stroke-width="1.5" opacity="0.6"/>
+
+            <!-- f-holes -->
+            <g fill="none" stroke="#2a1508" stroke-width="4" stroke-linecap="round">
+                <path d="M676 64 C692 50 702 80 716 66 S744 52 758 66"/>
+                <path d="M676 236 C692 250 702 220 716 234 S744 248 758 234"/>
+            </g>
+            <g fill="#2a1508">
+                <circle cx="675" cy="65" r="4.5"/><circle cx="759" cy="67" r="4.5"/>
+                <circle cx="675" cy="235" r="4.5"/><circle cx="759" cy="233" r="4.5"/>
+            </g>
+
+            <!-- the pegbox and scroll -->
+            <rect x="46" y="122" width="88" height="56" rx="14" fill="url(#wood)" stroke="#5e2f10" stroke-width="3"/>
+            <rect x="60" y="134" width="62" height="32" rx="8" fill="#5e2f10"/>
+            <circle cx="36" cy="150" r="25" fill="url(#wood)" stroke="#5e2f10" stroke-width="3"/>
+            <path d="M36 150 m0 -6 a6 6 0 1 1 -6 6 a11 11 0 1 1 11 11 a16 16 0 1 1 -16 -16" fill="none" stroke="#5e2f10" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- pegs -->
+            <g fill="#2a2326">
+                <rect x="66" y="96" width="9" height="28" rx="3"/><ellipse cx="70.5" cy="94" rx="11" ry="7"/>
+                <rect x="104" y="96" width="9" height="28" rx="3"/><ellipse cx="108.5" cy="94" rx="11" ry="7"/>
+                <rect x="84" y="176" width="9" height="28" rx="3"/><ellipse cx="88.5" cy="206" rx="11" ry="7"/>
+                <rect x="120" y="176" width="9" height="28" rx="3"/><ellipse cx="124.5" cy="206" rx="11" ry="7"/>
+            </g>
+
+            <!-- the fingerboard and nut -->
+            <path d="M130 76 L600 62 L600 238 L130 224 Z" fill="url(#ebony)" stroke="#120e10" stroke-width="2"/>
+            <rect x="125" y="76" width="9" height="148" rx="2" fill="#f3e3c3"/>
+
+            <!-- the bridge and tailpiece -->
+            <rect x="710" y="72" width="11" height="156" rx="3" fill="#f0d9a8" stroke="#a87c30" stroke-width="2"/>
+            <path d="M770 76 Q760 150 770 224 L866 178 Q876 150 866 122 Z" fill="url(#ebony)" stroke="#120e10" stroke-width="2"/>
+
+            <!-- finger tapes, strings and spots are added by the script -->
+            <g id="tapes"></g>
+            <g id="strings"></g>
+            <g id="spots"></g>
+
+            <!-- the bow -->
+            <g id="bow">
+                <path d="M640 18 L640 282" stroke="#6b3a1d" stroke-width="6" stroke-linecap="round"/>
+                <path d="M650 26 L650 266" stroke="#f4efe3" stroke-width="5"/>
+                <path d="M640 18 Q650 18 650 28" stroke="#6b3a1d" stroke-width="4" fill="none"/>
+                <rect x="633" y="262" width="24" height="30" rx="5" fill="#2a2326"/>
+                <circle cx="645" cy="277" r="4" fill="#f3e3c3"/>
+            </g>
+        </svg>
+
+        <div id="now">
+            <p id="now-note"></p>
+            <p id="now-detail"></p>
+        </div>
+        <p id="keyboard-hint"></p>
+        <div id="volume-row">
+            <button id="mute-btn" onclick="toggleMute()"></button>
+            <input type="range" id="volume" min="0" max="100" oninput="setVolume(this.value)">
+            <span id="volume-number"></span>
+        </div>
+    </div>
+
+    <div id="cards">
+        <!-- play along with a song -->
+        <div class="card" id="song-card">
+            <h3><i class="bi bi-music-note-list"></i> <span data-en="Play Along" data-ko="따라 연주하기">Play Along</span></h3>
+            <div class="song-list" id="song-list"></div>
+            <div id="song-area" class="hidden">
+                <div class="tab-row" id="song-mode-tabs">
+                    <button class="tab active" id="tab-wait" onclick="setSongMode('wait')"><span data-en="⏸ Wait for me" data-ko="⏸ 기다려 줘">⏸ Wait for me</span></button>
+                    <button class="tab" id="tab-beat" onclick="setSongMode('beat')"><span data-en="🥁 Keep the beat" data-ko="🥁 박자 맞추기">🥁 Keep the beat</span></button>
+                </div>
+                <div id="score-box">
+                    <div id="score-head"><span id="score-place"></span><span id="score-credit"></span></div>
+                    <svg id="score" viewBox="0 0 900 262"></svg>
+                </div>
+                <p class="status" id="song-status"></p>
+                <div class="button-row">
+                    <button id="listen-btn" onclick="toggleDemo()"></button>
+                    <button id="beat-btn" onclick="startBeat()"></button>
+                    <button class="soft" id="restart-btn" onclick="restartSong()"></button>
+                    <button class="soft" id="free-btn" onclick="chooseSong(null)"></button>
+                </div>
+                <div id="speed-row">
+                    <span data-en="Speed" data-ko="빠르기">Speed</span>
+                    <input type="range" id="speed" min="50" max="150" step="10" oninput="setSpeed(this.value)">
+                    <span id="speed-number"></span>
+                    <span id="bpm"></span>
+                </div>
+            </div>
+            <p class="status" id="song-pick-hint"></p>
+        </div>
+
+        <!-- record and play back -->
+        <div class="card">
+            <h3><i class="bi bi-record-circle"></i> <span data-en="Record" data-ko="녹음하기">Record</span></h3>
+            <p class="status" id="rec-status"></p>
+            <div class="button-row">
+                <button id="rec-btn" onclick="toggleRecording()"></button>
+                <button id="play-rec-btn" onclick="toggleReplay()"></button>
+                <button id="clear-btn" onclick="clearRecording()"></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        function t(en, ko) {
+            return currentLang === 'en' ? en : ko;
+        }
+
+        /* ---------- the four strings ---------- */
+        /* each string has eight spots in first position, one for every
+           half step from the open string up to the 4th finger. Notes are
+           counted in half steps (MIDI numbers: middle C is 60). */
+        const STRINGS = [
+            { name: 'G', open: 55, keys: ['Z', 'X', 'C', 'V', 'B', 'N', 'M', ','] },
+            { name: 'D', open: 62, keys: ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K'] },
+            { name: 'A', open: 69, keys: ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I'] },
+            { name: 'E', open: 76, keys: ['1', '2', '3', '4', '5', '6', '7', '8'] }
+        ];
+        const KEY_CODES = { ',': 'Comma' };
+        /* which finger plays each half step above the open string */
+        const FINGERS = [
+            { en: 'open string', ko: '개방현' },
+            { en: 'low 1st finger', ko: '낮은 1번 손가락' },
+            { en: '1st finger', ko: '1번 손가락' },
+            { en: 'low 2nd finger', ko: '낮은 2번 손가락' },
+            { en: '2nd finger', ko: '2번 손가락' },
+            { en: '3rd finger', ko: '3번 손가락' },
+            { en: 'high 3rd finger', ko: '높은 3번 손가락' },
+            { en: '4th finger', ko: '4번 손가락' }
+        ];
+        const SHARP_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+        const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+        const KO_NAMES = { C: '도', D: '레', E: '미', F: '파', G: '솔', A: '라', B: '시' };
+
+        /* where things sit in the drawing; seen from the front of a
+           right-handed violin lying on its side, E is on top and G at the bottom */
+        const NUT_X = 130;
+        const TAIL_X = 770;
+        const NUT_Y = [204, 168, 132, 96];      // G, D, A, E
+        const TAIL_Y = [214, 172, 128, 86];
+        /* the spots are spaced like real finger positions (closer together
+           higher up), just stretched out so they are easy to press */
+        function spotX(halfSteps) {
+            return 158 + 1083 * (1 - Math.pow(2, -halfSteps / 12));
+        }
+        function stringY(s, x) {
+            return NUT_Y[s] + (TAIL_Y[s] - NUT_Y[s]) * (x - NUT_X) / (TAIL_X - NUT_X);
+        }
+
+        /* "F#4" -> 66 */
+        function toMidi(name) {
+            const m = name.match(/^([A-G])(#|b)?(\d)$/);
+            const pc = SHARP_NAMES.indexOf(m[1]) + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+            return (Number(m[3]) + 1) * 12 + pc;
+        }
+
+        /* "F#4" -> "F♯" or "파♯" */
+        function noteName(id) {
+            const m = id.match(/^([A-G])(#|b)?/);
+            const sign = m[2] === '#' ? '♯' : m[2] === 'b' ? '♭' : '';
+            return (currentLang === 'en' ? m[1] : KO_NAMES[m[1]]) + sign;
+        }
+
+        /* a spot's name: "A", or "F♯ / G♭" for a sharp/flat note */
+        function spotName(spot) {
+            const pc = spot.midi % 12;
+            if (!spot.sharp) return noteName(SHARP_NAMES[pc]);
+            return noteName(SHARP_NAMES[pc]) + ' / ' + noteName(FLAT_NAMES[pc]);
+        }
+
+        /* every spot, and the computer key that plays it */
+        const SPOTS = [];
+        const KEY_TO_SPOT = {};
+        STRINGS.forEach(function (str, s) {
+            str.keys.forEach(function (key, i) {
+                const midi = str.open + i;
+                const spot = {
+                    id: str.name + i, string: s, index: i, midi: midi,
+                    freq: 440 * Math.pow(2, (midi - 69) / 12),
+                    sharp: SHARP_NAMES[midi % 12].length > 1,
+                    key: key
+                };
+                spot.x = spotX(i);
+                spot.y = stringY(s, spot.x);
+                SPOTS.push(spot);
+                const code = KEY_CODES[key] || (/\d/.test(key) ? 'Digit' + key : 'Key' + key);
+                KEY_TO_SPOT[code] = spot;
+            });
+        });
+
+        /* a note that is on two strings (like D4) is played on the open string */
+        function spotForNote(note) {
+            const midi = toMidi(note);
+            let found = null;
+            SPOTS.forEach(function (spot) {
+                if (spot.midi === midi && (!found || spot.index === 0)) found = spot;
+            });
+            return found;
+        }
+
+        /* ---------- drawing the strings and spots ---------- */
+        const SVG = 'http://www.w3.org/2000/svg';
+        function svgEl(tag, attrs, parent) {
+            const el = document.createElementNS(SVG, tag);
+            Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+            parent.appendChild(el);
+            return el;
+        }
+
+        const stringEls = [];
+        function buildViolin() {
+            /* light tapes across the fingerboard, like beginners have,
+               at the 1st, 2nd and 3rd finger places */
+            const tapes = document.getElementById('tapes');
+            [2, 4, 5].forEach(function (i) {
+                const x = spotX(i);
+                svgEl('line', { x1: x, y1: 80, x2: x, y2: 220, stroke: '#f3e3c3', 'stroke-width': 3, opacity: 0.35 }, tapes);
+            });
+
+            const strings = document.getElementById('strings');
+            const widths = [3.4, 2.8, 2.2, 1.6];
+            STRINGS.forEach(function (str, s) {
+                const line = svgEl('line', {
+                    x1: 60, y1: 150 - (s - 1.5) * 9, x2: NUT_X, y2: NUT_Y[s],
+                    stroke: '#d8d2c8', 'stroke-width': widths[s]
+                }, strings);
+                line.setAttribute('opacity', 0.6);
+                stringEls[s] = svgEl('line', {
+                    x1: NUT_X, y1: NUT_Y[s], x2: TAIL_X, y2: TAIL_Y[s],
+                    stroke: '#e8e2d8', 'stroke-width': widths[s], 'class': 'string'
+                }, strings);
+                /* string names at the far end of the fingerboard */
+                const label = svgEl('text', {
+                    x: 566, y: stringY(s, 566) - 6, fill: '#c9b8a6', 'font-size': 10,
+                    'font-family': 'Comfortaa, sans-serif', 'font-weight': 700, 'text-anchor': 'middle'
+                }, strings);
+                label.textContent = str.name;
+            });
+
+            const spots = document.getElementById('spots');
+            SPOTS.forEach(function (spot) {
+                /* sharp/flat spots are smaller and darker, like a piano's black keys */
+                spot.el = svgEl('circle', {
+                    cx: spot.x, cy: spot.y, r: spot.sharp ? 11.5 : 14,
+                    'class': 'spot' + (spot.sharp ? ' sharp' : '')
+                }, spots);
+                const key = svgEl('text', {
+                    x: spot.x, y: spot.y + (spot.sharp ? 3.5 : 4), 'text-anchor': 'middle',
+                    'class': 'spot-key' + (spot.sharp ? ' small' : '')
+                }, spots);
+                key.textContent = spot.key;
+
+                spot.el.addEventListener('pointerdown', function (e) { pointerDown(e, spot); });
+                spot.el.addEventListener('pointerenter', function (e) { pointerSlide(e, spot); });
+            });
+        }
+
+        /* ---------- the sound ---------- */
+        /* a bowed-string tone made in the browser: two slightly different
+           sawtooth waves, shaped by filters like a violin's wooden body,
+           with a little bow noise, and vibrato that starts after a moment */
+        let audioCtx = null;
+        let master = null;
+        let noiseBuffer = null;
+
+        function setUpAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    const squash = audioCtx.createDynamicsCompressor();
+                    squash.connect(audioCtx.destination);
+                    master = audioCtx.createGain();
+                    applyVolume();
+                    master.connect(squash);
+
+                    /* a small room echo */
+                    const room = audioCtx.createConvolver();
+                    room.buffer = makeRoom();
+                    const roomLevel = audioCtx.createGain();
+                    roomLevel.gain.value = 0.3;
+                    master.connect(room);
+                    room.connect(roomLevel);
+                    roomLevel.connect(squash);
+
+                    noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+                    const data = noiseBuffer.getChannelData(0);
+                    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+                }
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                return true;
+            } catch (e) {
+                return false;   // no sound available; the page still works
+            }
+        }
+
+        function makeRoom() {
+            const length = Math.floor(audioCtx.sampleRate * 1.8);
+            const buffer = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+            for (let c = 0; c < 2; c++) {
+                const data = buffer.getChannelData(c);
+                for (let i = 0; i < length; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+                }
+            }
+            return buffer;
+        }
+
+        function startTone(freq) {
+            if (!setUpAudio()) return null;
+            const now = audioCtx.currentTime;
+            const sources = [];
+
+            /* the body: cut the rumble, add warmth and brightness, soften the top */
+            const lowCut = audioCtx.createBiquadFilter();
+            lowCut.type = 'highpass';
+            lowCut.frequency.value = 180;
+            const warmth = audioCtx.createBiquadFilter();
+            warmth.type = 'peaking';
+            warmth.frequency.value = 500;
+            warmth.gain.value = 3;
+            const brightness = audioCtx.createBiquadFilter();
+            brightness.type = 'peaking';
+            brightness.frequency.value = 2900;
+            brightness.Q.value = 1.2;
+            brightness.gain.value = 6;
+            const soften = audioCtx.createBiquadFilter();
+            soften.type = 'lowpass';
+            soften.frequency.value = Math.min(freq * 7, 7000);
+            soften.Q.value = 0.5;
+
+            const amp = audioCtx.createGain();
+            amp.gain.setValueAtTime(0, now);
+            amp.gain.linearRampToValueAtTime(0.16, now + 0.08);
+            amp.gain.setTargetAtTime(0.13, now + 0.08, 0.3);
+
+            lowCut.connect(warmth);
+            warmth.connect(brightness);
+            brightness.connect(soften);
+            soften.connect(amp);
+            amp.connect(master);
+
+            /* vibrato: a slow wobble in pitch that fades in */
+            const lfo = audioCtx.createOscillator();
+            lfo.frequency.value = 5.5;
+            const depth = audioCtx.createGain();
+            depth.gain.setValueAtTime(0, now);
+            depth.gain.setValueAtTime(0, now + 0.25);
+            depth.gain.linearRampToValueAtTime(14, now + 0.6);
+            lfo.connect(depth);
+            lfo.start(now);
+            sources.push(lfo);
+
+            [0, 6].forEach(function (cents) {
+                const osc = audioCtx.createOscillator();
+                osc.type = 'sawtooth';
+                osc.frequency.value = freq;
+                osc.detune.value = cents;
+                depth.connect(osc.detune);
+                osc.connect(lowCut);
+                osc.start(now);
+                sources.push(osc);
+            });
+
+            /* the hiss of the bow hair, a little louder as the bow bites */
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = noiseBuffer;
+            noise.loop = true;
+            const hiss = audioCtx.createBiquadFilter();
+            hiss.type = 'bandpass';
+            hiss.frequency.value = Math.min(freq * 3, 6000);
+            hiss.Q.value = 0.8;
+            const hissLevel = audioCtx.createGain();
+            hissLevel.gain.setValueAtTime(0.5, now);
+            hissLevel.gain.setTargetAtTime(0.12, now + 0.03, 0.06);
+            noise.connect(hiss);
+            hiss.connect(hissLevel);
+            hissLevel.connect(lowCut);
+            noise.start(now);
+            sources.push(noise);
+
+            return { amp: amp, sources: sources };
+        }
+
+        /* a plucked string: a bright snap that quickly turns soft and rings out */
+        function pluckTone(freq) {
+            if (!setUpAudio()) return null;
+            const now = audioCtx.currentTime;
+            const ring = Math.max(0.5, 1.6 - (freq - 196) / 900);    // low strings ring longer
+
+            const osc = audioCtx.createOscillator();
+            osc.type = 'sawtooth';
+            osc.frequency.value = freq;
+            const sine = audioCtx.createOscillator();
+            sine.frequency.value = freq;
+
+            const tone = audioCtx.createBiquadFilter();
+            tone.type = 'lowpass';
+            tone.Q.value = 1;
+            tone.frequency.setValueAtTime(Math.min(freq * 12, 9000), now);
+            tone.frequency.exponentialRampToValueAtTime(freq * 1.5, now + ring * 0.5);
+            const body = audioCtx.createBiquadFilter();
+            body.type = 'peaking';
+            body.frequency.value = 450;
+            body.gain.value = 5;
+
+            const amp = audioCtx.createGain();
+            amp.gain.setValueAtTime(0.0001, now);
+            amp.gain.exponentialRampToValueAtTime(0.32, now + 0.004);
+            amp.gain.exponentialRampToValueAtTime(0.0001, now + ring);
+
+            osc.connect(tone);
+            sine.connect(tone);
+            tone.connect(body);
+            body.connect(amp);
+            amp.connect(master);
+            [osc, sine].forEach(function (src) {
+                src.start(now);
+                src.stop(now + ring + 0.05);
+            });
+            return { amp: amp, sources: [osc, sine], ring: ring };
+        }
+
+        /* ---------- volume ---------- */
+        let volume = Number(localStorage.getItem('violinVolume') || 70);
+        let muted = localStorage.getItem('violinMuted') === '1';
+
+        function applyVolume() {
+            if (master) master.gain.value = muted ? 0 : (volume / 100) * 0.9;
+        }
+
+        function setVolume(value) {
+            volume = Number(value);
+            if (volume > 0) muted = false;
+            localStorage.setItem('violinVolume', volume);
+            localStorage.setItem('violinMuted', muted ? '1' : '0');
+            applyVolume();
+            renderVolume();
+        }
+
+        function toggleMute() {
+            muted = !muted;
+            if (!muted && volume === 0) volume = 50;
+            localStorage.setItem('violinVolume', volume);
+            localStorage.setItem('violinMuted', muted ? '1' : '0');
+            applyVolume();
+            renderVolume();
+        }
+
+        function renderVolume() {
+            const silent = muted || volume === 0;
+            const btn = document.getElementById('mute-btn');
+            btn.innerHTML = '<i class="bi ' + (silent ? 'bi-volume-mute-fill' :
+                volume < 50 ? 'bi-volume-down-fill' : 'bi-volume-up-fill') + '"></i>';
+            btn.title = silent ? t('Sound on', '소리 켜기') : t('Mute', '음소거');
+            document.getElementById('volume').value = muted ? 0 : volume;
+            document.getElementById('volume-number').textContent = (muted ? 0 : volume) + '%';
+        }
+
+        function stopTone(tone, quick) {
+            if (!tone) return;
+            const now = audioCtx.currentTime;
+            tone.amp.gain.cancelScheduledValues(now);
+            tone.amp.gain.setValueAtTime(tone.amp.gain.value, now);
+            tone.amp.gain.setTargetAtTime(0, now, quick ? 0.02 : 0.08);
+            tone.sources.forEach(function (src) { src.stop(now + 0.7); });
+        }
+
+        /* ---------- playing notes ---------- */
+        /* 'bow' holds a note for as long as it is pressed; 'pizz' plucks it */
+        let playStyle = 'bow';
+
+        function setStyle(style) {
+            stopEverything();
+            playStyle = style;
+            document.getElementById('tab-bow').classList.toggle('active', style === 'bow');
+            document.getElementById('tab-pizz').classList.toggle('active', style === 'pizz');
+            document.getElementById('violin').classList.toggle('pizz', style === 'pizz');
+        }
+
+        /* like a real violin, each string plays one note at a time */
+        const voices = [null, null, null, null];
+        let lastSpot = null;
+
+        function startSpot(spot, byPlayer, style) {
+            style = style || playStyle;
+            const old = voices[spot.string];
+            if (old && old.spot === spot && style === 'bow' && !old.pluck) return;
+            if (old) {
+                stopTone(old.tone, true);
+                clearTimeout(old.timer);
+                old.spot.el.classList.remove('down');
+            }
+            if (style === 'pizz') {
+                /* the pluck rings out on its own; the spot only lights up for a moment */
+                const tone = pluckTone(spot.freq);
+                const voice = { spot: spot, tone: tone, pluck: true };
+                voice.timer = setTimeout(function () {
+                    if (voices[spot.string] === voice) {
+                        voices[spot.string] = null;
+                        updateViolin();
+                    }
+                }, Math.min(900, (tone ? tone.ring : 0.6) * 1000));
+                voices[spot.string] = voice;
+                spot.el.classList.add('down');
+                setTimeout(function () {
+                    if (voices[spot.string] === voice) spot.el.classList.remove('down');
+                }, 160);
+            } else {
+                voices[spot.string] = { spot: spot, tone: startTone(spot.freq) };
+                spot.el.classList.add('down');
+            }
+            lastSpot = spot;
+            updateViolin();
+            if (byPlayer) {
+                recordEvent('on', spot, style);
+                checkSongNote(spot);
+            }
+        }
+
+        function stopSpot(spot, byPlayer) {
+            const voice = voices[spot.string];
+            if (!voice || voice.spot !== spot) return;
+            if (voice.pluck) return;    // a plucked note rings out by itself
+            stopTone(voice.tone, false);
+            voices[spot.string] = null;
+            spot.el.classList.remove('down');
+            updateViolin();
+            if (byPlayer) recordEvent('off', spot);
+        }
+
+        function stopEverything() {
+            voices.forEach(function (voice, s) {
+                if (!voice) return;
+                stopTone(voice.tone, !!voice.pluck);
+                clearTimeout(voice.timer);
+                voice.spot.el.classList.remove('down');
+                voices[s] = null;
+            });
+            pointers = {};
+            heldKeys = {};
+            updateViolin();
+        }
+
+        function updateViolin() {
+            let any = false;
+            voices.forEach(function (voice, s) {
+                stringEls[s].classList.toggle('ringing', !!voice && !voice.pluck);
+                stringEls[s].classList.toggle('plucked', !!voice && !!voice.pluck);
+                if (voice && !voice.pluck) any = true;
+            });
+            document.getElementById('violin').classList.toggle('playing', any);
+            renderNow();
+        }
+
+        function renderNow() {
+            const noteEl = document.getElementById('now-note');
+            const detail = document.getElementById('now-detail');
+            if (!lastSpot) {
+                noteEl.textContent = '♪';
+                detail.textContent = t('Play a note!', '음을 연주해 보세요!');
+                return;
+            }
+            noteEl.textContent = spotName(lastSpot);
+            const str = STRINGS[lastSpot.string].name;
+            detail.textContent = currentLang === 'en'
+                ? str + ' string, ' + FINGERS[lastSpot.index].en
+                : str + '현, ' + FINGERS[lastSpot.index].ko;
+        }
+
+        /* ---------- mouse and touch ---------- */
+        /* each finger or mouse remembers the spot it is holding, and can
+           slide onto another spot without letting go */
+        let pointers = {};
+
+        function pointerDown(e, spot) {
+            e.preventDefault();
+            /* a touch normally sticks to the first thing it pressed;
+               let go of that so sliding onto other spots works */
+            if (e.target.hasPointerCapture && e.target.hasPointerCapture(e.pointerId)) {
+                e.target.releasePointerCapture(e.pointerId);
+            }
+            pointers[e.pointerId] = spot;
+            startSpot(spot, true);
+        }
+
+        function pointerSlide(e, spot) {
+            const held = pointers[e.pointerId];
+            if (!held || held === spot) return;
+            stopSpot(held, true);
+            pointers[e.pointerId] = spot;
+            startSpot(spot, true);
+        }
+
+        function pointerUp(e) {
+            const held = pointers[e.pointerId];
+            if (!held) return;
+            delete pointers[e.pointerId];
+            stopSpot(held, true);
+        }
+
+        window.addEventListener('pointerup', pointerUp);
+        window.addEventListener('pointercancel', pointerUp);
+
+        /* ---------- the computer keyboard ---------- */
+        /* keys are read by where they sit on the keyboard (e.code),
+           so they still work when typing in Korean */
+        let heldKeys = {};
+
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const spot = KEY_TO_SPOT[e.code];
+            if (!spot) return;
+            e.preventDefault();
+            if (e.repeat || heldKeys[e.code]) return;
+            heldKeys[e.code] = spot;
+            startSpot(spot, true);
+        });
+
+        document.addEventListener('keyup', function (e) {
+            const spot = heldKeys[e.code];
+            if (!spot) return;
+            delete heldKeys[e.code];
+            stopSpot(spot, true);
+        });
+
+        /* switching to another window would never send the key-up */
+        window.addEventListener('blur', stopEverything);
+
+        /* ---------- playing a list of timed notes (song demos and recordings) ---------- */
+        let timers = [];
+        let playingBack = null;     // 'demo', 'beat', 'replay' or null
+
+        /* events: [{ t: milliseconds, type: 'on' or 'off', spot, style }] */
+        function playEvents(events, kind, onEnd) {
+            stopPlayback();
+            playingBack = kind;
+            events.forEach(function (ev) {
+                timers.push(setTimeout(function () {
+                    if (ev.type === 'on') {
+                        startSpot(ev.spot, false, ev.style);
+                    } else {
+                        stopSpot(ev.spot, false);
+                    }
+                }, ev.t));
+            });
+            const end = events.reduce(function (most, ev) { return Math.max(most, ev.t); }, 0) + 50;
+            timers.push(setTimeout(function () {
+                playingBack = null;
+                timers = [];
+                run = null;
+                if (onEnd) onEnd();
+                renderAll();
+            }, end));
+            renderAll();
+        }
+
+        function stopPlayback() {
+            if (!playingBack) return;
+            timers.forEach(clearTimeout);
+            timers = [];
+            playingBack = null;
+            run = null;
+            stopEverything();
+        }
+
+        /* ---------- play along ---------- */
+        /* Each song is written bar by bar, with "|" between bars.
+           A note is its name and octave, then "/" and how long it is:
+           w = whole, h = half, q = quarter (the default), 8 = eighth, 16 = sixteenth,
+           with "." for a dotted note. "r" is a rest, and "~" ties a note to the next one.
+           key: how many sharps (+) or flats (-) the key signature has. */
+        const SONGS = [
+            {
+                id: 'twinkle', title: { en: 'Twinkle Twinkle Little Star', ko: '반짝반짝 작은 별' },
+                key: 2, time: [4, 4], tempo: 100,
+                music: 'D4 D4 A4 A4 | B4 B4 A4/h | G4 G4 F#4 F#4 | E4 E4 D4/h | ' +
+                       'A4 A4 G4 G4 | F#4 F#4 E4/h | A4 A4 G4 G4 | F#4 F#4 E4/h | ' +
+                       'D4 D4 A4 A4 | B4 B4 A4/h | G4 G4 F#4 F#4 | E4 E4 D4/h'
+            },
+            {
+                id: 'mary', title: { en: 'Mary Had a Little Lamb', ko: '메리의 작은 양' },
+                key: 3, time: [4, 4], tempo: 110,
+                music: 'C#5/q. B4/8 A4 B4 | C#5 C#5 C#5/h | B4 B4 B4/h | C#5 E5 E5/h | ' +
+                       'C#5/q. B4/8 A4 B4 | C#5 C#5 C#5 C#5 | B4 B4 C#5 B4 | A4/w'
+            },
+            {
+                id: 'ode', title: { en: 'Ode to Joy', ko: '환희의 송가' },
+                key: 2, time: [4, 4], tempo: 110,
+                music: 'F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | F#4/q. E4/8 E4/h | ' +
+                       'F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 | E4/q. D4/8 D4/h'
+            },
+            {
+                id: 'birthday', title: { en: 'Happy Birthday', ko: '생일 축하 노래' },
+                key: 2, time: [3, 4], tempo: 100,
+                music: 'A4/8. A4/16 | B4 A4 D5 | C#5/h A4/8. A4/16 | B4 A4 E5 | D5/h A4/8. A4/16 | ' +
+                       'A5 F#5 D5 | C#5 B4 G5/8. G5/16 | F#5 D5 E5 | D5/h.'
+            },
+            {
+                id: 'christmas', title: { en: 'Have Yourself a Merry Little Christmas', ko: 'Have Yourself a Merry Little Christmas' },
+                credit: 'Hugh Martin & Ralph Blane',
+                key: -4, time: [4, 4], tempo: 76,
+                music:
+                    /* 1-8 */
+                    'Ab3 C4 Eb4 Ab4 | Eb4/8 Db4/8 C4/8 Bb3/8 Ab3 Bb3 | Ab3 C4 Eb4 Ab4 | Eb4/h. r | ' +
+                    'C4 Eb4 Ab4 C5 | Bb4/8 Ab4/8 G4/8 F4/8 Eb4 Db4 | C4/w~ | C4/h r/h | ' +
+                    /* 9-16 */
+                    'Ab3 C4 Eb4 Ab4 | Eb4/8 Db4/8 C4/8 Bb3/8 Ab3 Bb3 | Ab3 C4 Eb4 Ab4 | Eb4/h. r | ' +
+                    'C4 Eb4 Ab4 C5 | Bb4/8 Ab4/8 G4/8 F4/8 E4 G4 | Ab4/w~ | Ab4/h r/h | ' +
+                    /* 17-24 */
+                    'C5 C5 C5 Bb4/8 Ab4/8 | G4/8 Ab4/8 Bb4/h Ab4/8 G4/8 | F4/8 G4/8 Ab4/h G4 | G4/h. r | ' +
+                    'Ab4 Ab4 Ab4 G4/8 F4/8 | Eb4/8 F4/8 G4/h Eb4/8 F4/8 | G4/8 Ab4/8 Bb4/h Bb3 | Eb4/h. r | ' +
+                    /* 25-32 */
+                    'Ab3 C4 Eb4 Ab4 | Eb4/8 Db4/8 C4/8 Bb3/8 Ab3 Bb3 | Ab3 C4 Eb4 Ab4 | Eb4/h. r | ' +
+                    'C4 Eb4 Ab4 C5 | Db5/8 C5/8 Bb4/8 Ab4/8 G4 Bb4 | C5/w~ | C5/h r C5 | ' +
+                    /* 33-36 */
+                    'C5 Db4 F4 Ab4 | C5/8 Bb4/8 Ab4/8 G4/8 F4 G4 | Ab4/w~ | Ab4/w'
+            }
+        ];
+
+        const LENGTHS = { w: 4, h: 2, q: 1, '8': 0.5, '16': 0.25 };
+        const LETTERS = 'CDEFGAB';
+
+        /* turn a song's music text into bars of notes, and the list of
+           notes to play (tied notes join into one long note) */
+        function readSong(song) {
+            if (song.bars) return;
+            let beat = 0;
+            const items = [];
+            song.bars = song.music.split('|').map(function (barText, b) {
+                const bar = { index: b, start: beat, items: [] };
+                barText.trim().split(/\s+/).forEach(function (token) {
+                    const m = token.match(/^([A-G](?:#|b)?\d|r)(?:\/(w|h|q|8|16))?(\.)?(~)?$/);
+                    if (!m) throw new Error('Cannot read "' + token + '" in ' + song.id);
+                    const base = LENGTHS[m[2] || 'q'];
+                    const item = {
+                        rest: m[1] === 'r', name: m[1], base: base, dotted: !!m[3], tie: !!m[4],
+                        beats: base * (m[3] ? 1.5 : 1), bar: b, t: beat - bar.start, abs: beat
+                    };
+                    if (!item.rest) {
+                        const n = m[1].match(/^([A-G])(#|b)?(\d)$/);
+                        item.midi = toMidi(m[1]);
+                        item.step = LETTERS.indexOf(n[1]) + 7 * Number(n[3]);
+                        item.alter = n[2] === '#' ? 1 : n[2] === 'b' ? -1 : 0;
+                    }
+                    beat += item.beats;
+                    bar.items.push(item);
+                    items.push(item);
+                });
+                bar.beats = beat - bar.start;
+                return bar;
+            });
+            song.totalBeats = beat;
+
+            song.events = [];
+            let tiedFrom = null;
+            items.forEach(function (item) {
+                if (item.rest) return;
+                if (tiedFrom) {
+                    tiedFrom.length += item.beats;
+                    item.event = tiedFrom.index;
+                } else {
+                    const ev = { index: song.events.length, name: item.name, midi: item.midi, start: item.abs, length: item.beats };
+                    song.events.push(ev);
+                    item.event = ev.index;
+                    item.first = true;
+                }
+                tiedFrom = item.tie ? song.events[item.event] : null;
+            });
+            song.items = items;
+        }
+
+        let song = null;            // the chosen song, or null for free play
+        let songMode = 'wait';      // 'wait' for me, or keep the 'beat'
+        let songIndex = 0;          // wait mode: the next note to play
+        let songMessage = '';
+        let results = [];           // beat mode: 'hit' or 'miss' for each note
+        let speed = Number(localStorage.getItem('violinSpeed') || 100);
+        let run = null;             // a song moving by itself: { kind, t0, beatMs }
+
+        function beatMs() {
+            return 60000 / (song.tempo * speed / 100);
+        }
+
+        function chooseSong(id) {
+            stopPlayback();
+            song = SONGS.find(function (s) { return s.id === id; }) || null;
+            if (song) readSong(song);
+            resetSong();
+        }
+
+        function setSongMode(mode) {
+            stopPlayback();
+            songMode = mode;
+            resetSong();
+        }
+
+        function resetSong() {
+            songIndex = 0;
+            songMessage = '';
+            results = [];
+            renderAll();
+        }
+
+        function restartSong() {
+            stopPlayback();
+            resetSong();
+        }
+
+        function setSpeed(value) {
+            speed = Number(value);
+            localStorage.setItem('violinSpeed', speed);
+            renderSongControls();
+        }
+
+        /* called whenever the player starts a note */
+        function checkSongNote(spot) {
+            if (!song) return;
+            if (playingBack === 'beat') {
+                /* the right note, near the time it is due, counts as a hit */
+                const now = performance.now() - run.t0;
+                const ms = run.beatMs;
+                const ev = song.events.find(function (e, i) {
+                    return !results[i] && e.midi === spot.midi &&
+                        now >= e.start * ms - 150 && now <= e.start * ms + Math.max(e.length * ms * 0.8, 250);
+                });
+                if (ev) {
+                    results[ev.index] = 'hit';
+                    renderScore();
+                }
+                return;
+            }
+            if (songMode !== 'wait' || playingBack === 'demo' || songIndex >= song.events.length) return;
+            if (spot.midi === song.events[songIndex].midi) {
+                songIndex++;
+                songMessage = songIndex === song.events.length ? 'done' : '';
+            } else {
+                songMessage = 'oops';
+            }
+            renderSong();
+        }
+
+        /* "Listen first": the violin plays the song while the score follows */
+        function toggleDemo() {
+            if (playingBack === 'demo') {
+                stopPlayback();
+                renderAll();
+                return;
+            }
+            const ms = beatMs();
+            const lead = 300;
+            const events = [];
+            song.events.forEach(function (ev) {
+                const spot = spotForNote(ev.name);
+                events.push({ t: lead + ev.start * ms, type: 'on', spot: spot });
+                events.push({ t: lead + (ev.start + ev.length) * ms - Math.min(60, ms * 0.1), type: 'off', spot: spot });
+            });
+            playEvents(events, 'demo');
+            run = { kind: 'demo', t0: performance.now() + lead, beatMs: ms };
+            if (!following) followScore();
+        }
+
+        /* "Keep the beat": one bar of clicks, then the score moves at the song's speed */
+        function startBeat() {
+            if (playingBack === 'beat') {
+                stopPlayback();
+                renderAll();
+                return;
+            }
+            stopPlayback();
+            results = [];
+            songMessage = '';
+            const ms = beatMs();
+            const count = song.time[0];
+            const lead = 300 + count * ms;
+            playingBack = 'beat';
+            for (let i = 0; i < count; i++) {
+                timers.push(setTimeout(function () { tick(i === 0); }, 300 + i * ms));
+            }
+            timers.push(setTimeout(finishBeat, lead + song.totalBeats * ms + 400));
+            run = { kind: 'beat', t0: performance.now() + lead, beatMs: ms };
+            renderAll();
+            if (!following) followScore();
+        }
+
+        function finishBeat() {
+            timers.forEach(clearTimeout);
+            timers = [];
+            playingBack = null;
+            song.events.forEach(function (e, i) { if (!results[i]) results[i] = 'miss'; });
+            songMessage = 'scored';
+            run = null;
+            renderAll();
+        }
+
+        /* a short click for counting in */
+        function tick(strong) {
+            if (!setUpAudio()) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            osc.frequency.value = strong ? 1800 : 1200;
+            const amp = audioCtx.createGain();
+            amp.gain.setValueAtTime(0.0001, now);
+            amp.gain.exponentialRampToValueAtTime(0.4, now + 0.003);
+            amp.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+            osc.connect(amp);
+            amp.connect(master);
+            osc.start(now);
+            osc.stop(now + 0.08);
+        }
+
+        let following = false;
+
+        /* while the song moves by itself, slide the cursor along the score,
+           turn the page when needed, and mark notes that went by unplayed */
+        function followScore() {
+            if (!run || !song) { following = false; return; }
+            following = true;
+            const beat = (performance.now() - run.t0) / run.beatMs;
+            if (run.kind === 'beat') {
+                let changed = false;
+                song.events.forEach(function (e, i) {
+                    if (!results[i] && beat > e.start + Math.max(e.length * 0.8, 250 / run.beatMs)) {
+                        results[i] = 'miss';
+                        changed = true;
+                    }
+                });
+                if (changed) renderScore();
+            }
+            moveCursor(beat);
+            setTimeout(followScore, 30);
+        }
+
+        /* ---------- drawing the sheet music ---------- */
+        const BARS_PER_LINE = 4;
+        const SCORE_W = 900;
+        const LINE_H = 128;
+        let shownLine = -1;         // the first line drawn
+        let drawnFor = -1;          // the line the music was at when drawn
+        let layout = null;          // where each item was drawn: [{ item, x, line }]
+
+        function lineOfBeat(beat) {
+            const bar = song.bars.find(function (b) { return beat < b.start + b.beats; }) || song.bars[song.bars.length - 1];
+            return Math.floor(bar.index / BARS_PER_LINE);
+        }
+
+        function currentLine() {
+            if (run) return lineOfBeat(Math.max(0, (performance.now() - run.t0) / run.beatMs));
+            if (songMode === 'wait' && songIndex < song.events.length) {
+                return lineOfBeat(song.events[songIndex].start);
+            }
+            return 0;
+        }
+
+        /* the class that colours a note: what has been played, what is next */
+        function eventState(i) {
+            if (songMode === 'beat' || run && run.kind === 'beat') {
+                return results[i] || '';
+            }
+            if (run && run.kind === 'demo') return '';
+            if (i < songIndex) return 'done';
+            if (i === songIndex) return 'current';
+            return '';
+        }
+
+        function renderScore() {
+            const svg = document.getElementById('score');
+            if (!song) { svg.innerHTML = ''; return; }
+            const lines = Math.ceil(song.bars.length / BARS_PER_LINE);
+            drawnFor = currentLine();
+            const first = Math.min(drawnFor, Math.max(0, lines - 2));
+            shownLine = first;
+            const count = Math.min(2, lines - first);
+            svg.setAttribute('viewBox', '0 0 ' + SCORE_W + ' ' + (count * LINE_H + 6));
+            svg.innerHTML = '';
+            layout = [];
+            for (let l = 0; l < count; l++) drawLine(svg, first + l, l * LINE_H);
+            const cursor = svgEl('line', { id: 'score-cursor', x1: 0, x2: 0, y1: 0, y2: 0 }, svg);
+            cursor.style.display = 'none';
+            if (run) placeCursor((performance.now() - run.t0) / run.beatMs);
+            document.getElementById('score-place').textContent = t('Line ', '줄 ') + (first + 1) + ' / ' + lines;
+        }
+
+        function drawLine(svg, lineNo, y0) {
+            const g = svgEl('g', {}, svg);
+            const top = y0 + 26;                        // the top staff line
+            const yOf = function (step) { return top + 40 - (step - 30) * 5; };
+            const bars = song.bars.slice(lineNo * BARS_PER_LINE, (lineNo + 1) * BARS_PER_LINE);
+
+            /* staff lines */
+            for (let i = 0; i < 5; i++) {
+                svgEl('line', { x1: 8, x2: SCORE_W - 6, y1: top + i * 10, y2: top + i * 10, 'class': 'staff' }, g);
+            }
+            svgEl('line', { x1: 8, x2: 8, y1: top, y2: top + 40, 'class': 'staff' }, g);
+
+            /* clef, key signature and (on the first line) time signature */
+            const clef = svgEl('text', { x: 8, y: top + 50, 'class': 'clef' }, g);
+            clef.textContent = '𝄞';
+            const SHARP_STEPS = [38, 35, 39, 36, 33, 37, 34];   // F C G D A E B
+            const FLAT_STEPS = [34, 37, 33, 36, 32, 35, 31];    // B E A D G C F
+            let x = 48;
+            for (let i = 0; i < Math.abs(song.key); i++) {
+                const step = song.key > 0 ? SHARP_STEPS[i] : FLAT_STEPS[i];
+                drawAccidental(g, x, yOf(step), song.key > 0 ? 1 : -1);
+                x += 10;
+            }
+            if (lineNo === 0) {
+                x += 6;
+                [song.time[0], song.time[1]].forEach(function (n, i) {
+                    const num = svgEl('text', { x: x + 6, y: top + 17 + i * 20, 'class': 'time-sig', 'text-anchor': 'middle' }, g);
+                    num.textContent = n;
+                });
+                x += 16;
+            }
+            const barNo = svgEl('text', { x: 10, y: top - 8, 'class': 'bar-no' }, g);
+            barNo.textContent = bars[0].index + 1;
+
+            /* the bars share the rest of the line by how many beats they hold */
+            const startX = x + 10;
+            const lineBeats = bars.reduce(function (sum, b) { return sum + Math.max(b.beats, song.time[0] * 0.6); }, 0);
+            const usable = SCORE_W - 8 - startX;
+            const keyAlter = keyAlterations();
+            let bx = startX;
+            bars.forEach(function (bar) {
+                const w = usable * Math.max(bar.beats, song.time[0] * 0.6) / lineBeats;
+                const inner = w - 26;
+                const seen = Object.assign({}, keyAlter);     // accidentals last until the bar line
+                const groups = {};
+                bar.items.forEach(function (item) {
+                    const ix = bx + 14 + inner * item.t / bar.beats;
+                    layout.push({ item: item, x: ix, line: lineNo, top: top });
+                    if (item.rest) { drawRest(g, ix, top, item); return; }
+
+                    const y = yOf(item.step);
+                    const state = item.event !== undefined ? eventState(item.event) : '';
+                    const ng = svgEl('g', { 'class': 'note ' + state }, g);
+
+                    /* ledger lines */
+                    for (let s = 28; s >= item.step; s -= 2) {
+                        svgEl('line', { x1: ix - 10, x2: ix + 10, y1: yOf(s), y2: yOf(s), 'class': 'staff' }, ng);
+                    }
+                    for (let s = 40; s <= item.step; s += 2) {
+                        svgEl('line', { x1: ix - 10, x2: ix + 10, y1: yOf(s), y2: yOf(s), 'class': 'staff' }, ng);
+                    }
+
+                    /* a sharp, flat or natural when the note is not what the key (or bar) says */
+                    const letter = item.name[0] + item.step;
+                    const expected = seen[letter] !== undefined ? seen[letter] : (keyAlter[item.name[0]] || 0);
+                    if (item.alter !== expected) {
+                        drawAccidental(ng, ix - 15, y, item.alter);
+                        seen[letter] = item.alter;
+                    }
+
+                    const open = item.base >= 2;
+                    const head = svgEl('ellipse', {
+                        cx: ix, cy: y, rx: item.base === 4 ? 7 : 6.2, ry: 4.4,
+                        transform: 'rotate(-20 ' + ix + ' ' + y + ')',
+                        'class': 'head' + (open ? ' open' : '')
+                    }, ng);
+                    head.setAttribute('stroke-width', open ? 2 : 1);
+                    if (item.dotted) {
+                        svgEl('circle', { cx: ix + 11, cy: (item.step - 30) % 2 === 0 ? y - 3 : y, r: 1.8, 'class': 'ink' }, ng);
+                    }
+
+                    /* stems: eighths and sixteenths in the same beat are beamed together */
+                    if (item.base < 4) {
+                        if (item.base <= 0.5) {
+                            const key = Math.floor(item.t + 1e-6);
+                            (groups[key] = groups[key] || []).push({ item: item, x: ix, y: y });
+                        } else {
+                            const up = item.step < 34;
+                            svgEl('line', {
+                                x1: up ? ix + 5.6 : ix - 5.6, x2: up ? ix + 5.6 : ix - 5.6,
+                                y1: y, y2: up ? y - 32 : y + 32, 'class': 'stem'
+                            }, ng);
+                        }
+                    }
+
+                    /* the note's name underneath, once for tied notes */
+                    if (item.first) {
+                        const label = svgEl('text', { x: ix, y: top + 80, 'class': 'note-name ' + state, 'text-anchor': 'middle' }, g);
+                        label.textContent = noteName(item.name);
+                    }
+                });
+                Object.keys(groups).forEach(function (k) { drawBeamGroup(g, groups[k]); });
+
+                bx += w;
+                const last = bar.index === song.bars.length - 1;
+                svgEl('line', { x1: bx, x2: bx, y1: top, y2: top + 40, 'class': last ? 'bar-thin' : 'staff' }, g);
+                if (last) svgEl('rect', { x: bx + 3, y: top, width: 4, height: 40, 'class': 'ink' }, g);
+            });
+
+            /* ties: a curve from each tied note to the next one */
+            layout.forEach(function (spot, i) {
+                if (spot.line !== lineNo || !spot.item.tie) return;
+                const next = layout[i + 1];
+                const y = yOf(spot.item.step);
+                const up = spot.item.step >= 34;
+                const x2 = next && next.line === lineNo ? next.x - 7 : SCORE_W - 10;
+                const dy = up ? -9 : 9;
+                const yy = y + (up ? -6 : 6);
+                svgEl('path', {
+                    d: 'M' + (spot.x + 7) + ' ' + yy + ' Q' + ((spot.x + x2) / 2) + ' ' + (yy + dy * 2) + ' ' + x2 + ' ' + yy,
+                    'class': 'tie'
+                }, g);
+            });
+        }
+
+        /* which letters the key signature makes sharp (+1) or flat (-1) */
+        function keyAlterations() {
+            const sharps = 'FCGDAEB', flats = 'BEADGCF';
+            const out = {};
+            for (let i = 0; i < Math.abs(song.key); i++) {
+                if (song.key > 0) out[sharps[i]] = 1; else out[flats[i]] = -1;
+            }
+            return out;
+        }
+
+        function drawAccidental(g, x, y, alter) {
+            let d;
+            if (alter === 1) {          // sharp
+                d = 'M' + (x - 2) + ' ' + (y - 9) + ' L' + (x - 2) + ' ' + (y + 10) +
+                    ' M' + (x + 2) + ' ' + (y - 10) + ' L' + (x + 2) + ' ' + (y + 9) +
+                    ' M' + (x - 5) + ' ' + (y - 2) + ' L' + (x + 5) + ' ' + (y - 4.5) +
+                    ' M' + (x - 5) + ' ' + (y + 4.5) + ' L' + (x + 5) + ' ' + (y + 2);
+            } else if (alter === -1) {  // flat
+                d = 'M' + (x - 3) + ' ' + (y - 13) + ' L' + (x - 3) + ' ' + (y + 4) +
+                    ' C' + (x + 6) + ' ' + (y - 2) + ' ' + (x + 4) + ' ' + (y - 7) + ' ' + (x - 3) + ' ' + (y - 2);
+            } else {                    // natural
+                d = 'M' + (x - 2.5) + ' ' + (y - 10) + ' L' + (x - 2.5) + ' ' + (y + 4) +
+                    ' M' + (x + 2.5) + ' ' + (y - 4) + ' L' + (x + 2.5) + ' ' + (y + 10) +
+                    ' M' + (x - 2.5) + ' ' + (y - 1) + ' L' + (x + 2.5) + ' ' + (y - 3) +
+                    ' M' + (x - 2.5) + ' ' + (y + 4) + ' L' + (x + 2.5) + ' ' + (y + 2);
+            }
+            svgEl('path', { d: d, 'class': 'accidental' }, g);
+        }
+
+        function drawRest(g, x, top, item) {
+            if (item.base >= 4) {
+                svgEl('rect', { x: x - 6, y: top + 10, width: 12, height: 5, 'class': 'ink' }, g);
+            } else if (item.base >= 2) {
+                svgEl('rect', { x: x - 6, y: top + 15, width: 12, height: 5, 'class': 'ink' }, g);
+            } else {
+                svgEl('path', {
+                    d: 'M' + (x - 2) + ' ' + (top + 7) + ' l6 8 l-6 6 l6 7 c-6 -3 -8 2 -3 7',
+                    'class': 'rest'
+                }, g);
+            }
+        }
+
+        function drawBeamGroup(g, notes) {
+            const avg = notes.reduce(function (s, n) { return s + n.item.step; }, 0) / notes.length;
+            const up = avg < 34;
+            const end = up
+                ? Math.min.apply(null, notes.map(function (n) { return n.y; })) - 30
+                : Math.max.apply(null, notes.map(function (n) { return n.y; })) + 30;
+            const sx = function (n) { return up ? n.x + 5.6 : n.x - 5.6; };
+            notes.forEach(function (n) {
+                svgEl('line', { x1: sx(n), x2: sx(n), y1: n.y, y2: end, 'class': 'stem' }, g);
+            });
+            if (notes.length === 1) {
+                /* a lone eighth gets a little flag */
+                const n = notes[0];
+                const f = up ? 1 : -1;
+                svgEl('path', {
+                    d: 'M' + sx(n) + ' ' + end + ' q2 ' + (8 * f) + ' 8 ' + (12 * f) + ' q2 ' + (4 * f) + ' -1 ' + (10 * f),
+                    'class': 'tie'
+                }, g);
+                return;
+            }
+            svgEl('line', { x1: sx(notes[0]), x2: sx(notes[notes.length - 1]), y1: end, y2: end, 'class': 'beam' }, g);
+            /* sixteenths get a short second beam */
+            notes.forEach(function (n, i) {
+                if (n.item.base !== 0.25) return;
+                const y = end + (up ? 6 : -6);
+                const toward = i > 0 ? -9 : 9;
+                svgEl('line', { x1: sx(n), x2: sx(n) + toward, y1: y, y2: y, 'class': 'beam' }, g);
+            });
+        }
+
+        /* the moving line that shows where the music is */
+        function moveCursor(beat) {
+            if (!layout || !song) return;
+            if (beat >= 0 && lineOfBeat(beat) !== drawnFor) renderScore();
+            placeCursor(beat);
+        }
+
+        function placeCursor(beat) {
+            const cursor = document.getElementById('score-cursor');
+            if (!cursor) return;
+            let at = null;
+            for (let i = 0; i < layout.length; i++) {
+                const it = layout[i].item;
+                if (beat >= it.abs && beat < it.abs + it.beats) { at = i; break; }
+            }
+            if (beat < 0 || at === null) { cursor.style.display = 'none'; return; }
+            const here = layout[at];
+            const next = layout[at + 1];
+            let x = here.x;
+            if (next && next.line === here.line) {
+                x += (next.x - here.x) * (beat - here.item.abs) / here.item.beats;
+            }
+            cursor.setAttribute('x1', x - 8);
+            cursor.setAttribute('x2', x - 8);
+            cursor.setAttribute('y1', here.top - 14);
+            cursor.setAttribute('y2', here.top + 54);
+            cursor.style.display = '';
+        }
+
+        function renderSongControls() {
+            document.getElementById('speed').value = speed;
+            document.getElementById('speed-number').textContent = speed + '%';
+            if (song) {
+                document.getElementById('bpm').textContent =
+                    '♩ = ' + Math.round(song.tempo * speed / 100);
+            }
+        }
+
+        function renderSong() {
+            /* the song buttons */
+            const list = document.getElementById('song-list');
+            list.innerHTML = '';
+            SONGS.forEach(function (s) {
+                const btn = document.createElement('button');
+                btn.className = 'song-btn' + (song === s ? ' active' : '') + (s.credit ? ' wide' : '');
+                btn.innerHTML = (s.credit ? '🎄 ' : '') + s.title[currentLang];
+                btn.onclick = function () { chooseSong(s.id); };
+                list.appendChild(btn);
+            });
+
+            document.getElementById('song-area').classList.toggle('hidden', !song);
+            document.getElementById('song-pick-hint').classList.toggle('hidden', !!song);
+            document.getElementById('song-pick-hint').textContent =
+                t('Pick a song to see its sheet music.', '노래를 고르면 악보가 나와요.');
+
+            SPOTS.forEach(function (spot) { spot.el.classList.remove('target'); });
+            if (!song) return;
+
+            document.getElementById('tab-wait').classList.toggle('active', songMode === 'wait');
+            document.getElementById('tab-beat').classList.toggle('active', songMode === 'beat');
+            document.getElementById('score-credit').textContent = song.credit ? song.credit : '';
+            renderScore();
+            renderSongControls();
+
+            /* in wait mode, the next note also glows on the violin */
+            const finished = songIndex >= song.events.length;
+            if (songMode === 'wait' && !finished && playingBack !== 'demo') {
+                spotForNote(song.events[songIndex].name).el.classList.add('target');
+            }
+
+            let status;
+            if (playingBack === 'demo') {
+                status = t('🎧 Listen, and follow the notes on the music.', '🎧 들으면서 악보의 음을 따라가 보세요.');
+            } else if (songMode === 'beat') {
+                if (playingBack === 'beat') {
+                    status = t('Play each note as the line reaches it!', '선이 음에 닿을 때 연주하세요!');
+                } else if (songMessage === 'scored') {
+                    const hits = results.filter(function (r) { return r === 'hit'; }).length;
+                    const total = song.events.length;
+                    const cheer = hits === total ? t(' Perfect! 🌟', ' 완벽해요! 🌟')
+                        : hits >= total * 0.7 ? t(' Great job! 🎉', ' 잘했어요! 🎉') : t(' Keep practising! 💪', ' 계속 연습해 봐요! 💪');
+                    status = currentLang === 'en'
+                        ? 'You played ' + hits + ' of ' + total + ' notes in time.' + cheer
+                        : total + '개 중 ' + hits + '개를 박자에 맞게 연주했어요.' + cheer;
+                } else {
+                    status = t('Press Start. After one bar of clicks, play along with the moving line.',
+                               '시작을 누르세요. 한 마디 동안 박자 소리가 난 뒤, 움직이는 선에 맞춰 연주해요.');
+                }
+            } else if (finished) {
+                status = t('🎉 You played the whole song! Bravo!', '🎉 노래를 끝까지 연주했어요! 브라보!');
+            } else if (songMessage === 'oops') {
+                status = t('Almost! Try the glowing spot.', '아까워요! 빛나는 점을 눌러 보세요.');
+            } else {
+                const n = song.events[songIndex].name;
+                const spot = spotForNote(n);
+                status = currentLang === 'en'
+                    ? 'Note ' + (songIndex + 1) + ' of ' + song.events.length + ': ' + noteName(n) +
+                      ' (key ' + spot.key + ')'
+                    : song.events.length + '개 중 ' + (songIndex + 1) + '번째 음: ' + noteName(n) +
+                      ' (' + spot.key + ' 키)';
+            }
+            document.getElementById('song-status').textContent = status;
+
+            document.getElementById('listen-btn').innerHTML = playingBack === 'demo'
+                ? '<i class="bi bi-stop-fill"></i> ' + t('Stop', '멈추기')
+                : '<i class="bi bi-headphones"></i> ' + t('Listen first', '먼저 들어 보기');
+            const startBtn = document.getElementById('beat-btn');
+            startBtn.classList.toggle('hidden', songMode !== 'beat');
+            startBtn.innerHTML = playingBack === 'beat'
+                ? '<i class="bi bi-stop-fill"></i> ' + t('Stop', '멈추기')
+                : '<i class="bi bi-play-fill"></i> ' + t('Start', '시작');
+            document.getElementById('restart-btn').classList.toggle('hidden', songMode !== 'wait');
+            document.getElementById('restart-btn').innerHTML =
+                '<i class="bi bi-arrow-counterclockwise"></i> ' + t('Start over', '처음부터');
+            document.getElementById('free-btn').innerHTML =
+                '<i class="bi bi-x-lg"></i> ' + t('Free play', '자유 연주');
+        }
+
+        /* ---------- record and play back ---------- */
+        const MAX_RECORDING_MS = 2 * 60 * 1000;
+        let recording = false;
+        let recordStart = 0;
+        let recorded = [];          // [{ t, type, spot }]
+        let recordedLength = 0;
+        let recordTimer = null;
+        let clock = null;           // redraws the time while recording or playing back
+        let replayStart = 0;
+
+        function recordEvent(type, spot, style) {
+            if (!recording) return;
+            recorded.push({ t: performance.now() - recordStart, type: type, spot: spot, style: style });
+        }
+
+        function toggleRecording() {
+            if (recording) {
+                stopRecording();
+                return;
+            }
+            stopPlayback();
+            stopEverything();
+            recording = true;
+            recorded = [];
+            recordStart = performance.now();
+            recordTimer = setTimeout(stopRecording, MAX_RECORDING_MS);
+            startClock();
+            renderAll();
+        }
+
+        function stopRecording() {
+            if (!recording) return;
+            /* let go of anything still held, so the recording ends cleanly */
+            voices.forEach(function (voice) {
+                if (voice && !voice.pluck) recordEvent('off', voice.spot);
+            });
+            recording = false;
+            recordedLength = performance.now() - recordStart;
+            clearTimeout(recordTimer);
+            stopEverything();
+            stopClock();
+            renderAll();
+        }
+
+        function toggleReplay() {
+            if (playingBack === 'replay') {
+                stopPlayback();
+                stopClock();
+                renderAll();
+                return;
+            }
+            if (!recorded.length) return;
+            replayStart = performance.now();
+            startClock();
+            playEvents(recorded.concat([{ t: recordedLength, type: 'off', spot: recorded[0].spot }]), 'replay', stopClock);
+        }
+
+        function clearRecording() {
+            if (playingBack === 'replay') stopPlayback();
+            recorded = [];
+            recordedLength = 0;
+            stopClock();
+            renderAll();
+        }
+
+        function startClock() {
+            stopClock();
+            clock = setInterval(renderRecorder, 250);
+        }
+
+        function stopClock() {
+            clearInterval(clock);
+            clock = null;
+        }
+
+        function seconds(ms) {
+            const s = Math.floor(ms / 1000);
+            return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+
+        function renderRecorder() {
+            const notes = recorded.filter(function (ev) { return ev.type === 'on'; }).length;
+            let status;
+            if (recording) {
+                status = t('● Recording… ', '● 녹음 중… ') + seconds(performance.now() - recordStart);
+            } else if (playingBack === 'replay') {
+                status = t('▶ Playing… ', '▶ 재생 중… ') +
+                    seconds(performance.now() - replayStart) + ' / ' + seconds(recordedLength);
+            } else if (notes) {
+                status = currentLang === 'en'
+                    ? 'Your recording: ' + notes + (notes === 1 ? ' note, ' : ' notes, ') + seconds(recordedLength)
+                    : '내 녹음: 음 ' + notes + '개, ' + seconds(recordedLength);
+            } else {
+                status = t('Press Record, play something, then press Stop.',
+                           '녹음을 누르고 연주한 다음, 멈추기를 누르세요.');
+            }
+            document.getElementById('rec-status').textContent = status;
+
+            const rec = document.getElementById('rec-btn');
+            rec.classList.toggle('on', recording);
+            rec.innerHTML = recording
+                ? '<i class="bi bi-stop-fill"></i> ' + t('Stop', '멈추기')
+                : '<i class="bi bi-record-fill"></i> ' + t('Record', '녹음');
+
+            const play = document.getElementById('play-rec-btn');
+            play.disabled = recording || !notes;
+            play.innerHTML = playingBack === 'replay'
+                ? '<i class="bi bi-stop-fill"></i> ' + t('Stop', '멈추기')
+                : '<i class="bi bi-play-fill"></i> ' + t('Play', '재생');
+
+            const clear = document.getElementById('clear-btn');
+            clear.disabled = recording || !notes;
+            clear.innerHTML = '<i class="bi bi-trash-fill"></i> ' + t('Delete', '지우기');
+        }
+
+        /* ---------- everything on screen ---------- */
+        function renderAll() {
+            renderNow();
+            renderSong();
+            renderRecorder();
+            document.getElementById('keyboard-hint').textContent = t(
+                '⌨️ Keys 1–8 play the E string, Q–I the A string, A–K the D string and Z–, (comma) the G string. Small dark spots are sharps and flats.',
+                '⌨️ 1–8 키는 E현, Q–I는 A현, A–K는 D현, Z–,(쉼표)는 G현이에요. 작고 어두운 점은 샵(♯)과 플랫(♭)이에요.');
+            renderVolume();
+        }
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent =
+                currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+
+            renderAll();
+        }
+
+        /* a clicked button keeps focus, and Space or Enter would click it again */
+        document.addEventListener('click', function (e) {
+            const button = e.target.closest('button');
+            if (button) button.blur();
+        });
+
+        /* ---------- start up ---------- */
+        buildViolin();
+        renderAll();
+    </script>
+
+</body>
+</html>
