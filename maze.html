@@ -112,8 +112,8 @@
             color: #3d5a2f;
             border: 3px solid #dcefd2;
             border-radius: 18px;
-            padding: 10px 14px 12px;
-            width: 140px;
+            padding: 8px 6px 10px;
+            width: 108px;
         }
 
         .char-card:hover {
@@ -136,9 +136,82 @@
         }
 
         .char-item {
-            font-size: 12px;
+            font-size: 11px;
             color: #7a8f6a;
             margin-top: 2px;
+        }
+
+        /* skin and hair for the girl and boy */
+        #look {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            background-color: #f3fbee;
+            border-radius: 16px;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .look-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .swatch {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border-radius: 50%;
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 0 2px #d9e0d2;
+        }
+
+        .swatch.chosen {
+            box-shadow: 0 0 0 3px #3f8f3a;
+        }
+
+        /* playing alone, or racing Robo */
+        #race-choice {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .race-btn {
+            background-color: #ffffff;
+            color: #3d5a2f;
+            border: 3px solid #dcefd2;
+            border-radius: 16px;
+            padding: 10px 16px;
+            font-weight: 700;
+            max-width: 260px;
+        }
+
+        .race-btn small {
+            display: block;
+            font-weight: 400;
+            font-size: 12px;
+            color: #7a8f6a;
+            margin-top: 3px;
+        }
+
+        .race-btn:hover {
+            background-color: #f3fbee;
+        }
+
+        .race-btn.chosen {
+            border-color: #3f8f3a;
+            background-color: #eaf7e3;
+        }
+
+        #rival-chip {
+            border-color: #f0b27a;
+            color: #b4531f;
         }
 
         #levels {
@@ -544,9 +617,14 @@
         <div class="panel">
             <h2 data-en="1. Choose your friend" data-ko="1. 친구를 고르세요">1. Choose your friend</h2>
             <div id="characters"></div>
+            <div id="look" class="hidden"></div>
         </div>
         <div class="panel">
-            <h2 data-en="2. Choose a level" data-ko="2. 레벨을 고르세요">2. Choose a level</h2>
+            <h2 data-en="2. Play alone or race Robo?" data-ko="2. 혼자 할까요, 로보와 시합할까요?">2. Play alone or race Robo?</h2>
+            <div id="race-choice"></div>
+        </div>
+        <div class="panel">
+            <h2 data-en="3. Choose a level" data-ko="3. 레벨을 고르세요">3. Choose a level</h2>
             <div id="garden-tabs"></div>
             <p id="garden-note" class="hidden"></p>
             <div id="levels"></div>
@@ -560,6 +638,7 @@
             <div class="hud-group">
                 <span class="chip" id="level-chip"></span>
                 <span class="chip" id="items-chip"></span>
+                <span class="chip hidden" id="rival-chip"></span>
                 <span class="chip hidden" id="keys-chip"></span>
                 <span class="chip hidden" id="timer-chip"></span>
             </div>
@@ -1447,7 +1526,60 @@
             cat: {
                 name: { en: 'Cat', ko: '고양이' },
                 item: { en: 'fish', ko: '물고기' }, items: { en: 'fish', ko: '물고기' }, emoji: '🐟'
+            },
+            dog: {
+                name: { en: 'Dog', ko: '강아지' },
+                item: { en: 'bone', ko: '뼈다귀' }, items: { en: 'bones', ko: '뼈다귀' }, emoji: '🦴'
+            },
+            bear: {
+                name: { en: 'Bear', ko: '곰' },
+                item: { en: 'honey pot', ko: '꿀단지' }, items: { en: 'honey pots', ko: '꿀단지' }, emoji: '🍯'
+            },
+            monkey: {
+                name: { en: 'Monkey', ko: '원숭이' },
+                item: { en: 'banana', ko: '바나나' }, items: { en: 'bananas', ko: '바나나' }, emoji: '🍌'
+            },
+            fox: {
+                name: { en: 'Fox', ko: '여우' },
+                item: { en: 'bunch of grapes', ko: '포도' }, items: { en: 'bunches of grapes', ko: '포도송이' }, emoji: '🍇'
+            },
+            panda: {
+                name: { en: 'Panda', ko: '판다' },
+                item: { en: 'bamboo shoot', ko: '대나무' }, items: { en: 'bamboo shoots', ko: '대나무' }, emoji: '🎋'
+            },
+            unicorn: {
+                name: { en: 'Unicorn', ko: '유니콘' },
+                item: { en: 'rainbow star', ko: '무지개 별' }, items: { en: 'rainbow stars', ko: '무지개 별' }, emoji: '🌟'
+            },
+            frog: {
+                name: { en: 'Frog', ko: '개구리' },
+                item: { en: 'water lily', ko: '연꽃' }, items: { en: 'water lilies', ko: '연꽃' }, emoji: '🪷'
+            },
+            girl: {
+                name: { en: 'Girl', ko: '여자아이' }, person: true,
+                item: { en: 'flower', ko: '꽃' }, items: { en: 'flowers', ko: '꽃' }, emoji: '🌸'
+            },
+            boy: {
+                name: { en: 'Boy', ko: '남자아이' }, person: true,
+                item: { en: 'cookie', ko: '쿠키' }, items: { en: 'cookies', ko: '쿠키' }, emoji: '🍪'
+            },
+            robot: {
+                name: { en: 'Robot', ko: '로봇' },
+                item: { en: 'battery', ko: '배터리' }, items: { en: 'batteries', ko: '배터리' }, emoji: '🔋'
             }
+        };
+
+        /* the girl's and boy's look: a skin tone and a hair colour */
+        const SKINS = ['#fbe0cc', '#f1c39c', '#d39a6c', '#a8704a', '#6e4429'];
+        const HAIRS = ['#2a2326', '#6b4226', '#e2b54c', '#b8452a', '#f29ac0'];
+        let look = JSON.parse(localStorage.getItem('mazeLook') || '{}');
+        if (!(look.skin >= 0 && look.skin < SKINS.length)) look.skin = 1;
+        if (!(look.hair >= 0 && look.hair < HAIRS.length)) look.hair = 1;
+
+        /* the robot's colours: yours, and Robo the racer's */
+        const ROBOT_COLOURS = {
+            mine: { body: '#a9c3d9', dark: '#6f8ca6', light: '#6fe3ff' },
+            rival: { body: '#f0a060', dark: '#c0682e', light: '#fff27a' }
         };
         const KEY_COLOURS = {
             a: { fill: '#f2c14e', line: '#a87c1c', name: { en: 'gold', ko: '금색' } },
@@ -1462,6 +1594,7 @@
         if (!CHARACTERS[character]) character = 'pony';
         let bestStars = JSON.parse(localStorage.getItem('mazeStars') || '[]');
         let soundOn = localStorage.getItem('mazeSound') !== 'off';
+        let racing = localStorage.getItem('mazeRival') === 'on';     // race Robo, the computer player
 
         /* ---------- drawing ---------- */
         /* everything is drawn with simple shapes, centred on (x, y), s = one tile */
@@ -1597,6 +1730,342 @@
                 circle(ctx, x - s * 0.14, y - s * 0.03, s * 0.03, '#2a2326');
             }
         };
+
+        /* a rounded rectangle path */
+        function roundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function smile(ctx, x, y, s, colour) {
+            ctx.strokeStyle = colour || '#5a3418';
+            ctx.lineWidth = Math.max(1, s * 0.025);
+            ctx.beginPath();
+            ctx.arc(x, y, s * 0.07, 0.2 * Math.PI, 0.8 * Math.PI);
+            ctx.stroke();
+        }
+
+        function drawRobot(ctx, x, y, s, c) {
+            /* antenna */
+            ctx.strokeStyle = c.dark;
+            ctx.lineWidth = Math.max(1, s * 0.035);
+            ctx.beginPath();
+            ctx.moveTo(x, y - s * 0.28); ctx.lineTo(x, y - s * 0.4);
+            ctx.stroke();
+            circle(ctx, x, y - s * 0.42, s * 0.05, c.light);
+            /* ears and head */
+            ctx.fillStyle = c.dark;
+            ctx.fillRect(x - s * 0.36, y - s * 0.08, s * 0.08, s * 0.18);
+            ctx.fillRect(x + s * 0.28, y - s * 0.08, s * 0.08, s * 0.18);
+            ctx.fillStyle = c.body;
+            roundRect(ctx, x - s * 0.3, y - s * 0.3, s * 0.6, s * 0.56, s * 0.12);
+            ctx.fill();
+            /* the screen face */
+            ctx.fillStyle = '#2a3a4a';
+            roundRect(ctx, x - s * 0.22, y - s * 0.2, s * 0.44, s * 0.3, s * 0.07);
+            ctx.fill();
+            circle(ctx, x - s * 0.1, y - s * 0.07, s * 0.05, c.light);
+            circle(ctx, x + s * 0.1, y - s * 0.07, s * 0.05, c.light);
+            smile(ctx, x, y - s * 0.02, s * 0.9, c.light);
+            /* buttons */
+            circle(ctx, x - s * 0.1, y + s * 0.18, s * 0.03, '#e2504a');
+            circle(ctx, x, y + s * 0.18, s * 0.03, '#f2c14e');
+            circle(ctx, x + s * 0.1, y + s * 0.18, s * 0.03, '#4fa646');
+        }
+
+        /* a person: the girl has long hair and a bow, the boy short hair */
+        function drawPerson(ctx, x, y, s, girl) {
+            const skin = SKINS[look.skin], hair = HAIRS[look.hair];
+            if (girl) {
+                ellipse(ctx, x, y + s * 0.02, s * 0.33, s * 0.36, 0, hair);          // long hair behind
+                ellipse(ctx, x - s * 0.3, y + s * 0.18, s * 0.08, s * 0.14, 0.2, hair);
+                ellipse(ctx, x + s * 0.3, y + s * 0.18, s * 0.08, s * 0.14, -0.2, hair);
+            }
+            circle(ctx, x - s * 0.27, y + s * 0.02, s * 0.06, skin);                    // ears
+            circle(ctx, x + s * 0.27, y + s * 0.02, s * 0.06, skin);
+            ellipse(ctx, x, y + s * 0.03, s * 0.26, s * 0.27, 0, skin);
+            /* hair on top */
+            ctx.fillStyle = hair;
+            ctx.beginPath();
+            ctx.ellipse(x, y - s * 0.1, s * 0.28, s * 0.2, 0, Math.PI, 0);
+            ctx.fill();
+            if (girl) {
+                ellipse(ctx, x - s * 0.12, y - s * 0.1, s * 0.14, s * 0.07, 0.4, hair);
+                /* a bow */
+                ctx.fillStyle = '#f2879f';
+                ctx.beginPath();
+                ctx.moveTo(x + s * 0.16, y - s * 0.24);
+                ctx.lineTo(x + s * 0.04, y - s * 0.32); ctx.lineTo(x + s * 0.06, y - s * 0.16);
+                ctx.moveTo(x + s * 0.16, y - s * 0.24);
+                ctx.lineTo(x + s * 0.3, y - s * 0.3); ctx.lineTo(x + s * 0.27, y - s * 0.14);
+                ctx.fill();
+                circle(ctx, x + s * 0.16, y - s * 0.23, s * 0.035, '#d96d85');
+            } else {
+                ellipse(ctx, x + s * 0.08, y - s * 0.12, s * 0.16, s * 0.06, -0.3, hair);
+                ellipse(ctx, x - s * 0.1, y - s * 0.24, s * 0.06, s * 0.08, -0.6, hair);   // a little tuft
+            }
+            eyes(ctx, x, y + s * 0.02, s, s * 0.1);
+            circle(ctx, x - s * 0.16, y + s * 0.12, s * 0.04, 'rgba(242, 135, 159, 0.5)');
+            circle(ctx, x + s * 0.16, y + s * 0.12, s * 0.04, 'rgba(242, 135, 159, 0.5)');
+            smile(ctx, x, y + s * 0.09, s, '#8a3a3a');
+        }
+
+        Object.assign(DRAW_CHARACTER, {
+            dog: function (ctx, x, y, s) {
+                ellipse(ctx, x - s * 0.27, y - s * 0.02, s * 0.1, s * 0.2, 0.3, '#8a5a32');    // floppy ears
+                ellipse(ctx, x + s * 0.27, y - s * 0.02, s * 0.1, s * 0.2, -0.3, '#8a5a32');
+                ellipse(ctx, x, y, s * 0.27, s * 0.3, 0, '#d9a066');
+                ellipse(ctx, x + s * 0.1, y - s * 0.12, s * 0.1, s * 0.09, 0, '#f3e1c6');     // a patch
+                ellipse(ctx, x, y + s * 0.13, s * 0.15, s * 0.11, 0, '#f3e1c6');
+                eyes(ctx, x, y - s * 0.06, s, s * 0.1);
+                ellipse(ctx, x, y + s * 0.07, s * 0.06, s * 0.04, 0, '#2a2326');
+                ellipse(ctx, x + s * 0.02, y + s * 0.2, s * 0.04, s * 0.05, 0, '#f2879f');    // tongue
+            },
+            bear: function (ctx, x, y, s) {
+                circle(ctx, x - s * 0.22, y - s * 0.24, s * 0.1, '#8a5a32');
+                circle(ctx, x + s * 0.22, y - s * 0.24, s * 0.1, '#8a5a32');
+                circle(ctx, x - s * 0.22, y - s * 0.24, s * 0.05, '#d9a066');
+                circle(ctx, x + s * 0.22, y - s * 0.24, s * 0.05, '#d9a066');
+                ellipse(ctx, x, y, s * 0.3, s * 0.29, 0, '#9c6a3c');
+                ellipse(ctx, x, y + s * 0.11, s * 0.14, s * 0.1, 0, '#e3bf8f');
+                eyes(ctx, x, y - s * 0.05, s, s * 0.11);
+                ellipse(ctx, x, y + s * 0.07, s * 0.05, s * 0.035, 0, '#3a2516');
+                smile(ctx, x, y + s * 0.1, s * 0.8);
+            },
+            monkey: function (ctx, x, y, s) {
+                circle(ctx, x - s * 0.3, y, s * 0.1, '#8a5a32');
+                circle(ctx, x + s * 0.3, y, s * 0.1, '#8a5a32');
+                circle(ctx, x - s * 0.3, y, s * 0.055, '#f0c9a0');
+                circle(ctx, x + s * 0.3, y, s * 0.055, '#f0c9a0');
+                ellipse(ctx, x, y, s * 0.27, s * 0.29, 0, '#8a5a32');
+                ellipse(ctx, x - s * 0.08, y - s * 0.04, s * 0.11, s * 0.12, 0, '#f0c9a0');   // heart-shaped face
+                ellipse(ctx, x + s * 0.08, y - s * 0.04, s * 0.11, s * 0.12, 0, '#f0c9a0');
+                ellipse(ctx, x, y + s * 0.1, s * 0.17, s * 0.12, 0, '#f0c9a0');
+                eyes(ctx, x, y - s * 0.04, s, s * 0.08);
+                circle(ctx, x - s * 0.025, y + s * 0.06, s * 0.015, '#5a3418');
+                circle(ctx, x + s * 0.025, y + s * 0.06, s * 0.015, '#5a3418');
+                smile(ctx, x, y + s * 0.08, s);
+            },
+            fox: function (ctx, x, y, s) {
+                ctx.fillStyle = '#e07b2a';
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.3, y - s * 0.04); ctx.lineTo(x - s * 0.24, y - s * 0.38); ctx.lineTo(x - s * 0.04, y - s * 0.2);
+                ctx.moveTo(x + s * 0.3, y - s * 0.04); ctx.lineTo(x + s * 0.24, y - s * 0.38); ctx.lineTo(x + s * 0.04, y - s * 0.2);
+                ctx.fill();
+                ctx.fillStyle = '#3a2516';
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.25, y - s * 0.3); ctx.lineTo(x - s * 0.24, y - s * 0.38); ctx.lineTo(x - s * 0.17, y - s * 0.31);
+                ctx.moveTo(x + s * 0.25, y - s * 0.3); ctx.lineTo(x + s * 0.24, y - s * 0.38); ctx.lineTo(x + s * 0.17, y - s * 0.31);
+                ctx.fill();
+                ellipse(ctx, x, y, s * 0.31, s * 0.26, 0, '#e07b2a');
+                ctx.fillStyle = '#fff6ec';                                                       // white cheeks
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.31, y + s * 0.02);
+                ctx.quadraticCurveTo(x - s * 0.15, y + s * 0.02, x, y + s * 0.26);
+                ctx.quadraticCurveTo(x + s * 0.15, y + s * 0.02, x + s * 0.31, y + s * 0.02);
+                ctx.quadraticCurveTo(x, y + s * 0.36, x - s * 0.31, y + s * 0.02);
+                ctx.fill();
+                eyes(ctx, x, y - s * 0.05, s, s * 0.11);
+                ellipse(ctx, x, y + s * 0.12, s * 0.05, s * 0.035, 0, '#2a2326');
+            },
+            panda: function (ctx, x, y, s) {
+                circle(ctx, x - s * 0.22, y - s * 0.24, s * 0.1, '#2a2326');
+                circle(ctx, x + s * 0.22, y - s * 0.24, s * 0.1, '#2a2326');
+                ellipse(ctx, x, y, s * 0.31, s * 0.29, 0, '#ffffff');
+                ellipse(ctx, x - s * 0.11, y - s * 0.03, s * 0.08, s * 0.1, 0.5, '#2a2326');    // eye patches
+                ellipse(ctx, x + s * 0.11, y - s * 0.03, s * 0.08, s * 0.1, -0.5, '#2a2326');
+                circle(ctx, x - s * 0.1, y - s * 0.04, s * 0.04, '#ffffff');
+                circle(ctx, x + s * 0.1, y - s * 0.04, s * 0.04, '#ffffff');
+                circle(ctx, x - s * 0.095, y - s * 0.035, s * 0.022, '#2a2326');
+                circle(ctx, x + s * 0.105, y - s * 0.035, s * 0.022, '#2a2326');
+                ellipse(ctx, x, y + s * 0.1, s * 0.05, s * 0.035, 0, '#2a2326');
+                smile(ctx, x, y + s * 0.12, s * 0.7, '#2a2326');
+                circle(ctx, x - s * 0.19, y + s * 0.1, s * 0.035, 'rgba(242, 135, 159, 0.5)');
+                circle(ctx, x + s * 0.19, y + s * 0.1, s * 0.035, 'rgba(242, 135, 159, 0.5)');
+            },
+            unicorn: function (ctx, x, y, s) {
+                /* the rainbow mane */
+                ['#f2879f', '#ffb85c', '#ffe27a', '#8fd18a', '#7cc3ea', '#b6a6d9'].forEach(function (c, i) {
+                    circle(ctx, x - s * 0.24 + i * s * 0.02, y - s * 0.22 + i * s * 0.08, s * 0.09, c);
+                });
+                ellipse(ctx, x + s * 0.17, y - s * 0.26, s * 0.06, s * 0.11, 0.4, '#f7f2fb');     // ear
+                ellipse(ctx, x, y + s * 0.02, s * 0.27, s * 0.31, 0, '#f7f2fb');
+                ellipse(ctx, x, y + s * 0.18, s * 0.17, s * 0.12, 0, '#f6d3e4');                  // snout
+                circle(ctx, x - s * 0.06, y + s * 0.18, s * 0.022, '#d96d85');
+                circle(ctx, x + s * 0.06, y + s * 0.18, s * 0.022, '#d96d85');
+                /* the golden horn */
+                ctx.fillStyle = '#f2c14e';
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.06, y - s * 0.26); ctx.lineTo(x, y - s * 0.5); ctx.lineTo(x + s * 0.06, y - s * 0.26);
+                ctx.fill();
+                ctx.strokeStyle = '#d39a2a';
+                ctx.lineWidth = Math.max(1, s * 0.02);
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.04, y - s * 0.32); ctx.lineTo(x + s * 0.04, y - s * 0.35);
+                ctx.moveTo(x - s * 0.025, y - s * 0.4); ctx.lineTo(x + s * 0.025, y - s * 0.42);
+                ctx.stroke();
+                eyes(ctx, x, y - s * 0.04, s, s * 0.11);
+            },
+            frog: function (ctx, x, y, s) {
+                circle(ctx, x - s * 0.15, y - s * 0.2, s * 0.12, '#6cc25a');                       // eyes on top
+                circle(ctx, x + s * 0.15, y - s * 0.2, s * 0.12, '#6cc25a');
+                ellipse(ctx, x, y + s * 0.04, s * 0.34, s * 0.25, 0, '#6cc25a');
+                circle(ctx, x - s * 0.15, y - s * 0.21, s * 0.075, '#ffffff');
+                circle(ctx, x + s * 0.15, y - s * 0.21, s * 0.075, '#ffffff');
+                circle(ctx, x - s * 0.14, y - s * 0.2, s * 0.045, '#2a2326');
+                circle(ctx, x + s * 0.16, y - s * 0.2, s * 0.045, '#2a2326');
+                circle(ctx, x - s * 0.22, y + s * 0.08, s * 0.05, 'rgba(242, 135, 159, 0.6)');
+                circle(ctx, x + s * 0.22, y + s * 0.08, s * 0.05, 'rgba(242, 135, 159, 0.6)');
+                ctx.strokeStyle = '#2f6f2c';
+                ctx.lineWidth = Math.max(1, s * 0.03);
+                ctx.beginPath();
+                ctx.arc(x, y - s * 0.02, s * 0.16, 0.25 * Math.PI, 0.75 * Math.PI);
+                ctx.stroke();
+            },
+            girl: function (ctx, x, y, s) { drawPerson(ctx, x, y, s, true); },
+            boy: function (ctx, x, y, s) { drawPerson(ctx, x, y, s, false); },
+            robot: function (ctx, x, y, s) { drawRobot(ctx, x, y, s, ROBOT_COLOURS.mine); }
+        });
+
+        Object.assign(DRAW_ITEM, {
+            dog: function (ctx, x, y, s) {      // a bone
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(-0.5);
+                ctx.fillStyle = '#fbf6ea';
+                ctx.strokeStyle = '#c9b99a';
+                ctx.lineWidth = Math.max(1, s * 0.025);
+                ctx.beginPath();
+                ctx.rect(-s * 0.2, -s * 0.06, s * 0.4, s * 0.12);
+                [[-0.22, -0.07], [-0.22, 0.07], [0.22, -0.07], [0.22, 0.07]].forEach(function (p) {
+                    ctx.moveTo(p[0] * s + s * 0.08, p[1] * s);
+                    ctx.arc(p[0] * s, p[1] * s, s * 0.08, 0, Math.PI * 2);
+                });
+                ctx.fill();
+                ctx.restore();
+            },
+            bear: function (ctx, x, y, s) {     // a honey pot
+                ellipse(ctx, x, y + s * 0.06, s * 0.24, s * 0.22, 0, '#d98a2c');
+                ctx.fillStyle = '#a8601c';
+                ctx.fillRect(x - s * 0.17, y - s * 0.17, s * 0.34, s * 0.08);
+                ellipse(ctx, x, y - s * 0.18, s * 0.18, s * 0.05, 0, '#f2c14e');
+                ellipse(ctx, x - s * 0.08, y - s * 0.08, s * 0.05, s * 0.09, 0, '#f2c14e');   // a drip
+                ctx.fillStyle = '#fff6dc';
+                ctx.font = 'bold ' + Math.round(s * 0.12) + 'px Comfortaa, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('HONEY', x, y + s * 0.12);
+            },
+            monkey: function (ctx, x, y, s) {   // a banana
+                ctx.fillStyle = '#f7d54a';
+                ctx.strokeStyle = '#c9a524';
+                ctx.lineWidth = Math.max(1, s * 0.025);
+                ctx.beginPath();
+                ctx.arc(x - s * 0.06, y - s * 0.1, s * 0.3, 0.15 * Math.PI, 0.85 * Math.PI);
+                ctx.arc(x - s * 0.06, y - s * 0.24, s * 0.3, 0.75 * Math.PI, 0.25 * Math.PI, true);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                circle(ctx, x + s * 0.2, y + s * 0.06, s * 0.03, '#6b4a2e');
+            },
+            fox: function (ctx, x, y, s) {      // grapes
+                [[0, -0.12], [-0.1, -0.12], [0.1, -0.12], [-0.05, -0.02], [0.05, -0.02], [-0.1, 0.08], [0.1, 0.08], [0, 0.08], [-0.05, 0.18], [0.05, 0.18], [0, 0.27]]
+                    .forEach(function (p) { circle(ctx, x + p[0] * s, y + p[1] * s, s * 0.07, '#8a4cc2'); });
+                [[-0.03, -0.14], [0.07, -0.04], [-0.07, 0.06]].forEach(function (p) {
+                    circle(ctx, x + p[0] * s, y + p[1] * s, s * 0.022, 'rgba(255,255,255,0.6)');
+                });
+                ellipse(ctx, x + s * 0.1, y - s * 0.24, s * 0.1, s * 0.05, -0.4, '#4fa646');
+                ctx.strokeStyle = '#6b4a2e';
+                ctx.lineWidth = Math.max(1, s * 0.03);
+                ctx.beginPath();
+                ctx.moveTo(x, y - s * 0.18); ctx.lineTo(x - s * 0.02, y - s * 0.3);
+                ctx.stroke();
+            },
+            panda: function (ctx, x, y, s) {    // bamboo
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(0.35);
+                for (let i = 0; i < 3; i++) {
+                    ctx.fillStyle = i % 2 ? '#7cc25a' : '#6cb34a';
+                    ctx.fillRect(-s * 0.06, -s * 0.32 + i * s * 0.2, s * 0.12, s * 0.19);
+                    ctx.fillStyle = '#4f8f38';
+                    ctx.fillRect(-s * 0.075, -s * 0.14 + i * s * 0.2, s * 0.15, s * 0.03);
+                }
+                ellipse(ctx, s * 0.15, -s * 0.14, s * 0.13, s * 0.04, -0.5, '#4fa646');
+                ellipse(ctx, -s * 0.14, s * 0.06, s * 0.12, s * 0.04, 0.5, '#4fa646');
+                ctx.restore();
+            },
+            unicorn: function (ctx, x, y, s) {  // a rainbow star
+                const grad = ctx.createLinearGradient(x, y - s * 0.3, x, y + s * 0.3);
+                ['#f2879f', '#ffb85c', '#ffe27a', '#8fd18a', '#7cc3ea', '#b6a6d9'].forEach(function (c, i) {
+                    grad.addColorStop(i / 5, c);
+                });
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? s * 0.13 : s * 0.31;
+                    ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+                }
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = Math.max(1, s * 0.025);
+                ctx.stroke();
+            },
+            frog: function (ctx, x, y, s) {     // a water lily on its pad
+                ctx.fillStyle = '#4fa646';
+                ctx.beginPath();
+                ctx.moveTo(x, y + s * 0.1);
+                ctx.arc(x, y + s * 0.1, s * 0.3, 0.15 * Math.PI, 1.85 * Math.PI + 2 * Math.PI * 0, false);
+                ctx.closePath();
+                ctx.fill();
+                [-0.6, -0.3, 0, 0.3, 0.6].forEach(function (a) {
+                    ctx.save();
+                    ctx.translate(x, y + s * 0.02);
+                    ctx.rotate(a);
+                    ellipse(ctx, 0, -s * 0.12, s * 0.06, s * 0.14, 0, a === 0 ? '#f6b3c4' : '#f29ac0');
+                    ctx.restore();
+                });
+                circle(ctx, x, y + s * 0.02, s * 0.05, '#f2c14e');
+            },
+            girl: function (ctx, x, y, s) {     // a flower
+                ctx.strokeStyle = '#4fa646';
+                ctx.lineWidth = Math.max(1, s * 0.04);
+                ctx.beginPath();
+                ctx.moveTo(x, y); ctx.lineTo(x, y + s * 0.32);
+                ctx.stroke();
+                ellipse(ctx, x + s * 0.08, y + s * 0.2, s * 0.08, s * 0.035, -0.5, '#4fa646');
+                for (let i = 0; i < 5; i++) {
+                    const a = i / 5 * Math.PI * 2 - Math.PI / 2;
+                    circle(ctx, x + Math.cos(a) * s * 0.11, y - s * 0.06 + Math.sin(a) * s * 0.11, s * 0.08, '#f6a3bd');
+                }
+                circle(ctx, x, y - s * 0.06, s * 0.065, '#f2c14e');
+            },
+            boy: function (ctx, x, y, s) {      // a cookie
+                circle(ctx, x, y, s * 0.27, '#d9a066');
+                circle(ctx, x, y, s * 0.23, '#e8b77c');
+                [[-0.1, -0.08], [0.08, -0.12], [0.11, 0.05], [-0.04, 0.1], [-0.13, 0.05], [0.02, -0.01]].forEach(function (p) {
+                    circle(ctx, x + p[0] * s, y + p[1] * s, s * 0.035, '#5a3418');
+                });
+            },
+            robot: function (ctx, x, y, s) {    // a battery
+                ctx.fillStyle = '#3f8f3a';
+                roundRect(ctx, x - s * 0.14, y - s * 0.24, s * 0.28, s * 0.5, s * 0.05);
+                ctx.fill();
+                ctx.fillStyle = '#9aa6b2';
+                ctx.fillRect(x - s * 0.06, y - s * 0.3, s * 0.12, s * 0.06);
+                ctx.fillStyle = '#ffe27a';
+                ctx.beginPath();
+                ctx.moveTo(x + s * 0.03, y - s * 0.17); ctx.lineTo(x - s * 0.08, y + s * 0.03); ctx.lineTo(x, y + s * 0.03);
+                ctx.lineTo(x - s * 0.03, y + s * 0.19); ctx.lineTo(x + s * 0.08, y - s * 0.02); ctx.lineTo(x, y - s * 0.02);
+                ctx.closePath();
+                ctx.fill();
+            }
+        });
 
         function drawKey(ctx, x, y, s, colour) {
             const c = KEY_COLOURS[colour];
@@ -1952,6 +2421,18 @@
             renderMenu();
         }
 
+        function chooseLook(part, k) {
+            look[part] = k;
+            localStorage.setItem('mazeLook', JSON.stringify(look));
+            renderMenu();
+        }
+
+        function setRacing(on) {
+            racing = on;
+            localStorage.setItem('mazeRival', on ? 'on' : 'off');
+            renderMenu();
+        }
+
         function chooseCharacter(id) {
             character = id;
             localStorage.setItem('mazeCharacter', id);
@@ -1999,7 +2480,7 @@
                 card.className = 'char-card' + (id === character ? ' chosen' : '');
                 const pic = document.createElement('canvas');
                 pic.width = pic.height = 160;
-                pic.style.width = pic.style.height = '80px';
+                pic.style.width = pic.style.height = '68px';
                 const ctx = pic.getContext('2d');
                 circle(ctx, 80, 80, 76, '#eaf7e3');
                 DRAW_CHARACTER[id](ctx, 72, 84, 130);
@@ -2015,6 +2496,41 @@
                 card.appendChild(item);
                 card.onclick = function () { chooseCharacter(id); };
                 box.appendChild(card);
+            });
+
+            /* the girl and boy: pick a skin tone and hair colour */
+            const lookBox = document.getElementById('look');
+            lookBox.classList.toggle('hidden', !CHARACTERS[character].person);
+            lookBox.innerHTML = '';
+            [['skin', SKINS, t('Skin', '피부')], ['hair', HAIRS, t('Hair', '머리카락')]].forEach(function (row) {
+                const div = document.createElement('div');
+                div.className = 'look-row';
+                div.appendChild(document.createTextNode(row[2]));
+                row[1].forEach(function (colour, k) {
+                    const sw = document.createElement('button');
+                    sw.className = 'swatch' + (look[row[0]] === k ? ' chosen' : '');
+                    sw.style.backgroundColor = colour;
+                    sw.title = row[2] + ' ' + (k + 1);
+                    sw.onclick = function () { chooseLook(row[0], k); };
+                    div.appendChild(sw);
+                });
+                lookBox.appendChild(div);
+            });
+
+            /* play alone, or race Robo */
+            const race = document.getElementById('race-choice');
+            race.innerHTML = '';
+            [
+                { on: false, label: t('🙂 Play alone', '🙂 혼자 하기'),
+                  info: t('Take your time and find everything.', '천천히 전부 찾아보세요.') },
+                { on: true, label: t('🤖 Race Robo', '🤖 로보와 시합'),
+                  info: t('Robo collects too! Whoever gets more wins.', '로보도 모아요! 더 많이 모으는 쪽이 이겨요.') }
+            ].forEach(function (opt) {
+                const btn = document.createElement('button');
+                btn.className = 'race-btn' + (racing === opt.on ? ' chosen' : '');
+                btn.innerHTML = opt.label + '<small>' + opt.info + '</small>';
+                btn.onclick = function () { setRacing(opt.on); };
+                race.appendChild(btn);
             });
 
             /* open on the garden you were last playing in */
@@ -2084,6 +2600,9 @@
         let keysHeld = {};
         let holes = {};                     // tunnel holes by pair number: { 1: [{x, y}, {x, y}] }
         let puff = null;                    // the little swirl when you go through a tunnel
+        let rival = null;                   // Robo, when you race him
+        let danger = {};                    // every tile an animal can ever be on ('x,y': true)
+        const RIVAL_STEP_MS = [300, 250, 210];   // Robo's speed in each garden (you take 130 ms a step)
         let animals = [];
         let player = null;
         let elapsed = 0;                    // seconds played (for the timer)
@@ -2131,6 +2650,15 @@
             /* animals are quicker in the Wild Garden, and quicker still in the snow */
             const speed = level.winter ? 0.65 : level.wild ? 0.8 : 1;
             animals.forEach(function (a) { a.stepMs *= speed; a.winter = !!level.winter; });
+            danger = {};
+            animals.forEach(function (a) {
+                if (a.snail) Object.keys(a.patch).forEach(function (k) { danger[k] = true; });
+                else a.path.forEach(function (p) { danger[p.x + ',' + p.y] = true; });
+            });
+            rival = racing ? {
+                x: start.x, y: start.y, fromX: start.x, fromY: start.y, progress: 1,
+                stepMs: RIVAL_STEP_MS[gardenOf(i)], todo: [], keys: {}, items: 0, done: false, facing: 1
+            } : null;
             player = { x: start.x, y: start.y, fromX: start.x, fromY: start.y, progress: 1, facing: 1 };
             elapsed = 0;
             started = false;
@@ -2257,12 +2785,94 @@
             const d = DIRS[dirName];
             let x = p.x + d[0], y = p.y + d[1], cost = 1;
             if (!passable(x, y)) return null;
+            const cells = [{ x: x, y: y }];             // every tile walked over, in order
             for (;;) {
                 const other = otherHole(x, y);
-                if (other) return { x: other.x, y: other.y, cost: cost };
-                if (grid[y][x] !== '~' || !passable(x + d[0], y + d[1])) return { x: x, y: y, cost: cost };
+                if (other) return { x: other.x, y: other.y, cost: cost, cells: cells.concat([{ x: other.x, y: other.y, jump: true }]) };
+                if (grid[y][x] !== '~' || !passable(x + d[0], y + d[1])) return { x: x, y: y, cost: cost, cells: cells };
                 x += d[0]; y += d[1]; cost++;
+                cells.push({ x: x, y: y });
             }
+        }
+
+        /* ---------- Robo, the computer racer ---------- */
+        /* Robo never goes near an animal (there is always a safe way), has his own keys
+           (he leaves yours where they are) and heads for the nearest thing left, then the gate */
+        function rivalCanEnter(x, y) {
+            if (y < 0 || y >= rows || x < 0 || x >= cols) return false;
+            const cell = grid[y][x];
+            if (cell === '#') return false;
+            if (isGate(cell)) return !!rival.keys[cell.toLowerCase()];
+            return true;
+        }
+
+        function rivalPlan() {
+            const key = function (p) { return p.x + ',' + p.y; };
+            const wanted = {};             // the tiles he'd like to stop on
+            items.forEach(function (it) { if (!it.got) wanted[key(it)] = true; });
+            keysOnMap.forEach(function (k) { if (!rival.keys[k.colour]) wanted[key(k)] = true; });
+            const prev = {};
+            prev[key(rival)] = null;
+            const queue = [{ x: rival.x, y: rival.y }];
+            let found = null, exitFound = null;
+            while (queue.length && !found) {
+                const p = queue.shift();
+                const dirs = Object.keys(DIRS);
+                for (let i = 0; i < dirs.length; i++) {
+                    const to = moveFrom(p, dirs[i], rivalCanEnter);
+                    if (!to || key(to) in prev) continue;
+                    if (to.cells.some(function (c) { return danger[key(c)]; })) continue;
+                    prev[key(to)] = { from: p, cells: to.cells };
+                    if (wanted[key(to)]) { found = to; break; }
+                    if (to.x === exit.x && to.y === exit.y) { if (!exitFound) exitFound = to; continue; }
+                    queue.push({ x: to.x, y: to.y });
+                }
+            }
+            /* nothing left he can reach: off to the gate */
+            const goal = found || exitFound;
+            if (!goal) return [];
+            let k = key(goal), first = null;
+            while (prev[k]) { first = prev[k].cells; k = key(prev[k].from); }
+            return first ? first.slice() : [];
+        }
+
+        function rivalArrive() {
+            items.forEach(function (it) {
+                if (!it.got && it.x === rival.x && it.y === rival.y) {
+                    it.got = true;
+                    it.by = 'rival';
+                    rival.items++;
+                    beep([[660, 0.06], [520, 0.1]], 'square', 0.05);
+                    renderHud();
+                }
+            });
+            keysOnMap.forEach(function (k) {
+                if (k.x === rival.x && k.y === rival.y) rival.keys[k.colour] = true;
+            });
+            if (rival.x === exit.x && rival.y === exit.y) {
+                rival.done = true;
+                toast(t('🤖 Robo reached the gate with ' + rival.items + '!', '🤖 로보가 ' + rival.items + '개를 들고 문에 도착했어요!'));
+                renderHud();
+            }
+        }
+
+        function updateRival(dt) {
+            if (!rival || rival.done || !started) return;
+            if (rival.progress < 1) {
+                rival.progress = Math.min(1, rival.progress + dt / rival.stepMs);
+                if (rival.progress < 1) return;
+                rivalArrive();
+                if (rival.done) return;
+            }
+            if (!rival.todo.length) rival.todo = rivalPlan();
+            let next = rival.todo.shift();
+            /* a tunnel: pop straight out of the other hole */
+            if (next && next.jump) { rival.x = rival.fromX = next.x; rival.y = rival.fromY = next.y; rivalArrive(); next = rival.todo.shift(); }
+            if (!next) return;
+            if (next.x !== rival.x) rival.facing = next.x > rival.x ? 1 : -1;
+            rival.fromX = rival.x; rival.fromY = rival.y;
+            rival.x = next.x; rival.y = next.y;
+            rival.progress = 0;
         }
 
         /* how many tiles from one place to every other (treating gates as open) */
@@ -2298,6 +2908,10 @@
             if (level.timer) {
                 mission += t(' You have ' + formatTime(timeLimit) + '.', ' (제한 시간 ' + formatTime(timeLimit) + ')');
             }
+            if (rival) {
+                mission += t(' 🤖 Race Robo: he starts when you take your first step. Whoever collects more wins!',
+                             ' 🤖 로보와 시합: 첫 걸음을 떼면 로보도 출발해요. 더 많이 모으는 쪽이 이겨요!');
+            }
             showOverlay(
                 '<h2>' + t('Level ', '레벨 ') + (levelIndex + 1) + '</h2>' +
                 '<p class="mission">' + mission + '</p>' +
@@ -2315,7 +2929,7 @@
 
         function finishLevel() {
             state = 'won';
-            const got = items.filter(function (i) { return i.got; }).length;
+            const got = items.filter(function (i) { return i.by === 'player'; }).length;
             const stars = got === items.length ? 3 : got >= items.length / 2 ? 2 : 1;
             const before = bestStars[levelIndex] || 0;
             if (stars > before) {
@@ -2340,10 +2954,22 @@
                     ? 'You collected ' + got + ' of ' + items.length + ' ' + c.items.en + '.'
                     : c.items.ko + ' ' + items.length + '개 중 ' + got + '개를 모았어요.') + '</p>' +
                 '<p><b>' + message + '</b></p>' +
+                raceResult(got) +
                 '<div class="overlay-buttons">' +
                 (last ? '' : '<button class="go-btn" onclick="startLevel(levelIndex + 1)">' + t('Next level ▶', '다음 레벨 ▶') + '</button>') +
                 '<button onclick="startLevel(levelIndex)">' + t('Play again', '다시 하기') + '</button>' +
                 '<button class="soft-btn" onclick="showMenu()">' + t('Levels', '레벨 목록') + '</button></div>');
+        }
+
+        /* who won the race: more things wins; a tie goes to whoever reached the gate first */
+        function raceResult(got) {
+            if (!rival) return '';
+            const won = got > rival.items || (got === rival.items && !rival.done);
+            const score = t(' (you ' + got + ', Robo ' + rival.items + ')', ' (나 ' + got + ', 로보 ' + rival.items + ')');
+            return '<p class="mission">' + (won
+                ? t('🏆 You beat Robo!', '🏆 로보를 이겼어요!')
+                : got === rival.items ? t('🤖 A tie, but Robo got to the gate first!', '🤖 비겼지만 로보가 문에 먼저 도착했어요!')
+                : t('🤖 Robo wins this time!', '🤖 이번엔 로보가 이겼어요!')) + score + '</p>';
         }
 
         function timeUp() {
@@ -2425,6 +3051,7 @@
             items.forEach(function (item) {
                 if (!item.got && item.x === player.x && item.y === player.y) {
                     item.got = true;
+                    item.by = 'player';
                     SOUNDS.item();
                     renderHud();
                 }
@@ -2503,6 +3130,8 @@
                 queuedDir = null;
                 if (dir) tryMove(dir);
             }
+
+            updateRival(dt);
 
             /* the animals */
             animals.forEach(function (a) {
@@ -2636,6 +3265,13 @@
                     ctx.stroke();
                 });
             }
+            /* Robo */
+            if (rival && !rival.done) {
+                const rx = rival.fromX + (rival.x - rival.fromX) * rival.progress;
+                const ry = rival.fromY + (rival.y - rival.fromY) * rival.progress;
+                ellipse(ctx, centre(rx), centre(ry) + s * 0.36, s * 0.22, s * 0.06, 0, 'rgba(0,0,0,0.15)');
+                drawRobot(ctx, centre(rx), centre(ry) - Math.sin(rival.progress * Math.PI) * s * 0.08, s * 0.95, ROBOT_COLOURS.rival);
+            }
             /* the player, with a little hop on each step (and blinking just after a bump) */
             const px = player.fromX + (player.x - player.fromX) * player.progress;
             const py = player.fromY + (player.y - player.fromY) * player.progress;
@@ -2719,7 +3355,10 @@
             if (state === 'menu') return;
             const c = CHARACTERS[character];
             document.getElementById('level-chip').textContent = t('Level ', '레벨 ') + (levelIndex + 1);
-            const got = items.filter(function (i) { return i.got; }).length;
+            const got = items.filter(function (i) { return i.by === 'player'; }).length;
+            const rivalChip = document.getElementById('rival-chip');
+            rivalChip.classList.toggle('hidden', !rival);
+            if (rival) rivalChip.textContent = '🤖 ' + t('Robo ', '로보 ') + rival.items + (rival.done ? ' 🏁' : '');
             document.getElementById('items-chip').textContent = c.emoji + ' ' + got + ' / ' + items.length;
             const keysChip = document.getElementById('keys-chip');
             keysChip.classList.toggle('hidden', !keysOnMap.length);
