@@ -517,6 +517,24 @@
             background-color: #468855;
         }
 
+        /* drag to hear any part of the recording */
+        #seek-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 14px;
+            color: #8a7468;
+            font-size: 13px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #rec-seek {
+            flex: 0 1 420px;
+            accent-color: #5aa36b;
+            cursor: pointer;
+        }
+
         #rec-limit {
             color: #b3a294;
             font-size: 12px;
@@ -676,6 +694,12 @@
                 <button id="rec-btn" onclick="toggleRecording()"></button>
                 <button id="play-rec-btn" onclick="toggleReplay()"></button>
                 <button id="clear-btn" onclick="clearRecording()"></button>
+            </div>
+            <div id="seek-row" class="hidden">
+                <span id="seek-now">0:00</span>
+                <input type="range" id="rec-seek" min="0" max="0" step="10" value="0"
+                       oninput="seekDrag(this.value)" onchange="seekTo(this.value)">
+                <span id="seek-total">0:00</span>
             </div>
             <p id="rec-limit" data-en="⏱ You can record for up to 5 minutes." data-ko="⏱ 최대 5분까지 녹음할 수 있어요.">⏱ You can record for up to 5 minutes.</p>
         </div>
@@ -1928,6 +1952,7 @@
             recording = true;
             hitLimit = false;
             recorded = [];
+            replayPos = 0;
             recordStart = performance.now();
             recordTimer = setTimeout(function () {
                 hitLimit = true;
@@ -1951,23 +1976,75 @@
             renderAll();
         }
 
+        let replayPos = 0;          // where Play starts, in milliseconds
+        let seeking = false;        // the slider is being dragged
+
         function toggleReplay() {
             if (playingBack === 'replay') {
+                /* stopping keeps the place, so Play carries on from here */
+                replayPos = replayTime();
                 stopPlayback();
                 stopClock();
                 renderAll();
                 return;
             }
             if (!recorded.length) return;
-            replayStart = performance.now();
+            playFrom(replayPos >= recordedLength - 50 ? 0 : replayPos);
+        }
+
+        function replayTime() {
+            return Math.min(performance.now() - replayStart, recordedLength);
+        }
+
+        /* play the recording starting at pos (milliseconds) */
+        function playFrom(pos) {
+            /* bowed notes already sounding at pos start right away */
+            const held = {};
+            recorded.forEach(function (ev) {
+                if (ev.t >= pos) return;
+                if (ev.type === 'on' && ev.style !== 'pizz') held[ev.spot.id] = ev;
+                if (ev.type === 'off') delete held[ev.spot.id];
+            });
+            const events = Object.keys(held).map(function (id) {
+                return { t: 0, type: 'on', spot: held[id].spot, style: held[id].style };
+            });
+            recorded.forEach(function (ev) {
+                if (ev.t >= pos) events.push({ t: ev.t - pos, type: ev.type, spot: ev.spot, style: ev.style });
+            });
+            events.push({ t: recordedLength - pos, type: 'off', spot: recorded[0].spot });
+
+            replayStart = performance.now() - pos;
+            playEvents(events, 'replay', function () {
+                replayPos = 0;      // finished: the next Play starts from the beginning
+                stopClock();
+            });
             startClock();
-            playEvents(recorded.concat([{ t: recordedLength, type: 'off', spot: recorded[0].spot }]), 'replay', stopClock);
+            renderRecorder();
+        }
+
+        /* while dragging, only the time label follows the slider */
+        function seekDrag(value) {
+            seeking = true;
+            document.getElementById('seek-now').textContent = seconds(Number(value));
+        }
+
+        /* letting go: jump there (and keep playing if it was playing) */
+        function seekTo(value) {
+            seeking = false;
+            const pos = Math.max(0, Math.min(Number(value), recordedLength));
+            if (playingBack === 'replay') {
+                playFrom(pos);
+            } else {
+                replayPos = pos;
+                renderRecorder();
+            }
         }
 
         function clearRecording() {
             if (playingBack === 'replay') stopPlayback();
             recorded = [];
             recordedLength = 0;
+            replayPos = 0;
             hitLimit = false;
             stopClock();
             renderAll();
@@ -1975,7 +2052,7 @@
 
         function startClock() {
             stopClock();
-            clock = setInterval(renderRecorder, 250);
+            clock = setInterval(renderRecorder, 100);
         }
 
         function stopClock() {
@@ -1996,7 +2073,7 @@
                     seconds(Math.min(performance.now() - recordStart, MAX_RECORDING_MS)) + ' / ' + seconds(MAX_RECORDING_MS);
             } else if (playingBack === 'replay') {
                 status = t('▶ Playing… ', '▶ 재생 중… ') +
-                    seconds(performance.now() - replayStart) + ' / ' + seconds(recordedLength);
+                    seconds(replayTime()) + ' / ' + seconds(recordedLength);
             } else if (notes) {
                 status = currentLang === 'en'
                     ? 'Your recording: ' + notes + (notes === 1 ? ' note, ' : ' notes, ') + seconds(recordedLength)
@@ -2006,6 +2083,18 @@
                            '녹음을 누르고 연주한 다음, 멈추기를 누르세요.');
             }
             document.getElementById('rec-status').textContent = status;
+
+            /* the slider: shown once there is a recording */
+            const seekRow = document.getElementById('seek-row');
+            seekRow.classList.toggle('hidden', recording || !notes);
+            if (!recording && notes && !seeking) {
+                const at = playingBack === 'replay' ? replayTime() : replayPos;
+                const seek = document.getElementById('rec-seek');
+                seek.max = Math.round(recordedLength);
+                seek.value = Math.round(at);
+                document.getElementById('seek-now').textContent = seconds(at);
+                document.getElementById('seek-total').textContent = seconds(recordedLength);
+            }
 
             /* the limit note turns red when a recording was stopped by it */
             const limit = document.getElementById('rec-limit');
