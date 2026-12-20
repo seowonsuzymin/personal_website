@@ -517,6 +517,17 @@
             background-color: #468855;
         }
 
+        #rec-limit {
+            color: #b3a294;
+            font-size: 12px;
+            margin: 12px 0 0;
+        }
+
+        #rec-limit.reached {
+            color: #e0594f;
+            font-weight: 700;
+        }
+
         #clear-btn {
             background-color: #c9bfb6;
         }
@@ -666,6 +677,7 @@
                 <button id="play-rec-btn" onclick="toggleReplay()"></button>
                 <button id="clear-btn" onclick="clearRecording()"></button>
             </div>
+            <p id="rec-limit" data-en="⏱ You can record for up to 5 minutes." data-ko="⏱ 최대 5분까지 녹음할 수 있어요.">⏱ You can record for up to 5 minutes.</p>
         </div>
     </div>
 
@@ -1891,12 +1903,13 @@
         }
 
         /* ---------- record and play back ---------- */
-        const MAX_RECORDING_MS = 2 * 60 * 1000;
+        const MAX_RECORDING_MS = 5 * 60 * 1000;
         let recording = false;
         let recordStart = 0;
         let recorded = [];          // [{ t, type, spot }]
         let recordedLength = 0;
         let recordTimer = null;
+        let hitLimit = false;       // the last recording stopped at the 5-minute limit
         let clock = null;           // redraws the time while recording or playing back
         let replayStart = 0;
 
@@ -1913,9 +1926,13 @@
             stopPlayback();
             stopEverything();
             recording = true;
+            hitLimit = false;
             recorded = [];
             recordStart = performance.now();
-            recordTimer = setTimeout(stopRecording, MAX_RECORDING_MS);
+            recordTimer = setTimeout(function () {
+                hitLimit = true;
+                stopRecording();
+            }, MAX_RECORDING_MS);
             startClock();
             renderAll();
         }
@@ -1927,7 +1944,7 @@
                 if (voice && !voice.pluck) recordEvent('off', voice.spot);
             });
             recording = false;
-            recordedLength = performance.now() - recordStart;
+            recordedLength = Math.min(performance.now() - recordStart, MAX_RECORDING_MS);
             clearTimeout(recordTimer);
             stopEverything();
             stopClock();
@@ -1951,6 +1968,7 @@
             if (playingBack === 'replay') stopPlayback();
             recorded = [];
             recordedLength = 0;
+            hitLimit = false;
             stopClock();
             renderAll();
         }
@@ -1974,7 +1992,8 @@
             const notes = recorded.filter(function (ev) { return ev.type === 'on'; }).length;
             let status;
             if (recording) {
-                status = t('● Recording… ', '● 녹음 중… ') + seconds(performance.now() - recordStart);
+                status = t('● Recording… ', '● 녹음 중… ') +
+                    seconds(Math.min(performance.now() - recordStart, MAX_RECORDING_MS)) + ' / ' + seconds(MAX_RECORDING_MS);
             } else if (playingBack === 'replay') {
                 status = t('▶ Playing… ', '▶ 재생 중… ') +
                     seconds(performance.now() - replayStart) + ' / ' + seconds(recordedLength);
@@ -1987,6 +2006,14 @@
                            '녹음을 누르고 연주한 다음, 멈추기를 누르세요.');
             }
             document.getElementById('rec-status').textContent = status;
+
+            /* the limit note turns red when a recording was stopped by it */
+            const limit = document.getElementById('rec-limit');
+            const reached = hitLimit && !recording && notes > 0;
+            limit.classList.toggle('reached', reached);
+            limit.textContent = reached
+                ? t('⏱ Your recording stopped at the 5-minute limit.', '⏱ 5분이 다 되어서 녹음이 멈췄어요.')
+                : t('⏱ You can record for up to 5 minutes.', '⏱ 최대 5분까지 녹음할 수 있어요.');
 
             const rec = document.getElementById('rec-btn');
             rec.classList.toggle('on', recording);
