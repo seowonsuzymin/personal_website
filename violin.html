@@ -535,6 +535,128 @@
             cursor: pointer;
         }
 
+        /* ---------- my recordings ---------- */
+        #rec-list-box {
+            margin-top: 16px;
+            border-top: 2px dashed #f0dccb;
+            padding-top: 14px;
+            text-align: left;
+        }
+
+        #rec-list-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #b8602a;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        #open-btn {
+            background-color: #fdebdc;
+            color: #9a5a35;
+            font-size: 13px;
+            padding: 7px 14px;
+        }
+
+        #open-btn:hover {
+            background-color: #f8d9bf;
+        }
+
+        .rec-item {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 10px;
+            border: 2px solid #f4e4d6;
+            border-radius: 12px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            background-color: #ffffff;
+        }
+
+        .rec-item.selected {
+            border-color: #5aa36b;
+            background-color: #f1faf0;
+        }
+
+        .rec-name {
+            flex: 1 1 140px;
+            min-width: 0;
+            border: 1px solid transparent;
+            border-radius: 6px;
+            padding: 4px 6px;
+            background: transparent;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            color: #5a3418;
+        }
+
+        .rec-name:hover,
+        .rec-name:focus {
+            border-color: #e3d2c3;
+            background-color: #ffffff;
+            outline: none;
+        }
+
+        .rec-info {
+            color: #a08a7c;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .rec-info.unsaved {
+            color: #e0594f;
+        }
+
+        .rec-item button {
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+
+        .save-json {
+            background-color: #e08a45;
+        }
+
+        .save-json:hover {
+            background-color: #c06d2e;
+        }
+
+        .save-wav {
+            background-color: #b6a6d9;
+        }
+
+        .save-wav:hover {
+            background-color: #9b89c4;
+        }
+
+        .delete-rec {
+            background-color: #c9bfb6;
+        }
+
+        .delete-rec:hover {
+            background-color: #b3a89e;
+        }
+
+        #file-message {
+            color: #3f7a32;
+            font-size: 13px;
+            min-height: 0;
+            margin: 6px 0 0;
+        }
+
+        #file-message.bad {
+            color: #e0594f;
+        }
+
+        #rec-note {
+            color: #b3a294;
+            font-size: 12px;
+            margin: 8px 0 0;
+        }
+
         #rec-limit {
             color: #b3a294;
             font-size: 12px;
@@ -544,14 +666,6 @@
         #rec-limit.reached {
             color: #e0594f;
             font-weight: 700;
-        }
-
-        #clear-btn {
-            background-color: #c9bfb6;
-        }
-
-        #clear-btn:hover {
-            background-color: #b3a89e;
         }
     </style>
     <title data-en="Violin" data-ko="바이올린">Violin</title>
@@ -693,7 +807,6 @@
             <div class="button-row">
                 <button id="rec-btn" onclick="toggleRecording()"></button>
                 <button id="play-rec-btn" onclick="toggleReplay()"></button>
-                <button id="clear-btn" onclick="clearRecording()"></button>
             </div>
             <div id="seek-row" class="hidden">
                 <span id="seek-now">0:00</span>
@@ -702,6 +815,18 @@
                 <span id="seek-total">0:00</span>
             </div>
             <p id="rec-limit" data-en="⏱ You can record for up to 5 minutes." data-ko="⏱ 최대 5분까지 녹음할 수 있어요.">⏱ You can record for up to 5 minutes.</p>
+
+            <!-- every recording, with buttons to save it as a file -->
+            <div id="rec-list-box">
+                <div id="rec-list-head">
+                    <span><i class="bi bi-folder2-open"></i> <span data-en="My recordings" data-ko="내 녹음 목록">My recordings</span></span>
+                    <button id="open-btn" onclick="document.getElementById('file-input').click()"></button>
+                    <input type="file" id="file-input" accept=".json,application/json" multiple hidden onchange="loadFiles(this.files); this.value = '';">
+                </div>
+                <div id="rec-list"></div>
+                <p id="file-message"></p>
+                <p id="rec-note"></p>
+            </div>
         </div>
     </div>
 
@@ -868,6 +993,9 @@
         let audioCtx = null;
         let master = null;
         let noiseBuffer = null;
+        /* while a recording is turned into a .wav file, notes go to an
+           offline (silent) audio context instead: { ctx, master, noise } */
+        let rendering = null;
 
         function setUpAudio() {
             try {
@@ -881,7 +1009,7 @@
 
                     /* a small room echo */
                     const room = audioCtx.createConvolver();
-                    room.buffer = makeRoom();
+                    room.buffer = makeRoom(audioCtx);
                     const roomLevel = audioCtx.createGain();
                     roomLevel.gain.value = 0.3;
                     master.connect(room);
@@ -899,9 +1027,9 @@
             }
         }
 
-        function makeRoom() {
-            const length = Math.floor(audioCtx.sampleRate * 1.8);
-            const buffer = audioCtx.createBuffer(2, length, audioCtx.sampleRate);
+        function makeRoom(ctx) {
+            const length = Math.floor(ctx.sampleRate * 1.8);
+            const buffer = ctx.createBuffer(2, length, ctx.sampleRate);
             for (let c = 0; c < 2; c++) {
                 const data = buffer.getChannelData(c);
                 for (let i = 0; i < length; i++) {
@@ -911,30 +1039,32 @@
             return buffer;
         }
 
-        function startTone(freq) {
-            if (!setUpAudio()) return null;
-            const now = audioCtx.currentTime;
+        function startTone(freq, when) {
+            if (!rendering && !setUpAudio()) return null;
+            const ctx = rendering ? rendering.ctx : audioCtx;
+            const out = rendering ? rendering.master : master;
+            const now = when !== undefined ? when : ctx.currentTime;
             const sources = [];
 
             /* the body: cut the rumble, add warmth and brightness, soften the top */
-            const lowCut = audioCtx.createBiquadFilter();
+            const lowCut = ctx.createBiquadFilter();
             lowCut.type = 'highpass';
             lowCut.frequency.value = 180;
-            const warmth = audioCtx.createBiquadFilter();
+            const warmth = ctx.createBiquadFilter();
             warmth.type = 'peaking';
             warmth.frequency.value = 500;
             warmth.gain.value = 3;
-            const brightness = audioCtx.createBiquadFilter();
+            const brightness = ctx.createBiquadFilter();
             brightness.type = 'peaking';
             brightness.frequency.value = 2900;
             brightness.Q.value = 1.2;
             brightness.gain.value = 6;
-            const soften = audioCtx.createBiquadFilter();
+            const soften = ctx.createBiquadFilter();
             soften.type = 'lowpass';
             soften.frequency.value = Math.min(freq * 7, 7000);
             soften.Q.value = 0.5;
 
-            const amp = audioCtx.createGain();
+            const amp = ctx.createGain();
             amp.gain.setValueAtTime(0, now);
             amp.gain.linearRampToValueAtTime(0.16, now + 0.08);
             amp.gain.setTargetAtTime(0.13, now + 0.08, 0.3);
@@ -943,12 +1073,12 @@
             warmth.connect(brightness);
             brightness.connect(soften);
             soften.connect(amp);
-            amp.connect(master);
+            amp.connect(out);
 
             /* vibrato: a slow wobble in pitch that fades in */
-            const lfo = audioCtx.createOscillator();
+            const lfo = ctx.createOscillator();
             lfo.frequency.value = 5.5;
-            const depth = audioCtx.createGain();
+            const depth = ctx.createGain();
             depth.gain.setValueAtTime(0, now);
             depth.gain.setValueAtTime(0, now + 0.25);
             depth.gain.linearRampToValueAtTime(14, now + 0.6);
@@ -957,7 +1087,7 @@
             sources.push(lfo);
 
             [0, 6].forEach(function (cents) {
-                const osc = audioCtx.createOscillator();
+                const osc = ctx.createOscillator();
                 osc.type = 'sawtooth';
                 osc.frequency.value = freq;
                 osc.detune.value = cents;
@@ -968,14 +1098,14 @@
             });
 
             /* the hiss of the bow hair, a little louder as the bow bites */
-            const noise = audioCtx.createBufferSource();
-            noise.buffer = noiseBuffer;
+            const noise = ctx.createBufferSource();
+            noise.buffer = rendering ? rendering.noise : noiseBuffer;
             noise.loop = true;
-            const hiss = audioCtx.createBiquadFilter();
+            const hiss = ctx.createBiquadFilter();
             hiss.type = 'bandpass';
             hiss.frequency.value = Math.min(freq * 3, 6000);
             hiss.Q.value = 0.8;
-            const hissLevel = audioCtx.createGain();
+            const hissLevel = ctx.createGain();
             hissLevel.gain.setValueAtTime(0.5, now);
             hissLevel.gain.setTargetAtTime(0.12, now + 0.03, 0.06);
             noise.connect(hiss);
@@ -984,32 +1114,34 @@
             noise.start(now);
             sources.push(noise);
 
-            return { amp: amp, sources: sources };
+            return { ctx: ctx, amp: amp, sources: sources };
         }
 
         /* a plucked string: a bright snap that quickly turns soft and rings out */
-        function pluckTone(freq) {
-            if (!setUpAudio()) return null;
-            const now = audioCtx.currentTime;
+        function pluckTone(freq, when) {
+            if (!rendering && !setUpAudio()) return null;
+            const ctx = rendering ? rendering.ctx : audioCtx;
+            const out = rendering ? rendering.master : master;
+            const now = when !== undefined ? when : ctx.currentTime;
             const ring = Math.max(0.5, 1.6 - (freq - 196) / 900);    // low strings ring longer
 
-            const osc = audioCtx.createOscillator();
+            const osc = ctx.createOscillator();
             osc.type = 'sawtooth';
             osc.frequency.value = freq;
-            const sine = audioCtx.createOscillator();
+            const sine = ctx.createOscillator();
             sine.frequency.value = freq;
 
-            const tone = audioCtx.createBiquadFilter();
+            const tone = ctx.createBiquadFilter();
             tone.type = 'lowpass';
             tone.Q.value = 1;
             tone.frequency.setValueAtTime(Math.min(freq * 12, 9000), now);
             tone.frequency.exponentialRampToValueAtTime(freq * 1.5, now + ring * 0.5);
-            const body = audioCtx.createBiquadFilter();
+            const body = ctx.createBiquadFilter();
             body.type = 'peaking';
             body.frequency.value = 450;
             body.gain.value = 5;
 
-            const amp = audioCtx.createGain();
+            const amp = ctx.createGain();
             amp.gain.setValueAtTime(0.0001, now);
             amp.gain.exponentialRampToValueAtTime(0.32, now + 0.004);
             amp.gain.exponentialRampToValueAtTime(0.0001, now + ring);
@@ -1018,12 +1150,12 @@
             sine.connect(tone);
             tone.connect(body);
             body.connect(amp);
-            amp.connect(master);
+            amp.connect(out);
             [osc, sine].forEach(function (src) {
                 src.start(now);
                 src.stop(now + ring + 0.05);
             });
-            return { amp: amp, sources: [osc, sine], ring: ring };
+            return { ctx: ctx, amp: amp, sources: [osc, sine], ring: ring };
         }
 
         /* ---------- volume ---------- */
@@ -1062,11 +1194,15 @@
             document.getElementById('volume-number').textContent = (muted ? 0 : volume) + '%';
         }
 
-        function stopTone(tone, quick) {
+        function stopTone(tone, quick, when) {
             if (!tone) return;
-            const now = audioCtx.currentTime;
-            tone.amp.gain.cancelScheduledValues(now);
-            tone.amp.gain.setValueAtTime(tone.amp.gain.value, now);
+            const now = when !== undefined ? when : tone.ctx.currentTime;
+            if (when !== undefined && tone.amp.gain.cancelAndHoldAtTime) {
+                tone.amp.gain.cancelAndHoldAtTime(now);     // a note ending in the future
+            } else {
+                tone.amp.gain.cancelScheduledValues(now);
+                tone.amp.gain.setValueAtTime(tone.amp.gain.value, now);
+            }
             tone.amp.gain.setTargetAtTime(0, now, quick ? 0.02 : 0.08);
             tone.sources.forEach(function (src) { src.stop(now + 0.7); });
         }
@@ -1937,6 +2073,23 @@
         let clock = null;           // redraws the time while recording or playing back
         let replayStart = 0;
 
+        /* every recording: { name, events, length, saved } -- "saved" means
+           it has been saved as a violin file (.json) since it last changed */
+        let recordings = [];
+        let current = null;         // the recording that Play and the slider use
+        let nextNumber = 1;
+
+        /* make a recording the one that Play uses */
+        function selectRecording(rec) {
+            if (playingBack === 'replay') stopPlayback();
+            stopClock();
+            current = rec;
+            recorded = rec ? rec.events : [];
+            recordedLength = rec ? rec.length : 0;
+            replayPos = 0;
+            renderAll();
+        }
+
         function recordEvent(type, spot, style) {
             if (!recording) return;
             recorded.push({ t: performance.now() - recordStart, type: type, spot: spot, style: style });
@@ -1969,11 +2122,21 @@
                 if (voice && !voice.pluck) recordEvent('off', voice.spot);
             });
             recording = false;
-            recordedLength = Math.min(performance.now() - recordStart, MAX_RECORDING_MS);
+            const length = Math.min(performance.now() - recordStart, MAX_RECORDING_MS);
             clearTimeout(recordTimer);
             stopEverything();
             stopClock();
-            renderAll();
+            if (recorded.some(function (ev) { return ev.type === 'on'; })) {
+                /* a new recording goes to the end of the list */
+                const rec = {
+                    name: t('Recording ', '녹음 ') + nextNumber++,
+                    events: recorded, length: length, saved: false
+                };
+                recordings.push(rec);
+                selectRecording(rec);
+            } else {
+                selectRecording(current);       // nothing was played: keep the old one
+            }
         }
 
         let replayPos = 0;          // where Play starts, in milliseconds
@@ -2040,15 +2203,297 @@
             }
         }
 
-        function clearRecording() {
-            if (playingBack === 'replay') stopPlayback();
-            recorded = [];
-            recordedLength = 0;
-            replayPos = 0;
+        function deleteRecording(rec) {
+            if (!rec.saved && !confirm(t('Delete "' + rec.name + '"? It has not been saved as a file.',
+                                         '"' + rec.name + '"을(를) 지울까요? 아직 파일로 저장하지 않았어요.'))) return;
+            const i = recordings.indexOf(rec);
+            recordings.splice(i, 1);
             hitLimit = false;
-            stopClock();
-            renderAll();
+            if (rec === current) {
+                selectRecording(recordings[Math.min(i, recordings.length - 1)] || null);
+            } else {
+                renderAll();
+            }
         }
+
+        /* ---------- saving and opening files ---------- */
+        function fileName(rec, ending) {
+            const base = rec.name.replace(/[\\/:*?"<>|]+/g, '').trim() || 'violin recording';
+            return base + ending;
+        }
+
+        /* Chrome and Edge open a "Save as" window so you can pick the folder;
+           other browsers put the file in Downloads */
+        async function saveFile(blob, name, description, type, ending) {
+            if (window.showSaveFilePicker) {
+                try {
+                    const accept = {};
+                    accept[type] = [ending];
+                    const handle = await window.showSaveFilePicker({
+                        suggestedName: name, types: [{ description: description, accept: accept }]
+                    });
+                    const writer = await handle.createWritable();
+                    await writer.write(blob);
+                    await writer.close();
+                    return true;
+                } catch (e) {
+                    if (e.name === 'AbortError') return false;     // they pressed Cancel
+                    /* anything else: fall back to an ordinary download */
+                }
+            }
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = name;
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+            return true;
+        }
+
+        function fileMessage(text, bad) {
+            const el = document.getElementById('file-message');
+            el.textContent = text;
+            el.classList.toggle('bad', !!bad);
+        }
+
+        /* a violin file is the list of notes played, which this page can open again */
+        function recordingToJson(rec) {
+            return JSON.stringify({
+                type: 'violin-recording', version: 1, name: rec.name, length: Math.round(rec.length),
+                events: rec.events.map(function (ev) {
+                    const out = { t: Math.round(ev.t), type: ev.type, spot: ev.spot.id };
+                    if (ev.style) out.style = ev.style;
+                    return out;
+                })
+            });
+        }
+
+        async function saveJson(rec) {
+            const blob = new Blob([recordingToJson(rec)], { type: 'application/json' });
+            const done = await saveFile(blob, fileName(rec, '.json'), t('Violin recording', '바이올린 녹음'),
+                                        'application/json', '.json');
+            if (!done) return;
+            rec.saved = true;
+            fileMessage(t('💾 Saved "' + rec.name + '" as a violin file.', '💾 "' + rec.name + '"을(를) 바이올린 파일로 저장했어요.'));
+            renderList();
+        }
+
+        async function saveWav(rec, button) {
+            button.disabled = true;
+            button.textContent = t('Making…', '만드는 중…');
+            try {
+                const buffer = await renderRecording(rec);
+                const done = await saveFile(wavBlob(buffer), fileName(rec, '.wav'), t('Sound file', '소리 파일'),
+                                            'audio/wav', '.wav');
+                if (done) fileMessage(t('🎵 Saved "' + rec.name + '" as a sound file.', '🎵 "' + rec.name + '"을(를) 소리 파일로 저장했어요.'));
+            } catch (e) {
+                fileMessage(t('Sorry, the sound file could not be made.', '미안해요, 소리 파일을 만들지 못했어요.'), true);
+            }
+            renderList();
+        }
+
+        /* open violin files (.json) back into the list */
+        async function loadFiles(files) {
+            const bad = [];
+            let last = null;
+            for (const file of Array.from(files)) {
+                try {
+                    const rec = jsonToRecording(await file.text(), file.name);
+                    recordings.push(rec);
+                    last = rec;
+                } catch (e) {
+                    bad.push(file.name);
+                }
+            }
+            if (bad.length) {
+                fileMessage(t('"' + bad.join('", "') + '" is not a violin file. Only .json files saved here can be opened.',
+                              '"' + bad.join('", "') + '"은(는) 바이올린 파일이 아니에요. 여기서 저장한 .json 파일만 열 수 있어요.'), true);
+            } else if (last) {
+                fileMessage(t('📂 Opened "' + last.name + '".', '📂 "' + last.name + '"을(를) 열었어요.'));
+            }
+            if (last) selectRecording(last);
+        }
+
+        function jsonToRecording(text, fallbackName) {
+            const data = JSON.parse(text);
+            if (data.type !== 'violin-recording' || !Array.isArray(data.events)) throw new Error('not a violin file');
+            const events = [];
+            data.events.forEach(function (ev) {
+                const spot = SPOTS.find(function (s) { return s.id === ev.spot; });
+                if (!spot || (ev.type !== 'on' && ev.type !== 'off') || !(ev.t >= 0)) return;
+                events.push({ t: Number(ev.t), type: ev.type, spot: spot, style: ev.style === 'pizz' ? 'pizz' : ev.style === 'bow' ? 'bow' : undefined });
+            });
+            if (!events.some(function (ev) { return ev.type === 'on'; })) throw new Error('no notes');
+            events.sort(function (a, b) { return a.t - b.t; });
+            const length = Math.max(Number(data.length) || 0, events[events.length - 1].t + 100);
+            return {
+                name: String(data.name || fallbackName.replace(/\.json$/i, '')).slice(0, 60),
+                events: events, length: Math.min(length, MAX_RECORDING_MS), saved: true
+            };
+        }
+
+        /* play the whole recording into a silent offline context, the same
+           way it sounds live, and return the sound */
+        function renderRecording(rec) {
+            const rate = 44100;
+            const seconds = rec.length / 1000 + 2;          // room for the last note to fade
+            const off = new OfflineAudioContext(2, Math.ceil(seconds * rate), rate);
+            const squash = off.createDynamicsCompressor();
+            squash.connect(off.destination);
+            const out = off.createGain();
+            out.gain.value = 0.8;
+            out.connect(squash);
+            const room = off.createConvolver();
+            room.buffer = makeRoom(off);
+            const roomLevel = off.createGain();
+            roomLevel.gain.value = 0.3;
+            out.connect(room);
+            room.connect(roomLevel);
+            roomLevel.connect(squash);
+            const noise = off.createBuffer(1, rate, rate);
+            const data = noise.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+            rendering = { ctx: off, master: out, noise: noise };
+            try {
+                /* the same one-note-per-string rule as playing live */
+                const playing = [null, null, null, null];
+                rec.events.forEach(function (ev) {
+                    const when = ev.t / 1000;
+                    const s = ev.spot.string;
+                    const old = playing[s];
+                    if (ev.type === 'on') {
+                        if (old) stopTone(old.tone, true, when);
+                        const pluck = ev.style === 'pizz';
+                        playing[s] = { spot: ev.spot, pluck: pluck,
+                                       tone: pluck ? pluckTone(ev.spot.freq, when) : startTone(ev.spot.freq, when) };
+                    } else if (old && old.spot === ev.spot && !old.pluck) {
+                        stopTone(old.tone, false, when);
+                        playing[s] = null;
+                    }
+                });
+                playing.forEach(function (p) {
+                    if (p && !p.pluck) stopTone(p.tone, false, rec.length / 1000);
+                });
+            } finally {
+                rendering = null;
+            }
+            return off.startRendering();
+        }
+
+        /* turn sound into a .wav file (16-bit, stereo) */
+        function wavBlob(buffer) {
+            const channels = buffer.numberOfChannels;
+            const frames = buffer.length;
+            const bytes = 44 + frames * channels * 2;
+            const view = new DataView(new ArrayBuffer(bytes));
+            const text = function (at, str) {
+                for (let i = 0; i < str.length; i++) view.setUint8(at + i, str.charCodeAt(i));
+            };
+            text(0, 'RIFF');
+            view.setUint32(4, bytes - 8, true);
+            text(8, 'WAVE');
+            text(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);                            // plain PCM
+            view.setUint16(22, channels, true);
+            view.setUint32(24, buffer.sampleRate, true);
+            view.setUint32(28, buffer.sampleRate * channels * 2, true);
+            view.setUint16(32, channels * 2, true);
+            view.setUint16(34, 16, true);
+            text(36, 'data');
+            view.setUint32(40, frames * channels * 2, true);
+            const data = [];
+            for (let c = 0; c < channels; c++) data.push(buffer.getChannelData(c));
+            let at = 44;
+            for (let i = 0; i < frames; i++) {
+                for (let c = 0; c < channels; c++) {
+                    const v = Math.max(-1, Math.min(1, data[c][i]));
+                    view.setInt16(at, v < 0 ? v * 0x8000 : v * 0x7fff, true);
+                    at += 2;
+                }
+            }
+            return new Blob([view], { type: 'audio/wav' });
+        }
+
+        /* the list of recordings */
+        function renderList() {
+            const list = document.getElementById('rec-list');
+            list.innerHTML = '';
+            recordings.forEach(function (rec) {
+                const row = document.createElement('div');
+                row.className = 'rec-item' + (rec === current ? ' selected' : '');
+                row.onclick = function (e) {
+                    if (e.target.closest('button, input') || rec === current || recording) return;
+                    selectRecording(rec);
+                };
+
+                const name = document.createElement('input');
+                name.className = 'rec-name';
+                name.value = rec.name;
+                name.title = t('Click to rename', '클릭해서 이름 바꾸기');
+                name.onfocus = function () { if (rec !== current && !recording) selectRecording(rec); };
+                name.onchange = function () {
+                    rec.name = name.value.trim().slice(0, 60) || rec.name;
+                    name.value = rec.name;
+                    renderRecorder();
+                };
+                /* typing a name must not play violin notes */
+                name.onkeydown = function (e) {
+                    e.stopPropagation();
+                    if (e.key === 'Enter') name.blur();
+                };
+                name.onkeyup = function (e) { e.stopPropagation(); };
+
+                const info = document.createElement('span');
+                info.className = 'rec-info' + (rec.saved ? '' : ' unsaved');
+                info.textContent = seconds(rec.length) + ' · ' +
+                    (rec.saved ? t('✓ saved', '✓ 저장됨') : t('not saved', '저장 안 됨'));
+
+                const json = document.createElement('button');
+                json.className = 'save-json';
+                json.innerHTML = '<i class="bi bi-floppy-fill"></i> ' + t('Violin file', '바이올린 파일');
+                json.title = t('Save as a .json file you can open here again', '여기서 다시 열 수 있는 .json 파일로 저장');
+                json.onclick = function () { saveJson(rec); };
+
+                const wav = document.createElement('button');
+                wav.className = 'save-wav';
+                wav.innerHTML = '<i class="bi bi-music-note-beamed"></i> ' + t('Sound file', '소리 파일');
+                wav.title = t('Save as a .wav file for any music app', '음악 앱에서 들을 수 있는 .wav 파일로 저장');
+                wav.onclick = function () { saveWav(rec, wav); };
+
+                const del = document.createElement('button');
+                del.className = 'delete-rec';
+                del.innerHTML = '<i class="bi bi-trash-fill"></i>';
+                del.title = t('Delete', '지우기');
+                del.onclick = function () { deleteRecording(rec); };
+
+                [name, info, json, wav, del].forEach(function (el) { row.appendChild(el); });
+                list.appendChild(row);
+            });
+            if (!recordings.length) {
+                const empty = document.createElement('p');
+                empty.className = 'rec-info';
+                empty.textContent = t('No recordings yet. Record something, or open a violin file.',
+                                      '아직 녹음이 없어요. 녹음하거나 바이올린 파일을 열어 보세요.');
+                list.appendChild(empty);
+            }
+
+            document.getElementById('open-btn').innerHTML =
+                '<i class="bi bi-folder2-open"></i> ' + t('Open file', '파일 열기');
+            document.getElementById('rec-note').textContent = t(
+                '💡 This list empties when you refresh the page. Save a "Violin file" to keep a recording, and open it again any time!',
+                '💡 페이지를 새로고침하면 목록이 비워져요. "바이올린 파일"로 저장해 두면 언제든 다시 열 수 있어요!');
+        }
+
+        /* warn before leaving the page with recordings that are not saved */
+        window.addEventListener('beforeunload', function (e) {
+            if (recordings.some(function (rec) { return !rec.saved; })) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
 
         function startClock() {
             stopClock();
@@ -2075,9 +2520,10 @@
                 status = t('▶ Playing… ', '▶ 재생 중… ') +
                     seconds(replayTime()) + ' / ' + seconds(recordedLength);
             } else if (notes) {
+                const name = current ? current.name : t('Your recording', '내 녹음');
                 status = currentLang === 'en'
-                    ? 'Your recording: ' + notes + (notes === 1 ? ' note, ' : ' notes, ') + seconds(recordedLength)
-                    : '내 녹음: 음 ' + notes + '개, ' + seconds(recordedLength);
+                    ? name + ': ' + notes + (notes === 1 ? ' note, ' : ' notes, ') + seconds(recordedLength)
+                    : name + ': 음 ' + notes + '개, ' + seconds(recordedLength);
             } else {
                 status = t('Press Record, play something, then press Stop.',
                            '녹음을 누르고 연주한 다음, 멈추기를 누르세요.');
@@ -2116,9 +2562,6 @@
                 ? '<i class="bi bi-stop-fill"></i> ' + t('Stop', '멈추기')
                 : '<i class="bi bi-play-fill"></i> ' + t('Play', '재생');
 
-            const clear = document.getElementById('clear-btn');
-            clear.disabled = recording || !notes;
-            clear.innerHTML = '<i class="bi bi-trash-fill"></i> ' + t('Delete', '지우기');
         }
 
         /* ---------- everything on screen ---------- */
@@ -2126,6 +2569,7 @@
             renderNow();
             renderSong();
             renderRecorder();
+            renderList();
             renderSpots();
             document.getElementById('keyboard-hint').textContent = inputMode === 'keys'
                 ? t('⌨️ Keys 1–8 play the E string, Q–I the A string, A–K the D string and Z–, (comma) the G string. Small dark spots are sharps and flats.',
