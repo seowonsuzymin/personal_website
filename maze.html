@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- favicon: the little icon in the browser tab -->
+    <link rel="icon" type="image/png" href="love.png">
+    <link rel="apple-touch-icon" href="love.png">
+    <style>
+        body {
+            background: linear-gradient(to bottom, #e6f6dc, #fdf3dc);
+            min-height: 100vh;
+            font-family: 'Comfortaa', sans-serif;
+            margin: 0;
+            padding: 20px 16px 40px;
+            text-align: center;
+            box-sizing: border-box;
+            /* Korean: only wrap at spaces, never in the middle of a word */
+            word-break: keep-all;
+            color: #3d5a2f;
+        }
+
+        h1 {
+            color: #3f8f3a;
+            margin: 10px 0 4px;
+        }
+
+        h1 .bi {
+            color: #f2879f;
+        }
+
+        h2 {
+            color: #3f8f3a;
+            font-size: 18px;
+            margin: 0 0 12px;
+        }
+
+        .hint {
+            color: #7a8f6a;
+            font-size: 14px;
+            margin: 0 0 18px;
+        }
+
+        button {
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Comfortaa', sans-serif;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #357abd;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* top corners, same as the other pages */
+        #back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 100;
+            background-color: #f2879f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        #back-link:hover {
+            background-color: #d96d85;
+        }
+
+        #lang-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .panel {
+            max-width: 760px;
+            margin: 0 auto 18px;
+            background-color: #fffdf5;
+            border: 4px solid #b9dca8;
+            border-radius: 24px;
+            padding: 18px;
+            box-shadow: 0 10px 26px rgba(63, 143, 58, 0.15);
+        }
+
+        /* ---------- the menu ---------- */
+        #characters {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .char-card {
+            background-color: #ffffff;
+            color: #3d5a2f;
+            border: 3px solid #dcefd2;
+            border-radius: 18px;
+            padding: 10px 14px 12px;
+            width: 140px;
+        }
+
+        .char-card:hover {
+            background-color: #f3fbee;
+        }
+
+        .char-card.chosen {
+            border-color: #3f8f3a;
+            background-color: #eaf7e3;
+        }
+
+        .char-card canvas {
+            display: block;
+            margin: 0 auto 6px;
+        }
+
+        .char-name {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .char-item {
+            font-size: 12px;
+            color: #7a8f6a;
+            margin-top: 2px;
+        }
+
+        #levels {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+        }
+
+        .level-btn {
+            background-color: #ffffff;
+            color: #3d5a2f;
+            border: 3px solid #b9dca8;
+            border-radius: 16px;
+            padding: 10px 4px 8px;
+            min-height: 92px;
+        }
+
+        .level-btn:hover {
+            background-color: #f3fbee;
+        }
+
+        .level-btn .num {
+            display: block;
+            font-size: 22px;
+            font-weight: 700;
+            color: #3f8f3a;
+        }
+
+        .level-btn .stars {
+            display: block;
+            font-size: 15px;
+            letter-spacing: 1px;
+            margin: 3px 0;
+        }
+
+        .level-btn .badges {
+            display: block;
+            font-size: 12px;
+            min-height: 15px;
+        }
+
+        .level-btn.locked {
+            background-color: #eef1ea;
+            border-color: #d9e0d2;
+            color: #a8b39e;
+            cursor: default;
+        }
+
+        .level-btn.locked .num {
+            color: #a8b39e;
+        }
+
+        /* the two gardens: green levels 1-10 and the autumn Wild Garden 11-20 */
+        #garden-tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 0 0 14px;
+        }
+
+        .garden-tab {
+            background-color: #ffffff;
+            color: #3d5a2f;
+            border: 3px solid #b9dca8;
+            border-radius: 14px;
+            font-weight: 700;
+        }
+
+        .garden-tab:hover {
+            background-color: #f3fbee;
+        }
+
+        .garden-tab.chosen {
+            background-color: #3f8f3a;
+            border-color: #3f8f3a;
+            color: #ffffff;
+        }
+
+        .garden-tab.wild {
+            border-color: #f0b27a;
+            color: #b4531f;
+        }
+
+        .garden-tab.wild:hover {
+            background-color: #fff3e6;
+        }
+
+        .garden-tab.wild.chosen {
+            background-color: #d9692c;
+            border-color: #d9692c;
+            color: #ffffff;
+        }
+
+        .garden-tab.snow {
+            border-color: #a9cbe8;
+            color: #3d7fb8;
+        }
+
+        .garden-tab.snow:hover {
+            background-color: #eef6fd;
+        }
+
+        .garden-tab.snow.chosen {
+            background-color: #4a8fcf;
+            border-color: #4a8fcf;
+            color: #ffffff;
+        }
+
+        .garden-tab.locked,
+        .garden-tab.locked:hover {
+            background-color: #eef1ea;
+            border-color: #d9e0d2;
+            color: #a8b39e;
+            cursor: default;
+        }
+
+        #garden-note {
+            color: #b4531f;
+            font-size: 14px;
+            margin: -4px 0 12px;
+        }
+
+        .level-btn.wild {
+            border-color: #f0b27a;
+        }
+
+        .level-btn.wild:hover {
+            background-color: #fff3e6;
+        }
+
+        .level-btn.wild .num {
+            color: #c2571f;
+        }
+
+        .level-btn.snow {
+            border-color: #a9cbe8;
+        }
+
+        .level-btn.snow:hover {
+            background-color: #eef6fd;
+        }
+
+        .level-btn.snow .num {
+            color: #3d7fb8;
+        }
+
+        .level-btn.snow.locked {
+            border-color: #d6e2ec;
+        }
+
+        .level-btn.snow.locked .num,
+        .level-btn.wild.locked .num {
+            color: #a8b39e;
+        }
+
+        .level-btn.wild.locked {
+            border-color: #e8dccd;
+        }
+
+        .level-btn.wild.locked .num {
+            color: #a8b39e;
+        }
+
+        .star-on { color: #f2b51b; }
+        .star-off { color: #d9d4c4; }
+
+        #total-stars {
+            color: #7a8f6a;
+            font-size: 14px;
+            margin: 12px 0 0;
+        }
+
+        /* ---------- the game ---------- */
+        #hud {
+            max-width: 900px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .hud-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background-color: #ffffff;
+            border: 2px solid #b9dca8;
+            border-radius: 14px;
+            padding: 6px 12px;
+            font-size: 14px;
+            font-weight: 700;
+            color: #3d5a2f;
+        }
+
+        #timer-chip.low {
+            border-color: #e0594f;
+            color: #e0594f;
+        }
+
+        .key-dot {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 3px;
+            vertical-align: -1px;
+            border: 2px solid rgba(0, 0, 0, 0.2);
+        }
+
+        .small-btn {
+            padding: 7px 12px;
+            font-size: 13px;
+            background-color: #7cb66b;
+        }
+
+        .small-btn:hover {
+            background-color: #5f9a4f;
+        }
+
+        #board-wrap {
+            position: relative;
+            display: inline-block;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 10px 26px rgba(47, 111, 44, 0.3);
+            touch-action: none;
+            line-height: 0;
+        }
+
+        #board {
+            display: block;
+        }
+
+        #toast {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: rgba(255, 253, 245, 0.95);
+            color: #a8402f;
+            border-radius: 12px;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.3;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        #toast.good {
+            color: #3f7a32;
+        }
+
+        /* a card that sits over the maze: level intro, stars, time's up */
+        .overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(30, 60, 25, 0.45);
+            line-height: 1.4;
+        }
+
+        .overlay-card {
+            background-color: #fffdf5;
+            border: 4px solid #b9dca8;
+            border-radius: 22px;
+            padding: 18px 22px;
+            max-width: 380px;
+            width: calc(100% - 60px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        }
+
+        .overlay-card h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .overlay-card p {
+            font-size: 14px;
+            margin: 6px 0;
+        }
+
+        .mission {
+            background-color: #eaf7e3;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-weight: 700;
+        }
+
+        .tip {
+            color: #8a6a2a;
+            background-color: #fff3d6;
+            border-radius: 12px;
+            padding: 8px 10px;
+        }
+
+        .big-stars {
+            font-size: 44px;
+            letter-spacing: 6px;
+            margin: 4px 0;
+        }
+
+        .big-stars span {
+            display: inline-block;
+            animation: pop 0.4s ease-out backwards;
+        }
+
+        .big-stars span:nth-child(2) { animation-delay: 0.25s; }
+        .big-stars span:nth-child(3) { animation-delay: 0.5s; }
+
+        @keyframes pop {
+            from { transform: scale(0); }
+            70%  { transform: scale(1.3); }
+            to   { transform: scale(1); }
+        }
+
+        .overlay-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .go-btn {
+            background-color: #3f8f3a;
+        }
+
+        .go-btn:hover {
+            background-color: #2f6f2c;
+        }
+
+        .soft-btn {
+            background-color: #b6a6d9;
+        }
+
+        .soft-btn:hover {
+            background-color: #9b89c4;
+        }
+
+        #controls-hint {
+            color: #7a8f6a;
+            font-size: 12px;
+            margin: 10px 0 0;
+        }
+
+        /* arrow buttons for phones and tablets */
+        #dpad {
+            display: none;
+            grid-template-columns: repeat(3, 58px);
+            grid-template-rows: repeat(2, 52px);
+            gap: 6px;
+            justify-content: center;
+            margin: 12px auto 0;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        #dpad button {
+            font-size: 22px;
+            padding: 0;
+            border-radius: 14px;
+            background-color: #7cb66b;
+        }
+
+        #dpad button:active {
+            background-color: #3f8f3a;
+        }
+
+        #dpad .up { grid-column: 2; grid-row: 1; }
+        #dpad .left { grid-column: 1; grid-row: 2; }
+        #dpad .down { grid-column: 2; grid-row: 2; }
+        #dpad .right { grid-column: 3; grid-row: 2; }
+
+        @media (pointer: coarse) {
+            #dpad { display: grid; }
+        }
+    </style>
+    <title data-en="Garden Maze" data-ko="정원 미로">Garden Maze</title>
+</head>
+<body>
+
+    <a id="back-link" href="자기소개.html"><i class="bi bi-arrow-left-circle-fill"></i> <span data-en="Back to My Page" data-ko="내 페이지로">Back to My Page</span></a>
+    <button id="lang-toggle" onclick="toggleLanguage()">한국어</button>
+
+    <h1><i class="bi bi-flower1"></i> <span data-en="Garden Maze" data-ko="정원 미로">Garden Maze</span> <i class="bi bi-flower1"></i></h1>
+    <p class="hint" data-en="Collect everything hidden in the hedges, then find the garden gate!" data-ko="울타리 속에 숨겨진 것들을 모두 모으고, 정원 문을 찾아 나가세요!">Collect everything hidden in the hedges, then find the garden gate!</p>
+
+    <!-- the menu: pick a friend and a level -->
+    <div id="menu">
+        <div class="panel">
+            <h2 data-en="1. Choose your friend" data-ko="1. 친구를 고르세요">1. Choose your friend</h2>
+            <div id="characters"></div>
+        </div>
+        <div class="panel">
+            <h2 data-en="2. Choose a level" data-ko="2. 레벨을 고르세요">2. Choose a level</h2>
+            <div id="garden-tabs"></div>
+            <p id="garden-note" class="hidden"></p>
+            <div id="levels"></div>
+            <p id="total-stars"></p>
+        </div>
+    </div>
+
+    <!-- the game -->
+    <div id="game" class="hidden">
+        <div id="hud">
+            <div class="hud-group">
+                <span class="chip" id="level-chip"></span>
+                <span class="chip" id="items-chip"></span>
+                <span class="chip hidden" id="keys-chip"></span>
+                <span class="chip hidden" id="timer-chip"></span>
+            </div>
+            <div class="hud-group">
+                <button class="small-btn" id="sound-btn" onclick="toggleSound()"></button>
+                <button class="small-btn" id="restart-btn" onclick="startLevel(levelIndex)"></button>
+                <button class="small-btn" id="menu-btn" onclick="showMenu()"></button>
+            </div>
+        </div>
+
+        <div id="board-wrap">
+            <canvas id="board"></canvas>
+            <div id="toast" class="hidden"></div>
+            <div class="overlay hidden" id="overlay">
+                <div class="overlay-card" id="overlay-card"></div>
+            </div>
+        </div>
+
+        <div id="dpad">
+            <button class="up" data-dir="up">▲</button>
+            <button class="left" data-dir="left">◀</button>
+            <button class="down" data-dir="down">▼</button>
+            <button class="right" data-dir="right">▶</button>
+        </div>
+        <p id="controls-hint"></p>
+    </div>
+
+    <script>
+        let currentLang = 'en';
+
+        function t(en, ko) {
+            return currentLang === 'en' ? en : ko;
+        }
+
+        /* ---------- the levels ---------- */
+        /* # hedge   . path   S start   E garden gate (the exit)   * something to collect
+           a / b  gold / blue key    A / B  gold / blue locked gate
+           h / j  hedgehog walking across / up and down
+           z / y  bee flying across / up and down
+           c / C  red key / red locked gate
+           1 1 / 2 2  a pair of secret tunnel holes: step in one, pop out of the other
+           s      a snail that wanders slowly around its own little patch
+           night: only a little circle around you is lit
+           timer: reach the gate before the time runs out
+           ~      ice: you slide until something stops you
+           wild:  the autumn Wild Garden, with faster animals and less spare time
+           winter: the Snowy Garden, with ice, penguins and robins, even faster animals and the least spare time */
+        const LEVELS = [
+            { // level 1
+              map: [
+                '#############',
+                '#S.........*#',
+                '#.#######.###',
+                '#.#.....#...#',
+                '#.#.###.###.#',
+                '#.#...#.....#',
+                '#.###.#####.#',
+                '#...#.#*..#.#',
+                '###.#.###.#.#',
+                '#*..........E',
+                '#############'
+              ] },
+            { // level 2
+              map: [
+                '#################',
+                '#........*#....S#',
+                '#.###.#####.###.#',
+                '#.#*#.........#.#',
+                '#.#.###########.#',
+                '#.....#*..#.....#',
+                '#####.###.#.#####',
+                '#.........#.#...#',
+                '#.#.#.#.#.#.#.#.#',
+                '#...#...#.#...#.#',
+                '#.#.#####.#####.#',
+                'E.#........*#...#',
+                '#################'
+              ] },
+            { // level 3
+              map: [
+                '###################',
+                '#S..........#..*#.#',
+                '###.#####.#.#.###.#',
+                '#..........a#.#...#',
+                '#.###########.#.#.#',
+                '#.......#...#.....#',
+                '#######.#.#.#####.#',
+                '#.......#.#....*#.#',
+                '#.#######.###.###.#',
+                '#A..#......*#...#.#',
+                '###.#.#########.#.#',
+                '#...#.#*..#.....#.#',
+                '#.###.###.#.#####.#',
+                '#.........#.......E',
+                '###################'
+              ] },
+            { // level 4
+              map: [
+                '#####################',
+                '#*..............#..S#',
+                '#####.#########.###.#',
+                '#...........#.......#',
+                '#.#.#.###.#.#.###.#.#',
+                '#.#.#.....#j#.#.....#',
+                '#.#.###.###.#.###.#.#',
+                '#.#...#.#...#.......#',
+                '#.#.#.#.#.###.#####.#',
+                '#.#.#*#.#...#....*#.#',
+                '#.#.###.###.#.#####.#',
+                '#.#.........#...#...#',
+                '#.#######.###.#.#.###',
+                'E.........#*..#....*#',
+                '#####################'
+              ] },
+            { // level 5
+              map: [
+                '#####################',
+                '#.........#.........E',
+                '#.#######.#.#####.#.#',
+                '#.......#*#.#...#*#.#',
+                '#######.###.#.#.###.#',
+                '#...#...#...#...#...#',
+                '#.#.#.###.###.#.#.###',
+                '#.#.....#.#...#.#...#',
+                '#.#.###.#.#.###.#.#.#',
+                '#..*....#.#.#...#.#.#',
+                '#.#######.#.#.###.#.#',
+                '#...........#.#*..#.#',
+                '#.#########.#.#####.#',
+                '#...#*..#...#.#.....#',
+                '###.###.#.#####.###.#',
+                '#S......#...........#',
+                '#####################'
+              ], night: true },
+            { // level 6
+              map: [
+                '#######################',
+                '#....................S#',
+                '#.###.#####.#.#######.#',
+                '#.#*#...#...#.....#...#',
+                '#.#.###.#.###.#.#.#.#.#',
+                '#.....#.#..*#.#..h..#.#',
+                '#.###.#.#.###.#.#####.#',
+                '#...#*#...#...#..z..#.#',
+                '#.#.#####.#.###.#####.#',
+                '#.#.....#.#.#...#.....#',
+                '#.#####.#.#.#.#.#.###.#',
+                '#.....#.#*#.#.....#...#',
+                '#.#.#.#.###.#.###.###.#',
+                '#.#*#...#...#...#...#.#',
+                '#.###.#.#.###.#.###.#.#',
+                'E.....#...#*..#.......#',
+                '#######################'
+              ], timer: true },
+            { // level 7
+              map: [
+                '#########################',
+                '#*............#*........E',
+                '###.#########.#########.#',
+                '#...#.....#a#.#.......#.#',
+                '#.#.#.###.#.#.#.#####.#.#',
+                '#.#*#.#...#.#*#....B#...#',
+                '#.###.#.###.#.#.###.#####',
+                '#.#...#.#b#...#..*#.....#',
+                '#.#.###.#.#.#######.###.#',
+                '#.#..*#.#...#A....#.#...#',
+                '#.#####.#.#.#.###.###.#.#',
+                '#...#.....#..........y#.#',
+                '#.###.###.#.#.#####.#.#.#',
+                '#.....#.....#.....#.....#',
+                '#######.#.#######.#.###.#',
+                '#S................#.....#',
+                '#########################'
+              ] },
+            { // level 8
+              map: [
+                '#########################',
+                '#.....#.....#..........S#',
+                '#.###.#.#.###.#.#######.#',
+                '#.#*..#.#...#...h...#...#',
+                '#.###.#.#.#.#######.#.#.#',
+                '#...#.....#.#.......#.#.#',
+                '#.#.#######.#####.#.#.#.#',
+                '#.#.#....*#.........#...#',
+                '#.#.#.#.###########.#.#.#',
+                '#*#.#.......#..h..#.....#',
+                '###.#.###.###.#.###.###.#',
+                '#...#...#.......#.....#.#',
+                '#.#.###.#######.#.#.###.#',
+                '#.#.#...#*....#...#.....#',
+                '#.#.#.#######.###########',
+                '#...#...#.....#*....#...#',
+                '#.#####.#.###.###.#.#.#.#',
+                'E.........#*......#...#*#',
+                '#########################'
+              ], night: true },
+            { // level 9
+              map: [
+                '###########################',
+                '#S..#..A..........#*.....*#',
+                '#.#.#.#########.#.###.#.###',
+                '#.#...#.....#...#...#.....#',
+                '#.#.#.#.###.#.#####.#.###.#',
+                '#.#.#...#...#.#*..........#',
+                '###.#####.###.###########y#',
+                '#...#......a#...#.......#.#',
+                '#.###.#########.#.###.#.#.#',
+                '#...#....*#.....#...#.....#',
+                '#.#.###.###.###.#.#.#.#.###',
+                '#.#.....#...#*#.#.....#...#',
+                '#.###.#.#.###.#.#.#######.#',
+                '#.#..h..#.......#.........#',
+                '#.#####.###.###.#########.#',
+                '#.#...#...#...#....*#.....#',
+                '#.#.#.###.###.#######.#####',
+                '#...#......*#.............E',
+                '###########################'
+              ], timer: true },
+            { // level 10
+              map: [
+                '#############################',
+                'E.....#*................#...#',
+                '###.#.#########.###.###.#.#.#',
+                '#...#.........#...#B#...#*#.#',
+                '#.#######.#.#.###.#.#.#####.#',
+                '#.#*........#...#*#.#.#.....#',
+                '#.###.#########.###.#.#.#.#.#',
+                '#...........#*......#.#*#.#A#',
+                '#####.#.#.#.#########.###.#.#',
+                '#a..#...#.......#.......#...#',
+                '###.#####.###.#.#.#.#.#.#.#.#',
+                '#.......#..z..#.#*#...#...#j#',
+                '#.#####.#.#####.###.#.###.#.#',
+                '#.#b....#.....#...#...#.....#',
+                '#.###########.###.###.#.#####',
+                '#.....#.......#...#...#y#...#',
+                '#.###.#.#######.###.###.###.#',
+                '#.#...#.........#.#.....#...#',
+                '#.#.#.###########.#.#.###.#.#',
+                '#*#.......................#S#',
+                '#############################'
+              ], night: true, timer: true },
+
+            /* ----- the Wild Garden: autumn, faster animals, tighter timers ----- */
+            { // level 11
+              map: [
+                '###############################',
+                '#.....#...#...............#*..E',
+                '#.#.#.#.#.#.###.#########.###.#',
+                '#.#.#*#.#.....#.#.......#...#.#',
+                '#.#.###.#.#.#.#.#.#####.###.#.#',
+                '#*#.....#.....#.......#.#1#...#',
+                '#####.#.#############.#.#.###.#',
+                '#...#.....#.....#..A....#...#.#',
+                '#.#.#####.#.###.#.###.###.###.#',
+                '#.#.....#*#.#1#...#.........#.#',
+                '#.#####.###.#.#############.#.#',
+                '#.#...#.#...#...............#.#',
+                '#.#.#####.###.#.#.###########.#',
+                '#.........#...#y#...#..h..#...#',
+                '#.#####.#.#.###.#.#.#.###.#.###',
+                '#.....#a#.#.......#...#*#.#...#',
+                '#####.###.#.#####.#####.#.###.#',
+                '#...#.#...#.......#.....#..*#.#',
+                '#.#.#.#.###.#.#####.###.#.###.#',
+                '#S......#*..........#*........#',
+                '###############################'
+              ], wild: true },
+            { // level 12
+              map: [
+                '###############################',
+                '#.............#...........#..S#',
+                '#.#.#########.#.###.#####.###.#',
+                '#...#.....#*#.#.#...#..*#A#...#',
+                '#.#.#.###.#.#y#.#.###.###.#.###',
+                '#.#*#.#...#.#.#....b..#...#...#',
+                '#.###.#.###.#.#.#.###.#.#####.#',
+                '#.#...#.......#c#...#...#.....#',
+                '#.#.#.#.#.#.#####.#.#.###.###.#',
+                '#.#...#.#.#.#...#.#...#...#*#.#',
+                '#.#####.#.#.#.#.#.#j#.#.###.#.#',
+                '#..*#...#.#.#.#C#*#.....#...#.#',
+                '#.###.###.#.#.#.###.#####.#.#.#',
+                '#...........#.#.#...#a....#...#',
+                '#######.#####.#.#.#####.#####.#',
+                '#.....#.......#.#.......#...#.#',
+                '#.###.#.###.###.#######.#.#.###',
+                '#.#*#...#...#.#.#.....#B..#...#',
+                '#.#.#####.###.#.#.#.#.#######.#',
+                'E.........#*......#...........#',
+                '###############################'
+              ], wild: true },
+            { // level 13
+              map: [
+                '###############################',
+                '#.....#....*#.#.....#........S#',
+                '#.###.#.#####.#.###.#.#.#####.#',
+                '#..*#.#.#...#...#*#.#.#.....#.#',
+                '#####.#.#.#.#.###.#.#.#####.###',
+                '#.....#...#.#.....#.......#...#',
+                '#.###.#.###.###########.###.#.#',
+                '#...#...............#.......#.#',
+                '#.#.###############.#####.#.#.#',
+                '#.#.........#*....#...........#',
+                '#.#######.#.###.#.#####.#.###.#',
+                '#...#.....#..h..#.....#.#.#...#',
+                '###.#.#############.#.#.#.#####',
+                '#*..#.....#...........#.#.....#',
+                '#######.#.#.###.#.#.###.#####.#',
+                '#.....#*#.#.#.....#..*#...#...#',
+                '#.###.###.#.#.###########.#.###',
+                '#...#.......#...........#y#...#',
+                '###.#.#.###.#.#########.#.###.#',
+                '#...#...#...#.......#...#...#.#',
+                '#.#.#####.#####.###.#.#####.#.#',
+                'E.............s.#*..#.........#',
+                '###############################'
+              ], wild: true, timer: true },
+            { // level 14
+              map: [
+                '#################################',
+                '#...#.....#...........#*#.......E',
+                '#.#.#.###.#.#####.###.#.#s#####.#',
+                '#.#.#...#...#..*#.....#.#.#.....#',
+                '#.#.###.###.#.###.#####.#.#.###.#',
+                '#.#...#.#...#.#...#.....#.#.#*#.#',
+                '#.###.#.#.#.#.#.#.#.#####.#.#.#.#',
+                '#.#2#...#.#.#.#.#*#.#..*#.#.#...#',
+                '#.#.#####.#.#.#.###.#.###.#.###.#',
+                '#.........#.........#.#...#...#.#',
+                '###.#########.#####.#.#.#.###.#.#',
+                '#..........1#.#.........#.....#.#',
+                '#.###.###.###.#.#.#.#####.#####.#',
+                '#...#.#...#.....#.......#...#...#',
+                '#####.#.###.###########.###.#.###',
+                '#...#.#*#...#2......#*..#...#...#',
+                '#.#.#.###.#.###.###.#####.###.#.#',
+                '#.#...#...#.....#*#.......#...#.#',
+                '#.#.#.#.###.#.###.###.#.###.###.#',
+                '#.#...#y#1..#.#.......#......*#.#',
+                '#.###.#.#####.#.#.#############.#',
+                '#S............#.................#',
+                '#################################'
+              ], wild: true, night: true },
+            { // level 15
+              map: [
+                '#################################',
+                '#*.....*#....A....#...........#S#',
+                '###.#####.#.###.#.#.###.#####.#.#',
+                '#...#.....#...#.#...#b..#.......#',
+                '#.###.#.#.#.#.#.#########.#.#####',
+                '#.#B..#.....#............j#.....#',
+                '#.#.#######.#############.#.###.#',
+                '#.#.#.....#c#.....#.....#.....#.#',
+                '#.#.#.###.###.###.#.###.#######.#',
+                '#...#...#.....#*#...#...#...#...#',
+                '#.#####.#######.#####.###.#.#.###',
+                '#.#*#...#.....#.....#y#*..#.#...#',
+                '#.#.#.###.###.#####.#.#####.###.#',
+                '#.#.........#.......#.....#...#.#',
+                '#.#.###.#.#.#.###########.###.#.#',
+                '#...#*#.#.#...h...#.......#...#.#',
+                '###.#.#.#.#.###.#.#.#######.###.#',
+                '#*#C#.#...#.....#.#.........#...#',
+                '#.#.#.###.#.###.#.#.#########.#.#',
+                '#.#...#*#.#...#*#.....#......a#.#',
+                '#.###.#.#.#.#.###.#.#.###.#.###.#',
+                'E.......#...#.......#.....#.....#',
+                '#################################'
+              ], wild: true, timer: true },
+            { // level 16
+              map: [
+                '#################################',
+                '#S.......a#.....#.#*#.....#....*#',
+                '###.#####.#.#.#.#.#.#.###.#.#####',
+                '#...#.......#.#...#.....#.#.....#',
+                '#.###.#.#####.###.#####.#.#.###.#',
+                '#...#...#...#.#...#.......#..*#.#',
+                '#.#.#.###.#.#.#.###.###.#######.#',
+                '#.#.#.#...#.#.#...#...#.....#...#',
+                '###.#.#.###.#.###.###.#.###.#.#.#',
+                '#...#.#.#.....#.....#...#*#...#*#',
+                '#.#.#.#.#############.###.#.#.###',
+                '#.#b#.....#.......#.......#.#...#',
+                '#.###.###.#.###.#.#.###.#.#s###.#',
+                '#...#...#.#...#...#...#.#...#...#',
+                '#.#.###.#.#.#.#.#.###.#.###.#.#.#',
+                '#.#.#..A#..B#...#...#.#...z...#.#',
+                '#.#.#.#######.#######.###.#.###.#',
+                '#.#.#.#.....#.#.....#.....#.....#',
+                '#.#.#y#####.#.#.###.#####.#.#.###',
+                '#.#.#.#...#.#...#.#..*#...#.#..*#',
+                '###.#.#.#.#.#####.#.###.###.#####',
+                '#.........#...#*..#.#...#*......#',
+                '#.#######.#.#.###.#.#.#########.#',
+                '#...........#.....#.............E',
+                '#################################'
+              ], wild: true, night: true },
+            { // level 17
+              map: [
+                '###################################',
+                '#.....#.........................#S#',
+                '#.###.#.#############.#####.###.#.#',
+                '#...#*#y#2..#..A......#1......#.#.#',
+                '#.#.###.###.#.#####.#.#######.#.#.#',
+                '#.#.....#.....#*....#.......#...#.#',
+                '#.#######.#.#.#######.#####.#.###.#',
+                '#.........#.....#...#...#...#.#...#',
+                '#.#####.#####.#.#.#.###.#.#.#.#.#.#',
+                '#a#...#b#...#.#...#....j#...#.#.#.#',
+                '###.#.###.#.#.#.###.#.#.###.#.#.#.#',
+                '#...#...#C#...#...#*#......B#...#.#',
+                '#.#####.#.#.###.#.###.###########.#',
+                '#.........#.....#...s.#...........#',
+                '#.###.###.#######.#####.###.#######',
+                '#...#...#*#...#*#.#...#...#.......#',
+                '###.###.###.#.#.#.#.#.###.###.###.#',
+                '#*#...#...#.#.#...#...#c#...#.....#',
+                '#.###.###.#.#.#####.#.#.###.#.###.#',
+                '#.#....*#.#.#.....#.#.#.#...#.#...#',
+                '#.#.#####.#.#####.#.#.#.#.#####.#.#',
+                '#...#.......#*..#.#.#*#.....#...#.#',
+                '#.###.#####.###.#.#.###.###.#.###.#',
+                'E..*#...............#2........#1..#',
+                '###################################'
+              ], wild: true, timer: true },
+            { // level 18
+              map: [
+                '###################################',
+                'E.#.............................#.#',
+                '#.#.###.#######.#.#####.#####.#.#.#',
+                '#...#...#...#*#.#.....#.....#.#.#.#',
+                '#####.###.#.#.#.#####.#####.#.#.#.#',
+                '#...#...#.#.#.#....s..#..*#.#.#...#',
+                '#.#.#.#.#.#.#.#####.###.###.#.#.#.#',
+                '#...#*#.#.#.#.#...#...#...#.#...#.#',
+                '#.#####.#.#.#.#.#.#.#.#.#.#.#.#.#.#',
+                '#.....#...#.#...#.#.#...#...#.#.#.#',
+                '#.#.#.#####.#.#.#.#.#########.#.#.#',
+                '#...#.....#.....#...#.....#*..#s#.#',
+                '#.#.#.###.###.#####.#.###.###.#.#.#',
+                '#.#.#...#...#.....#...#*#...#.#.#.#',
+                '#.#.#.#.###.#####.#####.###.#.#.#.#',
+                '#...#*#....y#..h..#*..#.....#...#.#',
+                '#########.#.#.#######.#.#######.#.#',
+                '#.........#...#.....#.#.........#.#',
+                '#.###.#########.###.#.###.#.#####.#',
+                '#..*#........*#...#...#...#.#.#...#',
+                '#######.###.###.#.###.#.###.#.#.###',
+                '#...........#...#...#*#...#.#.#.#.#',
+                '#.###########.###.#.###.#.#.#.#.#.#',
+                '#.................#.........#....S#',
+                '###################################'
+              ], wild: true, night: true, timer: true },
+            { // level 19
+              map: [
+                '#####################################',
+                '#S....#*....#.........#............*#',
+                '#.###.###.#.#.#####.#.#.###.#########',
+                '#.#a#.#b#.........#...#.........#...#',
+                '#.#.#.#.#######.###.#####.#####.#.#.#',
+                '#...#...#..h..#*#...#.....#...#...#.#',
+                '###.#####.###.###.###.#####.#.#####.#',
+                '#.........#1#...#.....#.....#.#..h..#',
+                '#.###.#####.###.#.#####.#.###.#.###.#',
+                '#y#2....#.....#.#.....#*#.#...#...#.#',
+                '#.#####.#.###.#.#####.###.#.#####.#.#',
+                '#.....#.....#.....#*#.....#.#..*#.s.#',
+                '#####.#####.#####.#.#######.#.#####.#',
+                '#...#........B#*#C#...#...........#.#',
+                '#.###.###.###.#.#.#.#.#.#######.###.#',
+                '#...#..A#...#.#.#.#.#...........#...#',
+                '#.#.#.#.###.#.#.#.#####.###.#####.#.#',
+                '#.#.......#.#.#.#...............#...#',
+                '#.#.#.###.#.#.#.###############.###.#',
+                '#.#...#1#...#.#...#...........#...#.#',
+                '#.#####.###.#.###.#.#########.###.#.#',
+                '#...#....c....#...#.#*#........*#.#.#',
+                '###.#.#.#.#.###.###.#.#.#########.#.#',
+                '#2....#.....#*........#.............E',
+                '#####################################'
+              ], wild: true, night: true },
+            { // level 20
+              map: [
+                '#####################################',
+                '#*.....*#...#b.....................S#',
+                '###.#####.#.#########.###########.#.#',
+                '#...#.....#...#.....#.....#.......#.#',
+                '#.###.#######.#.###.#####.###.#.###.#',
+                '#........*#...#...#.#...#....s#y#...#',
+                '#.#.#######.#####.#.#.#.#.#.#.#.#.#.#',
+                '#.#...#...#.....#.#...#.#...#.#A#a#.#',
+                '#.###.#.###.###.#.###.#.#.#.#.#.###.#',
+                '#..*#.#...#..*#...#.....#1#.#.#.#...#',
+                '#.###.###.#####.###.#######.#.#.#.#.#',
+                '#.....#*#.#...#..*#...#....B#.#...#.#',
+                '#.#####.#.#.#.#######.#.#.###.#.#.#.#',
+                '#...#...#...#.........#...#...#.#...#',
+                '###.#.#.#########.#####.###.#.#.###.#',
+                '#*#.#.............#c......#.......#.#',
+                '#.#.#.#########.#.###.###.#.#####.#.#',
+                '#...#....*#.....#...#...#..h..#2#y..#',
+                '#.###.#####.#######.###.#####.#.#.#.#',
+                '#.#*..#.....#.....#...#2#.....#...#.#',
+                '#.#####.#####.###.###.###.#.###.###.#',
+                '#.#.....#1#...#.....#C....#j..#.....#',
+                '#.#.#####.#.###.###.###.###.###.###.#',
+                'E...#*............#.................#',
+                '#####################################'
+              ], wild: true, night: true, timer: true },
+
+            /* ----- the Snowy Garden: ice, even faster animals, the tightest timers ----- */
+            { // level 21
+              map: [
+                '#####################################',
+                '#...........#*#...............#*....E',
+                '#.#.#######.#.#.#########.###.#####.#',
+                '#...#.....#.#~#s........#...#j#...#.#',
+                '#.###.###.#.#~###.#.###.###.#.#.#.#.#',
+                '#...#.#*#.#.#~....#.#*..........#...#',
+                '###.#.#.#.#.#.#.###.###########.###.#',
+                '#...#...#.#...#.#*#.................#',
+                '#.#####.#.#.###.#.###.###.###########',
+                '#.....#...#*#...#.......#.....~~~~..#',
+                '###.#.#.#.###.#####.###.#.###.#.#.#.#',
+                '#...#.#.#............*#.#...#...#.#.#',
+                '#.###.#.#######.#.#.###.#.#.#####.#.#',
+                '#.#...#.#...#.~~~~#.#...#.#~~~..#...#',
+                '#.#.#.#.#.#.###.#####.###.###.#~#.###',
+                '#...#...#.#...#*#...#~..#.#...#~..#*#',
+                '#########.###.###.#.#~#.#.#.###~###.#',
+                '#.........#.#.#...#.#~#~~~~~...~#...#',
+                '#.#########.#.#.###j#~#~~~~~#####.#.#',
+                '#......a#...#.#.#.#.#~#~~~~~#..z..#.#',
+                '#.#.#####.#.#.#.#.#.#.#~~~~~#.#####.#',
+                '#.#...#...#.#...#...#*#~~~~~......#.#',
+                '#.###.#.#######.#.#####.#.#######.#.#',
+                '#S....#................A............#',
+                '#####################################'
+              ], winter: true },
+            { // level 22
+              map: [
+                '#####################################',
+                '#S..#.~~~~~...z...#A........#...#...#',
+                '#.#.#.###.#######.#.###.#.#.#.#.#.#.#',
+                '#.#...#b#...#...#.#.#*#...#.#.#.#.#.#',
+                '#.#####.#.#.#.#.###j#.#.###.#.#.#.#.#',
+                '#~..#.....#...#...#.#.#...#...#.#*#.#',
+                '#~#.#.###.#######.#.#.#.#.#####.###.#',
+                '#~..#.#1#.#*..#~~~~~..#.......#.....#',
+                '#.###.#.#.###.#~~~~~###.#.#.#.#####.#',
+                '#...#.#.#...#.#~~~~~#...#*#...#...#.#',
+                '###.#.#.###.#.#~~~~~#.#####.#.#.#.#.#',
+                '#.....#.#...#..~~~~~#.......#..B#.#.#',
+                '#.#####.#.#####.###.#.###########.#.#',
+                '#~~~~...#.......#*#.....#.........#*#',
+                '#.#.#.#####.#.###.#.#.#.#.###.#######',
+                '#.#...#.....#.#...#..~#.#...#.......#',
+                '###.###.###.#.#.#.#.#~#####.###.###.#',
+                '#~~~~..~#.....#.#...#~#*..#..h..#*#.#',
+                '#.#.#.#~#.#####.###.#~###.###.###.#.#',
+                '#.#*#.#~..#*......#a#.#1#...#.....#.#',
+                '#.###.#~#########.###.#.###.###.###.#',
+                '#.#...#~..z.#.....#.......#...#.#...#',
+                '#.#.#######.#.#####.#####.###.#.#.#.#',
+                '#...........#..............*#.....#.E',
+                '#####################################'
+              ], winter: true, night: true, timer: true },
+            { // level 23
+              map: [
+                '#####################################',
+                '#.....#...........#.......#*........E',
+                '#####.#.#####.###.#.#.###.#######.#.#',
+                '#.....#...#1#...#*#.#...#.......#.#.#',
+                '#.###.###.#.###.###.###.#######.#.#.#',
+                '#.#a...b#.#....B......#...#C....#.#.#',
+                '#.#.#####.###.#.#####.###.#.#####.#.#',
+                '#~~~~~#...#...#...#...#*#.#.....s.#.#',
+                '#####.#.###.#####.#.###.#.###.#.###.#',
+                '#.....#.#...#.....#.....#...#.......#',
+                '#.###.#.#.#y#.#########.###.#####.###',
+                '#.#2.....A#.#.~~~.#..z..#*#.....#.#*#',
+                '#.#####.###.###.#.#.#.###.#####.#.#.#',
+                '#.........#...#.#.........#.....#...#',
+                '#####.#######.#.#########.#.###.#####',
+                '#.....#~...h..#...#*....#~..#*..#...#',
+                '#.###.#~#########.###.#.#~#.#####.#.#',
+                '#...#1#~...2#...#...#.#.#~#~~~~.....#',
+                '###.###.#####.#.#.#.#.#.#~#.###.###.#',
+                '#...#...#.....#.....#.#.#.#.........#',
+                '#.###.###.#.#########.#.#.#.#######.#',
+                '#...#.#...#.......#*..#...#j#*#.....#',
+                '###.#.#.###.#####.#####.###.#.#.#####',
+                '#...#.#.#*....#*#......~~~~.#...#c..#',
+                '#.###.#.#####.#.#######.#.###.#.###.#',
+                '#S....#.......#......~~~~...~~~.....#',
+                '#####################################'
+              ], winter: true, timer: true },
+            { // level 24
+              map: [
+                '#####################################',
+                '#......*#......~~~~~.......C........E',
+                '#.###.###.###.#####.###.#######.#.#.#',
+                '#..*#.....#*#.......#.~~~~~...#.....#',
+                '#.#######.#.#.#####.#.#####.#.#######',
+                '#.#.....#...#.#..*#.#.#*....#~~~....#',
+                '#.#.###.#.###.#.###.#.#####.###.###.#',
+                '#*#...#j..#B..#.#...#.............#.#',
+                '#####.#.###.###.#.#########.#####.#.#',
+                '#..A..#.....#.#.............#..h..#.#',
+                '#.#########.#.#.#######.#####.#.###.#',
+                '#.#.#........y#.#*#..z..#*....#.#...#',
+                '#.#.#.###.###.#.#.#.#######.#.###.###',
+                '#.#..~..#.#...#.#.#...#a....#.#*..#.#',
+                '#.###~#.#.#####.#.###.###.###.#####.#',
+                '#...#~.~#~~~~.#.....#.....#...#...#.#',
+                '#.#.#~#~#.###.#.###.#######.#.#.#.#.#',
+                '#.#..~#~#...#j#.s....~#.......#.#...#',
+                '#.#####~###.#.#######~#.#######.###.#',
+                '#.....#~#*..#~~~~~..#~#.....#...#...#',
+                '###.#.#~#####~~~~~#.#~#####.#.###.#.#',
+                '#.#...#......~~~~~#..~...*#...#...#.#',
+                '#.###.#######~~~~~#############.#.#.#',
+                '#...#.#......~~~~~....#...#.........#',
+                '#.#.#.#.#####.#.###.#.#.#.#.#.###.###',
+                '#S#.....#b..~~~~....#...#..........c#',
+                '#####################################'
+              ], winter: true, night: true },
+            { // level 25
+              map: [
+                '#######################################',
+                '#...........#...................#....S#',
+                '#.#######.###.#.#~###########.#.###.#.#',
+                '#...#*..#.....#.#~#...........#...#.#.#',
+                '#.#.###.#######.#~#.#############.#.#.#',
+                '#.#.......#..z..#~....#~~~~1#.....#.#.#',
+                '#.#######.#.#####~###.#.#.###.#####.#.#',
+                '#......*#.......#...#.#.#.....#.......#',
+                '#.###.###.#####.###.#.###.#####.#####.#',
+                '#...#.~~~~~~....#*#.#..~~~.......~~~~~#',
+                '###.###.#.###.###.#.#.#.#########~~~~~#',
+                '#....2#...#...#...#.#...#2#..~~~#~~~~~#',
+                '#.#########.###~#.#.#.###.#.#.#.#~~~~~#',
+                '#.#*#.......#*.~..#...#.....#.#1#~~~~~#',
+                '#.#.#.#########~#.#####.#####.###.#.#.#',
+                '#...#..h..#.....#...#*#.#...#...#.#.#.#',
+                '###.#####.#.#.#####.#.#.#.#.###.#.#.#.#',
+                '#.....#...#.#.#..s#...#...#...#...#...#',
+                '#.###.#.###.#.#.#.###.###.#####.#######',
+                '#.#...#...#*#.............#..h..#.....#',
+                '#.#.#####.#################.###.#.###.#',
+                '#.#.#*........#...~~~~~...#.#*#...#...#',
+                '#s#.###.#####.#.###.#####.###.#####.###',
+                '#.......#.....#.#*......~~~......*#y#.#',
+                '#.#####.#.#####.###.#.#.#.#########.#.#',
+                'E.......#...........#*#...............#',
+                '#######################################'
+              ], winter: true, night: true, timer: true },
+            { // level 26
+              map: [
+                '#######################################',
+                '#.......#*#...................#*......E',
+                '#.###.#.#.#.#.#.#######.#####.#####.###',
+                '#~..#j......#.#.#...#~~~~.....#...#...#',
+                '#~#.#.#####.#.#.#.#.#.###.#####.#.###.#',
+                '#~#.#.....#*#~~~#.#*#.#...#*......#...#',
+                '#.#.#####.###.#.#.###.#.#####.###.#.#.#',
+                '#.#.#...#.....#...#...#.....#.#*#...#.#',
+                '#.#.#.#.#j#######.#.#.#####.#.#.#####.#',
+                '#.#...#y#.....#*..#.#*#...#...#....*#.#',
+                '#.#.###.#.#.#.#####.###.#.#####.#.###.#',
+                '#..~..#...#.#.#...#..z..#.#.....#.#...#',
+                '#.#~#.#####y#.#.#.#######.#.#.#.###.#.#',
+                '#.#~#.......#...#.........#.#~~~~~#~~~#',
+                '#.#~#####.#.###############.#####.###.#',
+                '#..~#..2#...#1.....~..#*..#.#...#...#.#',
+                '#####.#############~#.###.#.#.#.###.#.#',
+                '#b#~.........s.....~#.....#..........C#',
+                '#.#~#####.#####.#.#~###.#########.#####',
+                '#..~#1..#...#...#...#a..#A......#.#*..#',
+                '#.#~###.###.#.#.#########.#####.#.###.#',
+                '#..~#.....#...#...........#.....#.#B..#',
+                '#.###.###.#################.###.#.#.#.#',
+                '#.#...#.....~~~.....#..h..#.#*..#...#.#',
+                '#.###.#.#.###.#.###.#.###.#.#########.#',
+                '#S....#.~~~~~~..#c....#2..#...........#',
+                '#######################################'
+              ], winter: true, timer: true },
+            { // level 27
+              map: [
+                '#######################################',
+                '#....c#~~~~~..#*#~~~~...z...#...#.....E',
+                '#.#.###~~~~~#.#.#.#.#.#####.#.#.#.#.#.#',
+                '#a#.#..~~~~~#.#...#.....#...#*#...#.#.#',
+                '###.#.#~~~~~#.#.#######.#.#########.#.#',
+                '#...#..~~~~~........#...#.#...z...#.#*#',
+                '#.#.###.#.#########.#.#.#.#.#####.#.###',
+                '#.#...........#..*#j#.#.#...#...#.#C..#',
+                '#.#########.#.#.###.#.#.#.###.#.#.###.#',
+                '#....~..#*#.#.#..~~~~~#.......#.#.~~~~#',
+                '#####~#.#.#.#.#####.###########.#.###.#',
+                '#....~..#.#.#...#...h...#...#......*#.#',
+                '#.###.###.#.###.#.###.#.#.#~#.#######.#',
+                '#.#*#.#...#..*#.#...#...#j.~........#.#',
+                '#.#.#.#.#.#####.###.#.###.#~#######.#.#',
+                '#.#...#.......#.....#.....#~..#~....#.#',
+                '#.#.#########.#######s#######.#~#####.#',
+                '#.#...#...#*#.#.......#...#...#~......#',
+                '#.###.#.#.#~#.#.###.#.#.#.#.###~###.###',
+                '#...#...#.#~......#.#.#.#...#*#.#.....#',
+                '#.#.#####.#~#.###.#.#~#.#####.#.#.###.#',
+                '#b#.#.....#~#.....#..~.~~~~~#...#.#...#',
+                '###.#.#####.#########~###.#.#.###.#.###',
+                '#...#.......#....A#..s....#B..#*..#...#',
+                '#.###########.###.#.#####.#######.###.#',
+                '#S..............#~~~~~............#*..#',
+                '#######################################'
+              ], winter: true, night: true, timer: true },
+            { // level 28
+              map: [
+                '#######################################',
+                '#.....#*..#B........#.....#*..........E',
+                '#.###.###.#.#######~#.#.#.#######.###.#',
+                '#...#.....#...#*..#~#.#.#.......#.#*..#',
+                '#.#.###.#####.###.#~#.#.#.#####.#.#####',
+                '#.#...h...#.......#~..#.....#...#.....#',
+                '#.#######.#.#######.#######~#.###.###.#',
+                '#~......#...#...#..........~#.#*#.#...#',
+                '#~#.###.###.#.#.#.#######.#~#.#.#.#.#.#',
+                '#~#..*#..1#...#~~~~~....#.#~#.#...#.#*#',
+                '#.#####.###.###~~~~~###.#.#.#.###.#.###',
+                '#...~~~~#~..#c.~~~~~..#j#.#.#...#*#...#',
+                '#####.###~#.###~~~~~#.#.#.#.###.#####.#',
+                '#b#...#..~....#~~~~~..#...#...#..C..#.#',
+                '#.#.###.#~#.#.#.###.#.###~#.#.#####.#.#',
+                '#~#j#2#.....#.#..z..#....~....#..s#.#.#',
+                '#~#.#.#######.###########~#####.#.#.#.#',
+                '#~.A#.#..z..#.........#*..#...#...#.#.#',
+                '#~###.#.#.#.#########.#####.#.#.###.#.#',
+                '#~#..~~~~~#.........#.........#...#.#.#',
+                '#~#######.#####.###.#########.#.#.#.#.#',
+                '#....~~~~~....#.#2#y#.........#.#.#...#',
+                '#####~~~~~#.#.#.#.#.#.#.#.#.#.#.#.###.#',
+                '#.#..~~~~~..#..s#...#*#~..#...#*#.....#',
+                '#.#.#~~~~~#.#####.#####~#.#.#########.#',
+                '#S...~~~~~#.....~~~....~#a#........1#*#',
+                '#######################################'
+              ], winter: true, night: true },
+            { // level 29
+              map: [
+                '#######################################',
+                'E.#........~........#.................#',
+                '#.#.#######~#####.#.#.###.#########.#.#',
+                '#.#.#*.....~...*#C#2#j#*#.....#...#*#~#',
+                '#.#.#####.#######.###.#.#####.#.#.###~#',
+                '#.#.......#...#..~~~~~#...#...#.#...#~#',
+                '#.###.#####.#.#.#~~~~~#.#.#.###.###.#~#',
+                '#.....#.....#.#.#~~~~~..#*#.#...#1#..~#',
+                '#.#####.###.#.#.#~~~~~#.###.#.###.###.#',
+                '#.#...#...#..~~~#~~~~~#...#...#*..#...#',
+                '#.#s#.#.#.#.###.#.#.#.###.#######.#.###',
+                '#...#s#.#...#*..#.....#...#.......#...#',
+                '#####.#.###.###.#.#.###.###.###.#####.#',
+                '#.....#..B#...#..a#b#.....#.#*#..h..#.#',
+                '#.#.#.###.###.#.###.#.###.#.#.#.###.#.#',
+                '#~#.....#...#.#..c....#...#.....#.#.#.#',
+                '#~#.###.###.#.#.###.###.#.#####.#.#.#.#',
+                '#~..#2...*#.#.#~#...#...#..*#.....#...#',
+                '#~#########.#.#~#.###.#.#.###.###.###.#',
+                '#~#~........#..~#y#...#.#.#...#...#...#',
+                '#.#~#.#########~#.#.#.#.###.###.#.#.#.#',
+                '#*#~..#A..z.#*#~#...#.~~~~..#...#.#j#.#',
+                '###~#.#.###.#.#.#####.#######.###.#.#.#',
+                '#.....#...#.#...#...#..z..#*....#...#.#',
+                '#.#######.#.#.###.#.#####.###.#.#####.#',
+                '#.........#~~~~~..#....~~~~~.~~~#1...S#',
+                '#######################################'
+              ], winter: true, night: true, timer: true },
+            { // level 30
+              map: [
+                '#######################################',
+                '#*#..........1#.s.............#a.....S#',
+                '#.#.#.#.#######.#######.#.###.#######.#',
+                '#.........#..h..#..h..#*#...#.......#.#',
+                '#.#######.#.#####.###.#####.#######.#.#',
+                '#......~~~~~.*#...#*#..~~~..#*#.....#.#',
+                '#######~~~~~###.###.#####.###.#.#.#.#.#',
+                '#...#..~~~~~#...#2.........1#.......#.#',
+                '#.#.#.#~~~~~#.#.#####.#.#####.#######.#',
+                '#*#.#..~~~~~#.#.#...#.....#...#.......#',
+                '###.###.#.#.#.#.#.#.###.#.#.###.#####.#',
+                '#...#~~~..#...h...#...#.#.#...#..z..#.#',
+                '#.#.#.#####.#########.#.#.###.#####.#.#',
+                '#..~~~~~..#...#...z...#*#.#...#..z..#.#',
+                '#.#~~~~~#.###.#.#########.#.###.#####~#',
+                '#..~~~~~#..*#...#..*#.....#.#....A.~.~#',
+                '#.#~~~~~#.#######.###.#.###.#.###.#~#~#',
+                '#.#~~~~~#.s.#...#...#j#...#.#.#...#~.~#',
+                '#.#.#.#.###.#.#.#.#.#.###.#.#.#.#######',
+                '#...#....*#..~#...#...#*#...#b#......~#',
+                '#.#########~#~#########.#########.###~#',
+                '#~.........~#~#......~~~#....~..#....~#',
+                '#~#.#######~#.#.#####.#.#.###~#.#.#.#.#',
+                '#~......#2..#.#~~~~~#~..#*#B.~..#.#...#',
+                '#.#####.#####.###.#.#~#####.###.###.#.#',
+                'E....*#..........C...~......#c......#*#',
+                '#######################################'
+              ], winter: true, night: true, timer: true }
+        ];
+
+        /* a tip for each level, introducing anything new */
+        const TIPS = [
+            { en: 'Use the arrow keys or W A S D to move. On a phone, swipe or use the arrow buttons.',
+              ko: '방향키나 W A S D로 움직여요. 휴대폰에서는 화면을 밀거나 화살표 버튼을 쓰세요.' },
+            { en: 'Things like to hide at the ends of paths. Check every corner!',
+              ko: '물건들은 길 끝에 숨어 있곤 해요. 구석구석 찾아보세요!' },
+            { en: '🗝️ New! A locked gate blocks the way. Find the key of the same colour first.',
+              ko: '🗝️ 새로운 것! 잠긴 문이 길을 막고 있어요. 같은 색 열쇠를 먼저 찾으세요.' },
+            { en: '🦔 New! A hedgehog walks back and forth. Bump into it and you go back to the start.',
+              ko: '🦔 새로운 것! 고슴도치가 왔다 갔다 해요. 부딪히면 처음 자리로 돌아가요.' },
+            { en: '🌙 New! It is night. Your lantern only lights up a little around you. Look for twinkles!',
+              ko: '🌙 새로운 것! 밤이에요. 등불이 주변만 조금 비춰요. 반짝이는 걸 찾아보세요!' },
+            { en: '⏱️ New! Reach the gate before the time runs out. Watch out, bees fly fast!',
+              ko: '⏱️ 새로운 것! 시간이 끝나기 전에 문에 도착하세요. 벌은 빠르니 조심해요!' },
+            { en: '🗝️🗝️ Two locked gates this time, a gold one and a blue one.',
+              ko: '🗝️🗝️ 이번에는 금색 문과 파란 문, 잠긴 문이 두 개예요.' },
+            { en: '🌙🦔 Night time, and two hedgehogs are out for a walk.',
+              ko: '🌙🦔 밤인데, 고슴도치 두 마리가 산책 중이에요.' },
+            { en: '⏱️🗝️ A timer, a locked gate and some animals. You can do it!',
+              ko: '⏱️🗝️ 시간 제한, 잠긴 문, 그리고 동물들까지. 할 수 있어요!' },
+            { en: '🏆 The last green maze: night, a timer, two gates and lots of animals! Finish it to open the Wild Garden.',
+              ko: '🏆 초록 정원의 마지막 미로: 밤, 시간 제한, 문 두 개, 그리고 동물들이 가득! 깨면 야생 정원이 열려요.' },
+            { en: '🕳️ New! Welcome to the Wild Garden. Step into a tunnel hole and you pop out of the hole with the same colour. Animals here are faster!',
+              ko: '🕳️ 새로운 것! 야생 정원에 온 걸 환영해요. 굴에 들어가면 같은 색 굴로 쏙 나와요. 여기 동물들은 더 빨라요!' },
+            { en: '🗝️🗝️🗝️ New! A red key and a red gate. Three gates to open: which key do you need first?',
+              ko: '🗝️🗝️🗝️ 새로운 것! 빨간 열쇠와 빨간 문이에요. 문이 세 개: 어떤 열쇠가 먼저 필요할까요?' },
+            { en: '🐌 New! A snail wanders slowly around its own little patch. It is slow, but it never stays still!',
+              ko: '🐌 새로운 것! 달팽이가 자기 자리 근처를 느릿느릿 돌아다녀요. 느리지만 가만히 있지는 않아요!' },
+            { en: '🌙🕳️ Night time with two pairs of tunnels. Remember which colours go together!',
+              ko: '🌙🕳️ 밤인데 굴이 두 쌍이에요. 어떤 색끼리 이어지는지 기억하세요!' },
+            { en: '⏱️🗝️ Three gates and a timer. Plan your way before you run!',
+              ko: '⏱️🗝️ 문 세 개와 시간 제한. 뛰기 전에 길을 먼저 생각해요!' },
+            { en: '🌙🐝 A dark night with two busy bees and a snail.',
+              ko: '🌙🐝 깜깜한 밤에 바쁜 벌 두 마리와 달팽이가 있어요.' },
+            { en: '⏱️🕳️ Tunnels can save you time. Use them to beat the clock!',
+              ko: '⏱️🕳️ 굴을 쓰면 시간을 아낄 수 있어요. 시간 안에 탈출해 봐요!' },
+            { en: '🌙⏱️ Two snails, a hedgehog and a bee, at night, against the clock!',
+              ko: '🌙⏱️ 밤에 시간 제한까지! 달팽이 두 마리, 고슴도치, 벌이 있어요!' },
+            { en: '🌙🗝️ Three gates, two pairs of tunnels and lots of animals in the dark.',
+              ko: '🌙🗝️ 깜깜한 곳에 문 세 개, 굴 두 쌍, 그리고 동물이 가득해요.' },
+            { en: '🏆 The last Wild Garden maze: night, a timer, three gates, tunnels and every animal! Finish it to open the Snowy Garden.',
+              ko: '🏆 야생 정원의 마지막 미로: 밤, 시간 제한, 문 세 개, 굴, 그리고 모든 동물! 깨면 눈 덮인 정원이 열려요.' },
+            { en: '🧊 New! Welcome to the Snowy Garden. On ice you slide and can\'t stop until something gets in the way. Penguins and robins are very fast!',
+              ko: '🧊 새로운 것! 눈 덮인 정원에 온 걸 환영해요. 얼음 위에서는 무언가에 막힐 때까지 미끄러져요. 펭귄과 울새는 아주 빨라요!' },
+            { en: '🌙⏱️ A snowy night against the clock. Your lantern is smaller in the snow!',
+              ko: '🌙⏱️ 시간 제한이 있는 눈 오는 밤이에요. 눈 속에서는 등불이 더 작아요!' },
+            { en: '🗝️🕳️ Three gates and two tunnels on slippery ice. Think before you slide!',
+              ko: '🗝️🕳️ 미끄러운 얼음 위에 문 세 개와 굴 두 쌍. 미끄러지기 전에 생각해요!' },
+            { en: '🌙🐧 Three penguins waddle through the dark. Count your slides!',
+              ko: '🌙🐧 펭귄 세 마리가 어둠 속을 뒤뚱뒤뚱 걸어요. 미끄러질 곳을 잘 세어 봐요!' },
+            { en: '🧊🐌 A frozen pond, two snails and a ticking clock, all at night.',
+              ko: '🧊🐌 꽁꽁 언 연못, 달팽이 두 마리, 째깍거리는 시계, 그리고 밤까지.' },
+            { en: '⏱️🐦 Seven animals and a timer. Robins fly fast, so wait for the right moment!',
+              ko: '⏱️🐦 동물 일곱 마리와 시간 제한. 울새는 빠르니 딱 맞는 때를 기다려요!' },
+            { en: '🌙🗝️ Night, a timer, three gates and lots of ice. Only experts get 3 stars here!',
+              ko: '🌙🗝️ 밤, 시간 제한, 문 세 개, 그리고 얼음 가득. 여기서 별 3개는 고수만 받아요!' },
+            { en: '🧊🧊 Two frozen ponds in the dark. Where will you stop?',
+              ko: '🧊🧊 깜깜한 곳에 언 연못이 두 개. 어디에서 멈출까요?' },
+            { en: '🔥 Almost there! Night, a timer, ice, tunnels, three gates and eight animals.',
+              ko: '🔥 거의 다 왔어요! 밤, 시간 제한, 얼음, 굴, 문 세 개, 그리고 동물 여덟 마리.' },
+            { en: '🏆 The final maze! The hardest of all: everything at once in a snowy night. Good luck, champion!',
+              ko: '🏆 마지막 미로! 가장 어려운 미로: 눈 오는 밤에 모든 것이 한꺼번에. 행운을 빌어요, 챔피언!' }
+        ];
+
+        /* ---------- the friends you can play as ---------- */
+        const CHARACTERS = {
+            pony: {
+                name: { en: 'Pony', ko: '조랑말' },
+                item: { en: 'carrot', ko: '당근' }, items: { en: 'carrots', ko: '당근' }, emoji: '🥕'
+            },
+            bunny: {
+                name: { en: 'Bunny', ko: '토끼' },
+                item: { en: 'strawberry', ko: '딸기' }, items: { en: 'strawberries', ko: '딸기' }, emoji: '🍓'
+            },
+            cat: {
+                name: { en: 'Cat', ko: '고양이' },
+                item: { en: 'fish', ko: '물고기' }, items: { en: 'fish', ko: '물고기' }, emoji: '🐟'
+            }
+        };
+        const KEY_COLOURS = {
+            a: { fill: '#f2c14e', line: '#a87c1c', name: { en: 'gold', ko: '금색' } },
+            b: { fill: '#5b8def', line: '#2f5fb8', name: { en: 'blue', ko: '파란' } },
+            c: { fill: '#e2504a', line: '#a82a26', name: { en: 'red', ko: '빨간' } }
+        };
+        /* each pair of tunnel holes has its own colour */
+        const TUNNEL_COLOURS = { 1: '#a77be0', 2: '#3fbfb0' };
+
+
+        let character = localStorage.getItem('mazeCharacter') || 'pony';
+        if (!CHARACTERS[character]) character = 'pony';
+        let bestStars = JSON.parse(localStorage.getItem('mazeStars') || '[]');
+        let soundOn = localStorage.getItem('mazeSound') !== 'off';
+
+        /* ---------- drawing ---------- */
+        /* everything is drawn with simple shapes, centred on (x, y), s = one tile */
+        function circle(ctx, x, y, r, fill) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+        }
+
+        function ellipse(ctx, x, y, rx, ry, rot, fill) {
+            ctx.beginPath();
+            ctx.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+        }
+
+        function eyes(ctx, x, y, s, gap) {
+            circle(ctx, x - gap, y, s * 0.07, '#ffffff');
+            circle(ctx, x + gap, y, s * 0.07, '#ffffff');
+            circle(ctx, x - gap + s * 0.012, y + s * 0.01, s * 0.045, '#2a2326');
+            circle(ctx, x + gap + s * 0.012, y + s * 0.01, s * 0.045, '#2a2326');
+        }
+
+        const DRAW_CHARACTER = {
+            pony: function (ctx, x, y, s) {
+                ellipse(ctx, x - s * 0.2, y - s * 0.3, s * 0.08, s * 0.15, -0.4, '#a8652f');
+                ellipse(ctx, x + s * 0.2, y - s * 0.3, s * 0.08, s * 0.15, 0.4, '#a8652f');
+                ellipse(ctx, x, y, s * 0.3, s * 0.36, 0, '#c4834a');
+                ellipse(ctx, x, y + s * 0.2, s * 0.2, s * 0.15, 0, '#e9c08f');
+                ellipse(ctx, x, y - s * 0.3, s * 0.16, s * 0.09, 0, '#5a3418');
+                ellipse(ctx, x - s * 0.06, y - s * 0.22, s * 0.08, s * 0.08, 0, '#5a3418');
+                eyes(ctx, x, y - s * 0.04, s, s * 0.12);
+                circle(ctx, x - s * 0.07, y + s * 0.22, s * 0.03, '#5a3418');
+                circle(ctx, x + s * 0.07, y + s * 0.22, s * 0.03, '#5a3418');
+            },
+            bunny: function (ctx, x, y, s) {
+                ellipse(ctx, x - s * 0.13, y - s * 0.34, s * 0.08, s * 0.2, -0.15, '#f4f1f8');
+                ellipse(ctx, x + s * 0.13, y - s * 0.34, s * 0.08, s * 0.2, 0.15, '#f4f1f8');
+                ellipse(ctx, x - s * 0.13, y - s * 0.34, s * 0.04, s * 0.14, -0.15, '#f6b3c4');
+                ellipse(ctx, x + s * 0.13, y - s * 0.34, s * 0.04, s * 0.14, 0.15, '#f6b3c4');
+                ellipse(ctx, x, y + s * 0.04, s * 0.3, s * 0.28, 0, '#f4f1f8');
+                circle(ctx, x - s * 0.17, y + s * 0.12, s * 0.06, '#ffd3dd');
+                circle(ctx, x + s * 0.17, y + s * 0.12, s * 0.06, '#ffd3dd');
+                eyes(ctx, x, y - s * 0.01, s, s * 0.11);
+                ellipse(ctx, x, y + s * 0.1, s * 0.04, s * 0.03, 0, '#f2879f');
+            },
+            cat: function (ctx, x, y, s) {
+                ctx.fillStyle = '#f0a04b';
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.3, y - s * 0.05);
+                ctx.lineTo(x - s * 0.24, y - s * 0.38);
+                ctx.lineTo(x - s * 0.05, y - s * 0.2);
+                ctx.moveTo(x + s * 0.3, y - s * 0.05);
+                ctx.lineTo(x + s * 0.24, y - s * 0.38);
+                ctx.lineTo(x + s * 0.05, y - s * 0.2);
+                ctx.fill();
+                ellipse(ctx, x, y + s * 0.03, s * 0.32, s * 0.28, 0, '#f0a04b');
+                ellipse(ctx, x, y + s * 0.14, s * 0.14, s * 0.1, 0, '#fde3c2');
+                ctx.fillStyle = '#d97f2e';
+                ctx.fillRect(x - s * 0.03, y - s * 0.24, s * 0.06, s * 0.1);
+                eyes(ctx, x, y - s * 0.01, s, s * 0.12);
+                ellipse(ctx, x, y + s * 0.1, s * 0.035, s * 0.025, 0, '#f2879f');
+                ctx.strokeStyle = '#7a4a20';
+                ctx.lineWidth = Math.max(1, s * 0.02);
+                ctx.beginPath();
+                ctx.moveTo(x - s * 0.08, y + s * 0.13); ctx.lineTo(x - s * 0.3, y + s * 0.1);
+                ctx.moveTo(x - s * 0.08, y + s * 0.16); ctx.lineTo(x - s * 0.3, y + s * 0.19);
+                ctx.moveTo(x + s * 0.08, y + s * 0.13); ctx.lineTo(x + s * 0.3, y + s * 0.1);
+                ctx.moveTo(x + s * 0.08, y + s * 0.16); ctx.lineTo(x + s * 0.3, y + s * 0.19);
+                ctx.stroke();
+            }
+        };
+
+        const DRAW_ITEM = {
+            pony: function (ctx, x, y, s) {     // a carrot
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(0.6);
+                ctx.fillStyle = '#4fa646';
+                ctx.beginPath();
+                ctx.ellipse(-s * 0.06, -s * 0.24, s * 0.04, s * 0.11, -0.4, 0, Math.PI * 2);
+                ctx.ellipse(s * 0.06, -s * 0.24, s * 0.04, s * 0.11, 0.4, 0, Math.PI * 2);
+                ctx.ellipse(0, -s * 0.27, s * 0.04, s * 0.12, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f08a2c';
+                ctx.beginPath();
+                ctx.moveTo(-s * 0.12, -s * 0.14);
+                ctx.quadraticCurveTo(0, -s * 0.2, s * 0.12, -s * 0.14);
+                ctx.lineTo(0, s * 0.3);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#c96a18';
+                ctx.lineWidth = Math.max(1, s * 0.02);
+                ctx.beginPath();
+                ctx.moveTo(-s * 0.06, -s * 0.03); ctx.lineTo(0, -s * 0.03);
+                ctx.moveTo(s * 0.02, s * 0.08); ctx.lineTo(s * 0.06, s * 0.08);
+                ctx.stroke();
+                ctx.restore();
+            },
+            bunny: function (ctx, x, y, s) {    // a strawberry
+                ctx.fillStyle = '#e8413e';
+                ctx.beginPath();
+                ctx.moveTo(x, y + s * 0.28);
+                ctx.bezierCurveTo(x - s * 0.34, y + s * 0.02, x - s * 0.24, y - s * 0.2, x, y - s * 0.14);
+                ctx.bezierCurveTo(x + s * 0.24, y - s * 0.2, x + s * 0.34, y + s * 0.02, x, y + s * 0.28);
+                ctx.fill();
+                [[-0.1, -0.04], [0.08, -0.06], [0, 0.06], [-0.08, 0.12], [0.1, 0.08], [0.01, 0.18]].forEach(function (p) {
+                    ellipse(ctx, x + p[0] * s, y + p[1] * s, s * 0.018, s * 0.028, 0, '#ffe27a');
+                });
+                ctx.fillStyle = '#4fa646';
+                ctx.beginPath();
+                for (let i = 0; i < 5; i++) {
+                    const a = -Math.PI / 2 + (i - 2) * 0.55;
+                    ctx.ellipse(x + Math.cos(a) * s * 0.07, y - s * 0.17 + Math.sin(a) * s * 0.02, s * 0.08, s * 0.035, a, 0, Math.PI * 2);
+                }
+                ctx.fill();
+            },
+            cat: function (ctx, x, y, s) {      // a fish
+                ctx.fillStyle = '#5ba8d9';
+                ctx.beginPath();
+                ctx.moveTo(x + s * 0.12, y);
+                ctx.lineTo(x + s * 0.32, y - s * 0.14);
+                ctx.lineTo(x + s * 0.32, y + s * 0.14);
+                ctx.closePath();
+                ctx.fill();
+                ellipse(ctx, x - s * 0.04, y, s * 0.22, s * 0.13, 0, '#7cc3ea');
+                ctx.strokeStyle = '#3f86b8';
+                ctx.lineWidth = Math.max(1, s * 0.02);
+                ctx.beginPath();
+                ctx.arc(x + s * 0.02, y, s * 0.1, -1, 1);
+                ctx.stroke();
+                circle(ctx, x - s * 0.14, y - s * 0.03, s * 0.03, '#2a2326');
+            }
+        };
+
+        function drawKey(ctx, x, y, s, colour) {
+            const c = KEY_COLOURS[colour];
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(-0.6);
+            ctx.strokeStyle = c.line;
+            ctx.fillStyle = c.fill;
+            ctx.lineWidth = Math.max(1, s * 0.03);
+            ctx.beginPath();
+            ctx.arc(-s * 0.14, 0, s * 0.12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            circle(ctx, -s * 0.14, 0, s * 0.05, '#fffdf5');
+            ctx.fillStyle = c.fill;
+            ctx.fillRect(-s * 0.03, -s * 0.04, s * 0.32, s * 0.08);
+            ctx.fillRect(s * 0.17, 0, s * 0.05, s * 0.1);
+            ctx.fillRect(s * 0.25, 0, s * 0.04, s * 0.08);
+            ctx.restore();
+        }
+
+        function drawGate(ctx, x, y, s, colour) {
+            const c = KEY_COLOURS[colour];
+            const left = x - s / 2, top = y - s / 2;
+            ctx.fillStyle = '#a8703c';
+            for (let i = 0; i < 4; i++) {
+                ctx.fillRect(left + s * (0.08 + i * 0.22), top + s * 0.08, s * 0.16, s * 0.84);
+            }
+            ctx.fillStyle = '#7a4a20';
+            ctx.fillRect(left + s * 0.04, top + s * 0.22, s * 0.92, s * 0.1);
+            ctx.fillRect(left + s * 0.04, top + s * 0.66, s * 0.92, s * 0.1);
+            circle(ctx, x, y, s * 0.16, c.fill);
+            ctx.strokeStyle = c.line;
+            ctx.lineWidth = Math.max(1, s * 0.03);
+            ctx.stroke();
+            ctx.fillStyle = '#2a2326';
+            ctx.beginPath();
+            ctx.arc(x, y - s * 0.03, s * 0.04, 0, Math.PI * 2);
+            ctx.moveTo(x - s * 0.025, y - s * 0.02);
+            ctx.lineTo(x + s * 0.025, y - s * 0.02);
+            ctx.lineTo(x + s * 0.035, y + s * 0.08);
+            ctx.lineTo(x - s * 0.035, y + s * 0.08);
+            ctx.fill();
+        }
+
+        function drawHedgehog(ctx, x, y, s, facing) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(facing, 1);
+            ctx.fillStyle = '#6b4a2e';
+            ctx.beginPath();
+            for (let i = 0; i <= 12; i++) {
+                const a = Math.PI + (i / 12) * Math.PI;
+                const r = i % 2 ? s * 0.42 : s * 0.3;
+                ctx.lineTo(Math.cos(a) * r - s * 0.05, Math.sin(a) * r + s * 0.12);
+            }
+            ctx.fill();
+            ellipse(ctx, -s * 0.05, s * 0.12, s * 0.3, s * 0.16, 0, '#8a6440');
+            ellipse(ctx, s * 0.2, s * 0.1, s * 0.16, s * 0.12, 0, '#e9c9a0');
+            circle(ctx, s * 0.34, s * 0.09, s * 0.04, '#2a2326');
+            circle(ctx, s * 0.21, s * 0.04, s * 0.03, '#2a2326');
+            ctx.restore();
+        }
+
+        function drawBee(ctx, x, y, s, time) {
+            const flap = Math.sin(time * 40) * 0.3;
+            ellipse(ctx, x - s * 0.1, y - s * 0.16, s * 0.12, s * 0.07, -0.5 + flap, 'rgba(255,255,255,0.85)');
+            ellipse(ctx, x + s * 0.1, y - s * 0.16, s * 0.12, s * 0.07, 0.5 - flap, 'rgba(255,255,255,0.85)');
+            ellipse(ctx, x, y, s * 0.24, s * 0.17, 0, '#ffd23e');
+            ctx.fillStyle = '#2a2326';
+            ctx.fillRect(x - s * 0.08, y - s * 0.16, s * 0.06, s * 0.32);
+            ctx.fillRect(x + s * 0.06, y - s * 0.15, s * 0.06, s * 0.3);
+            circle(ctx, x - s * 0.17, y - s * 0.03, s * 0.03, '#2a2326');
+        }
+
+        function drawSnail(ctx, x, y, s, facing, time, hat) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(facing, 1);
+            const stretch = 1 + Math.sin(time * 3) * 0.04;
+            /* the soft body, with two feelers */
+            ellipse(ctx, s * 0.02, s * 0.24, s * 0.38 * stretch, s * 0.1, 0, '#c9d98a');
+            ctx.strokeStyle = '#9fb35c';
+            ctx.lineWidth = Math.max(1, s * 0.035);
+            ctx.beginPath();
+            ctx.moveTo(s * 0.28, s * 0.16); ctx.lineTo(s * 0.34, -s * 0.06);
+            ctx.moveTo(s * 0.36, s * 0.18); ctx.lineTo(s * 0.45, -s * 0.02);
+            ctx.stroke();
+            circle(ctx, s * 0.34, -s * 0.07, s * 0.04, '#2a2326');
+            circle(ctx, s * 0.45, -s * 0.03, s * 0.04, '#2a2326');
+            /* the swirly shell */
+            circle(ctx, -s * 0.06, s * 0.02, s * 0.25, '#c2743a');
+            ctx.strokeStyle = '#8a4a1e';
+            ctx.lineWidth = Math.max(1, s * 0.04);
+            ctx.beginPath();
+            for (let i = 0; i <= 30; i++) {
+                const a = i * 0.42, r = s * 0.2 * (1 - i / 34);
+                ctx.lineTo(-s * 0.06 + Math.cos(a) * r, s * 0.02 + Math.sin(a) * r);
+            }
+            ctx.stroke();
+            /* in the snow, a woolly hat */
+            if (hat) {
+                ctx.fillStyle = '#e2504a';
+                ctx.beginPath();
+                ctx.arc(-s * 0.06, -s * 0.16, s * 0.15, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(-s * 0.23, -s * 0.18, s * 0.34, s * 0.06);
+                circle(ctx, -s * 0.06, -s * 0.32, s * 0.06, '#ffffff');
+            }
+            ctx.restore();
+        }
+
+        function drawPenguin(ctx, x, y, s, facing, time) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(Math.sin(time * 9) * 0.08);          // a little waddle
+            ctx.scale(facing, 1);
+            ellipse(ctx, 0, s * 0.04, s * 0.27, s * 0.36, 0, '#26303d');
+            ellipse(ctx, s * 0.03, s * 0.1, s * 0.18, s * 0.27, 0, '#ffffff');
+            ellipse(ctx, -s * 0.24, s * 0.08, s * 0.07, s * 0.18, 0.3, '#26303d');
+            circle(ctx, s * 0.02, -s * 0.13, s * 0.05, '#ffffff');
+            circle(ctx, s * 0.12, -s * 0.13, s * 0.05, '#ffffff');
+            circle(ctx, s * 0.03, -s * 0.12, s * 0.025, '#1a1a1a');
+            circle(ctx, s * 0.13, -s * 0.12, s * 0.025, '#1a1a1a');
+            ctx.fillStyle = '#f2a33a';
+            ctx.beginPath();
+            ctx.moveTo(s * 0.06, -s * 0.06); ctx.lineTo(s * 0.24, -s * 0.03); ctx.lineTo(s * 0.06, s * 0.01);
+            ctx.fill();
+            ellipse(ctx, -s * 0.08, s * 0.39, s * 0.09, s * 0.04, 0, '#f2a33a');
+            ellipse(ctx, s * 0.1, s * 0.39, s * 0.09, s * 0.04, 0, '#f2a33a');
+            ctx.restore();
+        }
+
+        function drawRobin(ctx, x, y, s, time, facing) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(facing || 1, 1);
+            const flap = Math.sin(time * 30) * 0.5;
+            ellipse(ctx, -s * 0.26, s * 0.02, s * 0.12, s * 0.05, 0.3, '#6b4a33');          // tail
+            ellipse(ctx, 0, 0, s * 0.24, s * 0.2, 0, '#7a5638');
+            ellipse(ctx, s * 0.06, s * 0.05, s * 0.14, s * 0.13, 0, '#e2503a');             // red breast
+            ellipse(ctx, -s * 0.04, -s * 0.06, s * 0.15, s * 0.07, -0.4 + flap, '#5e412b');   // wing
+            circle(ctx, s * 0.12, -s * 0.07, s * 0.035, '#1a1a1a');
+            ctx.fillStyle = '#f2c14e';
+            ctx.beginPath();
+            ctx.moveTo(s * 0.2, -s * 0.06); ctx.lineTo(s * 0.32, -s * 0.03); ctx.lineTo(s * 0.2, 0);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        /* a tile of ice: pale blue with shiny streaks */
+        function drawIce(ctx, gx, gy, s) {
+            const x = gx * s, y = gy * s;
+            ctx.fillStyle = '#cfe9f7';
+            ctx.fillRect(x, y, s, s);
+            ctx.fillStyle = 'rgba(160, 205, 232, 0.6)';
+            ctx.fillRect(x, y + s * (0.55 + 0.3 * noise(gx, gy, 120)), s, s * 0.06);
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.lineWidth = Math.max(1, s * 0.05);
+            ctx.beginPath();
+            const sx = x + s * (0.15 + 0.4 * noise(gx, gy, 121)), sy = y + s * (0.25 + 0.4 * noise(gx, gy, 122));
+            ctx.moveTo(sx, sy + s * 0.2); ctx.lineTo(sx + s * 0.2, sy);
+            ctx.moveTo(sx + s * 0.18, sy + s * 0.24); ctx.lineTo(sx + s * 0.3, sy + s * 0.12);
+            ctx.stroke();
+        }
+
+        /* a secret tunnel hole, with a ring of stones in its pair's colour */
+        function drawHole(ctx, x, y, s, colour) {
+            ellipse(ctx, x, y, s * 0.4, s * 0.34, 0, colour);
+            ellipse(ctx, x, y + s * 0.02, s * 0.3, s * 0.24, 0, '#3a2a1e');
+            ellipse(ctx, x, y + s * 0.05, s * 0.2, s * 0.14, 0, '#1c130d');
+            for (let i = 0; i < 8; i++) {
+                const a = i / 8 * Math.PI * 2;
+                circle(ctx, x + Math.cos(a) * s * 0.37, y + Math.sin(a) * s * 0.31, s * 0.055, 'rgba(255,255,255,0.45)');
+            }
+        }
+
+        /* the open garden gate: a wooden arch with flowers */
+        function drawExit(ctx, x, y, s) {
+            ctx.fillStyle = '#e9dfb9';
+            ctx.fillRect(x - s / 2, y - s / 2, s, s);
+            ctx.strokeStyle = '#8a5a32';
+            ctx.lineWidth = s * 0.12;
+            ctx.beginPath();
+            ctx.moveTo(x - s * 0.36, y + s * 0.5);
+            ctx.lineTo(x - s * 0.36, y - s * 0.08);
+            ctx.arc(x, y - s * 0.08, s * 0.36, Math.PI, 0);
+            ctx.lineTo(x + s * 0.36, y + s * 0.5);
+            ctx.stroke();
+            [[-0.36, -0.1, '#f2879f'], [0, -0.44, '#ffd66b'], [0.36, -0.1, '#f2879f'], [-0.24, -0.36, '#ffffff'], [0.24, -0.36, '#ffffff']].forEach(function (f) {
+                circle(ctx, x + f[0] * s, y + f[1] * s, s * 0.09, f[2]);
+                circle(ctx, x + f[0] * s, y + f[1] * s, s * 0.035, '#f2b51b');
+            });
+        }
+
+        /* the same "random" number for the same tile every time, so hedges
+           don't change shape while you play */
+        function noise(x, y, k) {
+            let h = Math.imul(x + 101, 374761393) ^ Math.imul(y + 211, 668265263) ^ Math.imul(k + 7, 2246822519);
+            h = Math.imul(h ^ (h >>> 13), 1274126177);
+            return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        }
+
+        /* the colours of the green garden, and of the autumn Wild Garden */
+        const PALETTES = {
+            green: {
+                hedge: '#2f6f2c', bush: ['#3a8535', '#3f8f3a'], light: '#57a94c', sparkle: '#7cc96a',
+                flowers: ['#f6b3c4', '#ffffff', '#ffd66b'], path: '#e9dfb9', pebble: '#d8cc9f'
+            },
+            autumn: {
+                hedge: '#7a3418', bush: ['#b5461c', '#c9581f'], light: '#e07b2a', sparkle: '#f2b33d',
+                flowers: ['#d92f2f', '#f2c14e', '#8a2a5a'], path: '#eed8ae', pebble: '#d9bd8a'
+            },
+            winter: {
+                hedge: '#1f4a3a', bush: ['#2b5e49', '#336b53'], light: '#3f7a60', sparkle: '#e8f2fa',
+                flowers: ['#d92f2f', '#ffffff', '#d92f2f'], path: '#f4f8fc', pebble: '#dbe6f0'
+            }
+        };
+        let palette = PALETTES.green;
+
+        function drawHedge(ctx, gx, gy, s) {
+            const x = gx * s, y = gy * s;
+            ctx.fillStyle = palette.hedge;
+            ctx.fillRect(x - 1, y - 1, s + 2, s + 2);
+            for (let i = 0; i < 5; i++) {
+                circle(ctx, x + s * (0.15 + 0.7 * noise(gx, gy, i)), y + s * (0.15 + 0.7 * noise(gx, gy, i + 10)),
+                       s * (0.26 + 0.1 * noise(gx, gy, i + 20)), palette.bush[i % 2]);
+            }
+            for (let i = 0; i < 4; i++) {
+                circle(ctx, x + s * (0.15 + 0.7 * noise(gx, gy, i + 30)), y + s * (0.1 + 0.6 * noise(gx, gy, i + 40)),
+                       s * 0.1, palette.light);
+            }
+            for (let i = 0; i < 5; i++) {
+                circle(ctx, x + s * noise(gx, gy, i + 50), y + s * noise(gx, gy, i + 60), s * 0.035, palette.sparkle);
+            }
+            /* snow resting on the hedges */
+            if (palette === PALETTES.winter) {
+                for (let i = 0; i < 3; i++) {
+                    ellipse(ctx, x + s * (0.2 + 0.6 * noise(gx, gy, i + 130)), y + s * (0.15 + 0.6 * noise(gx, gy, i + 140)),
+                            s * (0.16 + 0.08 * noise(gx, gy, i + 150)), s * 0.09, 0, '#f4f8fc');
+                }
+            }
+            /* now and then, a little flower (or, in autumn and winter, berries) */
+            if (noise(gx, gy, 99) < 0.12) {
+                const fx = x + s * (0.25 + 0.5 * noise(gx, gy, 98)), fy = y + s * (0.25 + 0.5 * noise(gx, gy, 97));
+                const colour = palette.flowers[Math.floor(noise(gx, gy, 96) * 3)];
+                if (palette !== PALETTES.green) {
+                    circle(ctx, fx - s * 0.05, fy, s * 0.06, colour);
+                    circle(ctx, fx + s * 0.05, fy + s * 0.02, s * 0.06, colour);
+                    circle(ctx, fx, fy - s * 0.06, s * 0.06, colour);
+                    return;
+                }
+                for (let i = 0; i < 5; i++) {
+                    const a = i / 5 * Math.PI * 2;
+                    circle(ctx, fx + Math.cos(a) * s * 0.07, fy + Math.sin(a) * s * 0.07, s * 0.055, colour);
+                }
+                circle(ctx, fx, fy, s * 0.045, '#f2b51b');
+            }
+        }
+
+        function drawPath(ctx, gx, gy, s) {
+            const x = gx * s, y = gy * s;
+            ctx.fillStyle = palette.path;
+            ctx.fillRect(x, y, s, s);
+            for (let i = 0; i < 3; i++) {
+                circle(ctx, x + s * noise(gx, gy, i + 70), y + s * noise(gx, gy, i + 80), s * 0.03, palette.pebble);
+            }
+            if (palette === PALETTES.winter) return;   // just smooth snow
+            /* in autumn, fallen leaves lie on the path */
+            if (palette === PALETTES.autumn) {
+                if (noise(gx, gy, 90) < 0.3) {
+                    drawLeaf(ctx, x + s * (0.2 + 0.6 * noise(gx, gy, 91)), y + s * (0.2 + 0.6 * noise(gx, gy, 92)),
+                             s * 0.5, noise(gx, gy, 93) * 6, ['#d9692c', '#e8a23a', '#b5461c'][Math.floor(noise(gx, gy, 94) * 3)]);
+                }
+                return;
+            }
+            if (noise(gx, gy, 90) < 0.2) {
+                const tx = x + s * (0.2 + 0.6 * noise(gx, gy, 91)), ty = y + s * (0.3 + 0.5 * noise(gx, gy, 92));
+                ctx.strokeStyle = '#8cc56f';
+                ctx.lineWidth = Math.max(1, s * 0.03);
+                ctx.beginPath();
+                ctx.moveTo(tx - s * 0.05, ty - s * 0.08); ctx.lineTo(tx, ty);
+                ctx.lineTo(tx + s * 0.05, ty - s * 0.08);
+                ctx.moveTo(tx, ty); ctx.lineTo(tx, ty - s * 0.1);
+                ctx.stroke();
+            }
+        }
+
+        function drawLeaf(ctx, x, y, s, turn, colour) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(turn);
+            ellipse(ctx, 0, 0, s * 0.22, s * 0.12, 0, colour);
+            ctx.strokeStyle = 'rgba(90, 40, 10, 0.5)';
+            ctx.lineWidth = Math.max(0.6, s * 0.03);
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.26, 0); ctx.lineTo(s * 0.2, 0);
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        /* ---------- sounds ---------- */
+        let audioCtx = null;
+
+        function beep(notes, type, volume) {
+            if (!soundOn) return;
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+            } catch (e) {
+                return;
+            }
+            let at = audioCtx.currentTime;
+            notes.forEach(function (n) {
+                const osc = audioCtx.createOscillator();
+                const amp = audioCtx.createGain();
+                osc.type = type || 'triangle';
+                osc.frequency.value = n[0];
+                amp.gain.setValueAtTime(0.0001, at);
+                amp.gain.exponentialRampToValueAtTime(volume || 0.2, at + 0.01);
+                amp.gain.exponentialRampToValueAtTime(0.0001, at + n[1]);
+                osc.connect(amp);
+                amp.connect(audioCtx.destination);
+                osc.start(at);
+                osc.stop(at + n[1] + 0.02);
+                at += n[1] * 0.7;
+            });
+        }
+
+        const SOUNDS = {
+            item: function () { beep([[880, 0.08], [1320, 0.14]]); },
+            key: function () { beep([[660, 0.08], [990, 0.08], [1320, 0.16]]); },
+            gate: function () { beep([[392, 0.1], [523, 0.1], [784, 0.2]], 'square', 0.08); },
+            locked: function () { beep([[180, 0.15]], 'square', 0.08); },
+            bump: function () { beep([[300, 0.1], [200, 0.2]], 'sawtooth', 0.1); },
+            win: function () { beep([[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.35]]); },
+            lose: function () { beep([[392, 0.2], [330, 0.2], [262, 0.4]], 'triangle', 0.15); },
+            tunnel: function () { beep([[900, 0.06], [600, 0.06], [400, 0.06], [700, 0.06], [1100, 0.12]], 'sine', 0.15); }
+        };
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            localStorage.setItem('mazeSound', soundOn ? 'on' : 'off');
+            renderHud();
+        }
+
+        /* ---------- the menu ---------- */
+        function showMenu() {
+            state = 'menu';
+            document.getElementById('menu').classList.remove('hidden');
+            document.getElementById('game').classList.add('hidden');
+            renderMenu();
+        }
+
+        function chooseCharacter(id) {
+            character = id;
+            localStorage.setItem('mazeCharacter', id);
+            renderMenu();
+        }
+
+        function unlocked(i) {
+            return i === 0 || (bestStars[i - 1] || 0) > 0;
+        }
+
+        /* the gardens: each opens once the last level of the one before is finished */
+        const GARDENS = [
+            { first: 0,  icon: '🌿', css: '',      name: { en: 'Green Garden', ko: '초록 정원' } },
+            { first: 10, icon: '🍂', css: ' wild', name: { en: 'Wild Garden', ko: '야생 정원' },
+              note: { en: '🍂 Finish level 10 to open the Wild Garden: 10 harder mazes!',
+                      ko: '🍂 레벨 10을 깨면 야생 정원이 열려요: 더 어려운 미로 10개!' } },
+            { first: 20, icon: '❄️', css: ' snow', name: { en: 'Snowy Garden', ko: '눈 덮인 정원' },
+              note: { en: '❄️ Finish level 20 to open the Snowy Garden: 10 super-hard icy mazes!',
+                      ko: '❄️ 레벨 20을 깨면 눈 덮인 정원이 열려요: 아주 어려운 얼음 미로 10개!' } }
+        ];
+        let gardenPage = null;              // which garden the level list shows
+
+        function gardenOf(i) {
+            let g = 0;
+            GARDENS.forEach(function (garden, k) { if (i >= garden.first) g = k; });
+            return g;
+        }
+
+        function gardenOpen(g) {
+            return unlocked(GARDENS[g].first);
+        }
+
+        function showGarden(page) {
+            if (!gardenOpen(page)) return;
+            gardenPage = page;
+            renderMenu();
+        }
+
+        function renderMenu() {
+            const box = document.getElementById('characters');
+            box.innerHTML = '';
+            Object.keys(CHARACTERS).forEach(function (id) {
+                const c = CHARACTERS[id];
+                const card = document.createElement('button');
+                card.className = 'char-card' + (id === character ? ' chosen' : '');
+                const pic = document.createElement('canvas');
+                pic.width = pic.height = 160;
+                pic.style.width = pic.style.height = '80px';
+                const ctx = pic.getContext('2d');
+                circle(ctx, 80, 80, 76, '#eaf7e3');
+                DRAW_CHARACTER[id](ctx, 72, 84, 130);
+                DRAW_ITEM[id](ctx, 128, 122, 60);
+                card.appendChild(pic);
+                const name = document.createElement('div');
+                name.className = 'char-name';
+                name.textContent = c.name[currentLang];
+                const item = document.createElement('div');
+                item.className = 'char-item';
+                item.textContent = t('collects ' + c.items.en, c.items.ko + ' 모으기');
+                card.appendChild(name);
+                card.appendChild(item);
+                card.onclick = function () { chooseCharacter(id); };
+                box.appendChild(card);
+            });
+
+            /* open on the garden you were last playing in */
+            if (gardenPage === null || !gardenOpen(gardenPage)) {
+                gardenPage = gardenOf(levelIndex);
+                while (!gardenOpen(gardenPage)) gardenPage--;
+            }
+            const tabs = document.getElementById('garden-tabs');
+            tabs.innerHTML = '';
+            GARDENS.forEach(function (garden, g) {
+                const btn = document.createElement('button');
+                const open = gardenOpen(g);
+                const last = g === GARDENS.length - 1 ? LEVELS.length : GARDENS[g + 1].first;
+                btn.className = 'garden-tab' + garden.css + (gardenPage === g ? ' chosen' : '') + (open ? '' : ' locked');
+                btn.textContent = (open ? garden.icon : '🔒') + ' ' + garden.name[currentLang] + ' · ' + (garden.first + 1) + '–' + last;
+                if (!open) btn.title = garden.note[currentLang];
+                btn.onclick = function () { showGarden(g); };
+                tabs.appendChild(btn);
+            });
+            /* below the newest open garden, say how to open the next one */
+            const next = GARDENS[gardenPage + 1];
+            const note = document.getElementById('garden-note');
+            note.classList.toggle('hidden', !next || gardenOpen(gardenPage + 1));
+            note.textContent = next ? next.note[currentLang] : '';
+
+            const grid = document.getElementById('levels');
+            grid.innerHTML = '';
+            LEVELS.forEach(function (level, i) {
+                if (gardenOf(i) !== gardenPage) return;
+                const btn = document.createElement('button');
+                const open = unlocked(i);
+                btn.className = 'level-btn' + GARDENS[gardenOf(i)].css + (open ? '' : ' locked');
+                const stars = bestStars[i] || 0;
+                let starHtml = '';
+                for (let k = 0; k < 3; k++) starHtml += '<span class="' + (k < stars ? 'star-on' : 'star-off') + '">★</span>';
+                const map = level.map.join('');
+                const badges = (/[aA]/.test(map) ? '🗝️' : '') + (/[1-9]/.test(map) ? '🕳️' : '') + (/~/.test(map) ? '🧊' : '') +
+                    (/[hj]/.test(map) ? (level.winter ? '🐧' : '🦔') : '') + (/[zy]/.test(map) ? (level.winter ? '🐦' : '🐝') : '') +
+                    (/s/.test(map) ? '🐌' : '') +
+                    (level.night ? '🌙' : '') + (level.timer ? '⏱️' : '');
+                btn.innerHTML = '<span class="num">' + (open ? i + 1 : '<i class="bi bi-lock-fill"></i>') + '</span>' +
+                    '<span class="stars">' + starHtml + '</span><span class="badges">' + badges + '</span>';
+                btn.title = open ? t('Level ', '레벨 ') + (i + 1) : t('Finish level ' + i + ' to unlock', '레벨 ' + i + '을(를) 깨면 열려요');
+                if (open) btn.onclick = function () { startLevel(i); };
+                grid.appendChild(btn);
+            });
+
+            const total = bestStars.reduce(function (sum, n) { return sum + (n || 0); }, 0);
+            document.getElementById('total-stars').textContent =
+                t('⭐ Stars collected: ', '⭐ 모은 별: ') + total + ' / ' + LEVELS.length * 3;
+        }
+
+        /* ---------- a level ---------- */
+        const STEP_MS = 130;                // how long one step takes
+        const SLIDE_MS = 85;                // sliding on ice is quicker
+        const DIRS = {
+            up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0]
+        };
+
+        let state = 'menu';                 // menu, intro, play, won, lost
+        let levelIndex = 0;
+        let grid = [];                      // grid[y][x]: '#', '.', 'E', 'A'/'B'/'C' (locked gates) or '1'/'2' (tunnel holes)
+        let cols = 0, rows = 0;
+        let start = null, exit = null;
+        let items = [];                     // { x, y, got }
+        let keysOnMap = [];                 // { x, y, colour, got }
+        let keysHeld = {};
+        let holes = {};                     // tunnel holes by pair number: { 1: [{x, y}, {x, y}] }
+        let puff = null;                    // the little swirl when you go through a tunnel
+        let animals = [];
+        let player = null;
+        let elapsed = 0;                    // seconds played (for the timer)
+        let timeLimit = 0;
+        let started = false;                // the timer starts with the first step
+        let safeUntil = 0;                  // a moment after a bump when animals can't bump you again
+        let clockMs = 0;                    // game time for animations
+        let tile = 32;
+        let staticLayer = null;
+        let toastTimer = null;
+        let heldDirs = [];                  // arrow keys / buttons being held, newest last
+        let queuedDir = null;               // a tap or swipe waiting to happen
+
+        function startLevel(i) {
+            levelIndex = i;
+            const level = LEVELS[i];
+            rows = level.map.length;
+            cols = level.map[0].length;
+            grid = [];
+            items = [];
+            keysOnMap = [];
+            keysHeld = {};
+            holes = {};
+            puff = null;
+            animals = [];
+            palette = level.winter ? PALETTES.winter : level.wild ? PALETTES.autumn : PALETTES.green;
+            level.map.forEach(function (line, y) {
+                grid.push([]);
+                for (let x = 0; x < cols; x++) {
+                    const ch = line[x];
+                    let cell = '.';
+                    if (ch === '#') cell = '#';
+                    else if (ch === 'E') { cell = 'E'; exit = { x: x, y: y }; }
+                    else if (isGate(ch)) cell = ch;
+                    else if (ch === '~') cell = '~';
+                    else if (ch >= '1' && ch <= '9') { cell = ch; (holes[ch] = holes[ch] || []).push({ x: x, y: y }); }
+                    else if (ch === 'S') start = { x: x, y: y };
+                    else if (ch === '*') items.push({ x: x, y: y, got: false });
+                    else if ('abc'.indexOf(ch) >= 0) keysOnMap.push({ x: x, y: y, colour: ch, got: false });
+                    else if ('hjzys'.indexOf(ch) >= 0) animals.push({ kind: ch, x: x, y: y });
+                    grid[y].push(cell);
+                }
+            });
+            animals = animals.map(function (a) { return a.kind === 's' ? makeSnail(a) : makeAnimal(a); });
+            /* animals are quicker in the Wild Garden, and quicker still in the snow */
+            const speed = level.winter ? 0.65 : level.wild ? 0.8 : 1;
+            animals.forEach(function (a) { a.stepMs *= speed; a.winter = !!level.winter; });
+            player = { x: start.x, y: start.y, fromX: start.x, fromY: start.y, progress: 1, facing: 1 };
+            elapsed = 0;
+            started = false;
+            safeUntil = 0;
+            heldDirs = [];
+            queuedDir = null;
+            timeLimit = level.timer ? computeTimeLimit(level) : 0;
+
+            document.getElementById('menu').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            hideToast();
+            layout();
+            showIntro();
+            renderHud();
+        }
+
+        /* an animal walks back and forth along its straight path */
+        function makeAnimal(a) {
+            const across = a.kind === 'h' || a.kind === 'z';
+            const dx = across ? 1 : 0, dy = across ? 0 : 1;
+            const free = function (x, y) {
+                return y >= 0 && y < rows && x >= 0 && x < cols && grid[y][x] === '.' &&
+                    !(x === start.x && y === start.y);
+            };
+            let x0 = a.x, y0 = a.y;
+            while (free(x0 - dx, y0 - dy)) { x0 -= dx; y0 -= dy; }
+            const path = [];
+            let x = x0, y = y0;
+            while (free(x, y)) { path.push({ x: x, y: y }); x += dx; y += dy; }
+            const bee = a.kind === 'z' || a.kind === 'y';
+            return {
+                bee: bee, path: path, index: path.findIndex(function (p) { return p.x === a.x && p.y === a.y; }),
+                step: 1, progress: 0, stepMs: bee ? 330 : 560, facing: 1
+            };
+        }
+
+        function isGate(cell) {
+            return cell === 'A' || cell === 'B' || cell === 'C';
+        }
+
+        /* a snail wanders slowly around its own patch: everywhere up to 2 steps from home
+           (plain path only, never onto things to collect) */
+        function makeSnail(a) {
+            const patch = {};
+            const busy = function (x, y) {
+                return items.some(function (i) { return i.x === x && i.y === y; }) ||
+                    keysOnMap.some(function (k) { return k.x === x && k.y === y; });
+            };
+            patch[a.x + ',' + a.y] = 0;
+            const queue = [{ x: a.x, y: a.y }];
+            while (queue.length) {
+                const p = queue.shift();
+                const d = patch[p.x + ',' + p.y];
+                if (d === 2) continue;
+                Object.keys(DIRS).forEach(function (k) {
+                    const x = p.x + DIRS[k][0], y = p.y + DIRS[k][1];
+                    if (y < 0 || y >= rows || x < 0 || x >= cols || grid[y][x] !== '.' || busy(x, y) ||
+                        (x === start.x && y === start.y) || (x + ',' + y) in patch) return;
+                    patch[x + ',' + y] = d + 1;
+                    queue.push({ x: x, y: y });
+                });
+            }
+            const snail = { snail: true, patch: patch, at: { x: a.x, y: a.y }, prev: null, next: null,
+                            progress: 0, stepMs: 1000, facing: 1 };
+            snail.next = snailNext(snail);
+            return snail;
+        }
+
+        /* pick the snail's next tile: any neighbour in its patch, but not straight back if it can help it */
+        function snailNext(snail) {
+            const options = Object.keys(DIRS).map(function (k) {
+                return { x: snail.at.x + DIRS[k][0], y: snail.at.y + DIRS[k][1] };
+            }).filter(function (p) { return (p.x + ',' + p.y) in snail.patch; });
+            if (!options.length) return snail.at;
+            const forward = options.filter(function (p) { return !snail.prev || p.x !== snail.prev.x || p.y !== snail.prev.y; });
+            const pick = forward.length ? forward : options;
+            return pick[Math.floor(Math.random() * pick.length)];
+        }
+
+        function animalSpot(a) {
+            if (a.snail) {
+                return {
+                    x: a.at.x + (a.next.x - a.at.x) * a.progress, y: a.at.y + (a.next.y - a.at.y) * a.progress,
+                    cell: a.progress < 0.5 ? a.at : a.next
+                };
+            }
+            const from = a.path[a.index];
+            const to = a.path[a.index + a.step] || from;
+            return {
+                x: from.x + (to.x - from.x) * a.progress, y: from.y + (to.y - from.y) * a.progress,
+                cell: a.progress < 0.5 ? from : to
+            };
+        }
+
+        /* enough time to visit everything along a sensible route, with room to spare */
+        function computeTimeLimit(level) {
+            const goals = items.map(function (i) { return { x: i.x, y: i.y }; })
+                .concat(keysOnMap.map(function (k) { return { x: k.x, y: k.y }; }));
+            let at = start, steps = 0;
+            while (goals.length) {
+                const dist = distances(at);
+                goals.sort(function (p, q) { return dist[p.y][p.x] - dist[q.y][q.x]; });
+                steps += dist[goals[0].y][goals[0].x];
+                at = goals.shift();
+            }
+            steps += distances(at)[exit.y][exit.x];
+            /* the Wild Garden gives less spare time, the Snowy Garden even less */
+            const perStep = level.winter ? (level.night ? 0.31 : 0.24)
+                : level.wild ? (level.night ? 0.36 : 0.27) : (level.night ? 0.42 : 0.32);
+            return Math.ceil((steps * perStep + (level.winter ? 5 : level.wild ? 10 : 15)) / 5) * 5;
+        }
+
+        /* the other hole of a tunnel pair, or null if (x, y) isn't a hole */
+        function otherHole(x, y) {
+            const pair = holes[grid[y] && grid[y][x]];
+            if (!pair) return null;
+            return pair[0].x === x && pair[0].y === y ? pair[1] : pair[0];
+        }
+
+        /* where one press of an arrow takes you from p, and how many tiles that walks over:
+           a tunnel hole sends you to its partner, and on ice you slide until the next tile
+           is blocked. passable(x, y) says which tiles can be entered. */
+        function moveFrom(p, dirName, passable) {
+            const d = DIRS[dirName];
+            let x = p.x + d[0], y = p.y + d[1], cost = 1;
+            if (!passable(x, y)) return null;
+            for (;;) {
+                const other = otherHole(x, y);
+                if (other) return { x: other.x, y: other.y, cost: cost };
+                if (grid[y][x] !== '~' || !passable(x + d[0], y + d[1])) return { x: x, y: y, cost: cost };
+                x += d[0]; y += d[1]; cost++;
+            }
+        }
+
+        /* how many tiles from one place to every other (treating gates as open) */
+        function distances(from) {
+            const d = grid.map(function (row) { return row.map(function () { return Infinity; }); });
+            const open = function (x, y) { return y >= 0 && y < rows && x >= 0 && x < cols && grid[y][x] !== '#'; };
+            d[from.y][from.x] = 0;
+            let todo = [from];
+            while (todo.length) {
+                /* take the closest one still waiting */
+                let best = 0;
+                for (let i = 1; i < todo.length; i++) if (d[todo[i].y][todo[i].x] < d[todo[best].y][todo[best].x]) best = i;
+                const p = todo.splice(best, 1)[0];
+                Object.keys(DIRS).forEach(function (k) {
+                    const to = moveFrom(p, k, open);
+                    if (!to || d[p.y][p.x] + to.cost >= d[to.y][to.x]) return;
+                    d[to.y][to.x] = d[p.y][p.x] + to.cost;
+                    todo.push(to);
+                });
+            }
+            return d;
+        }
+
+        /* ---------- the intro and result cards ---------- */
+        function showIntro() {
+            state = 'intro';
+            const c = CHARACTERS[character];
+            const level = LEVELS[levelIndex];
+            const n = items.length;
+            let mission = currentLang === 'en'
+                ? 'Mission: collect all ' + n + ' ' + c.items.en + ' ' + c.emoji + ' and find the garden gate!'
+                : '미션: ' + c.emoji + ' ' + c.items.ko + ' ' + n + '개를 모두 모으고 정원 문을 찾아요!';
+            if (level.timer) {
+                mission += t(' You have ' + formatTime(timeLimit) + '.', ' (제한 시간 ' + formatTime(timeLimit) + ')');
+            }
+            showOverlay(
+                '<h2>' + t('Level ', '레벨 ') + (levelIndex + 1) + '</h2>' +
+                '<p class="mission">' + mission + '</p>' +
+                '<p class="tip">' + TIPS[levelIndex][currentLang] + '</p>' +
+                '<p>' + t('⭐⭐⭐ everything · ⭐⭐ at least half · ⭐ just the gate',
+                          '⭐⭐⭐ 전부 · ⭐⭐ 절반 이상 · ⭐ 문만 통과') + '</p>' +
+                '<div class="overlay-buttons"><button class="go-btn" onclick="beginPlay()">' +
+                t('Start! ▶', '시작! ▶') + '</button></div>');
+        }
+
+        function beginPlay() {
+            hideOverlay();
+            state = 'play';
+        }
+
+        function finishLevel() {
+            state = 'won';
+            const got = items.filter(function (i) { return i.got; }).length;
+            const stars = got === items.length ? 3 : got >= items.length / 2 ? 2 : 1;
+            const before = bestStars[levelIndex] || 0;
+            if (stars > before) {
+                bestStars[levelIndex] = stars;
+                localStorage.setItem('mazeStars', JSON.stringify(bestStars));
+            }
+            SOUNDS.win();
+            const c = CHARACTERS[character];
+            let starHtml = '';
+            for (let k = 0; k < 3; k++) starHtml += '<span class="' + (k < stars ? 'star-on' : 'star-off') + '">★</span>';
+            const message = stars === 3 ? t('Perfect! You found everything! 🎉', '완벽해요! 전부 찾았어요! 🎉')
+                : stars === 2 ? t('Well done! Can you find them all next time?', '잘했어요! 다음엔 전부 찾을 수 있을까요?')
+                : t('You made it out! Try again to collect more.', '탈출 성공! 다시 해서 더 모아 보세요.');
+            const last = levelIndex === LEVELS.length - 1;
+            const opens = GARDENS.find(function (g) { return g.first === levelIndex + 1; });
+            showOverlay(
+                '<h2>' + (last ? t('🏆 You finished every maze!', '🏆 모든 미로를 다 깼어요!') : t('You escaped!', '탈출했어요!')) + '</h2>' +
+                (opens ? '<p class="tip">' + opens.icon + ' ' + t('The ' + opens.name.en + ' is open! 10 harder mazes are waiting.',
+                                                                 opens.name.ko + '이 열렸어요! 더 어려운 미로 10개가 기다려요.') + '</p>' : '') +
+                '<div class="big-stars">' + starHtml + '</div>' +
+                '<p>' + (currentLang === 'en'
+                    ? 'You collected ' + got + ' of ' + items.length + ' ' + c.items.en + '.'
+                    : c.items.ko + ' ' + items.length + '개 중 ' + got + '개를 모았어요.') + '</p>' +
+                '<p><b>' + message + '</b></p>' +
+                '<div class="overlay-buttons">' +
+                (last ? '' : '<button class="go-btn" onclick="startLevel(levelIndex + 1)">' + t('Next level ▶', '다음 레벨 ▶') + '</button>') +
+                '<button onclick="startLevel(levelIndex)">' + t('Play again', '다시 하기') + '</button>' +
+                '<button class="soft-btn" onclick="showMenu()">' + t('Levels', '레벨 목록') + '</button></div>');
+        }
+
+        function timeUp() {
+            state = 'lost';
+            SOUNDS.lose();
+            showOverlay(
+                '<h2>' + t("⏱️ Time's up!", '⏱️ 시간이 끝났어요!') + '</h2>' +
+                '<p>' + t('So close! Try again, and plan your route through the hedges.',
+                          '아까워요! 다시 해 보세요. 길을 미리 생각해 두면 좋아요.') + '</p>' +
+                '<div class="overlay-buttons"><button class="go-btn" onclick="startLevel(levelIndex)">' +
+                t('Try again', '다시 하기') + '</button><button class="soft-btn" onclick="showMenu()">' +
+                t('Levels', '레벨 목록') + '</button></div>');
+        }
+
+        function showOverlay(html) {
+            document.getElementById('overlay-card').innerHTML = html;
+            document.getElementById('overlay').classList.remove('hidden');
+        }
+
+        function hideOverlay() {
+            document.getElementById('overlay').classList.add('hidden');
+        }
+
+        function toast(text, good) {
+            const el = document.getElementById('toast');
+            el.textContent = text;
+            el.classList.toggle('good', !!good);
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(hideToast, 1600);
+        }
+
+        function hideToast() {
+            document.getElementById('toast').classList.add('hidden');
+        }
+
+        /* ---------- moving ---------- */
+        function canEnter(x, y) {
+            if (y < 0 || y >= rows || x < 0 || x >= cols) return false;
+            const cell = grid[y][x];
+            if (cell === '#') return false;
+            if (isGate(cell)) return !!keysHeld[cell.toLowerCase()];
+            return true;
+        }
+
+        function tryMove(dirName, sliding) {
+            const d = DIRS[dirName];
+            const x = player.x + d[0], y = player.y + d[1];
+            const cell = grid[y] && grid[y][x];
+            if (isGate(cell) && !keysHeld[cell.toLowerCase()]) {
+                const colour = KEY_COLOURS[cell.toLowerCase()].name;
+                toast(t('🔒 Locked! Find the ' + colour.en + ' key.', '🔒 잠겨 있어요! ' + colour.ko + ' 열쇠를 찾으세요.'));
+                SOUNDS.locked();
+                return false;
+            }
+            if (!canEnter(x, y)) return false;
+            if (d[0]) player.facing = d[0];
+            player.fromX = player.x;
+            player.fromY = player.y;
+            player.x = x;
+            player.y = y;
+            player.progress = 0;
+            player.dir = dirName;
+            player.sliding = !!sliding;
+            started = true;
+            player.tunnelled = false;
+            /* walking into a gate with its key opens it for good */
+            if (isGate(cell)) {
+                grid[y][x] = '.';
+                drawStatic();
+                SOUNDS.gate();
+                toast(t('🔓 The gate is open!', '🔓 문이 열렸어요!'), true);
+            }
+            return true;
+        }
+
+        /* things that happen when you arrive on a tile */
+        function arrive() {
+            items.forEach(function (item) {
+                if (!item.got && item.x === player.x && item.y === player.y) {
+                    item.got = true;
+                    SOUNDS.item();
+                    renderHud();
+                }
+            });
+            keysOnMap.forEach(function (k) {
+                if (!k.got && k.x === player.x && k.y === player.y) {
+                    k.got = true;
+                    keysHeld[k.colour] = true;
+                    SOUNDS.key();
+                    const colour = KEY_COLOURS[k.colour].name;
+                    toast(t('🗝️ You found the ' + colour.en + ' key!', '🗝️ ' + colour.ko + ' 열쇠를 찾았어요!'), true);
+                    renderHud();
+                }
+            });
+            /* a tunnel hole: pop out of the other one (once: step off and back on to go again) */
+            const other = otherHole(player.x, player.y);
+            if (other && !player.tunnelled) {
+                puff = { from: { x: player.x, y: player.y }, to: other, at: clockMs };
+                player.x = player.fromX = other.x;
+                player.y = player.fromY = other.y;
+                player.progress = 1;
+                player.tunnelled = true;
+                SOUNDS.tunnel();
+            }
+            if (player.x === exit.x && player.y === exit.y) { finishLevel(); return; }
+            /* ice: keep sliding the same way until something is in the way */
+            if (grid[player.y][player.x] === '~') {
+                const d = DIRS[player.dir];
+                if (canEnter(player.x + d[0], player.y + d[1])) tryMove(player.dir, true);
+                else player.sliding = false;
+            } else {
+                player.sliding = false;
+            }
+        }
+
+        function bump(animal) {
+            SOUNDS.bump();
+            if (animal.winter && !animal.snail) {
+                toast(animal.bee ? t('Tweet! The robin chased you back to the start!', '짹짹! 울새가 처음 자리로 쫓아냈어요!')
+                                 : t('Oof! The penguin bumped you back to the start!', '쿵! 펭귄이 처음 자리로 밀어냈어요!'));
+            } else
+            toast(animal.bee ? t('Bzzz! The bee chased you back to the start!', '윙윙! 벌이 처음 자리로 쫓아냈어요!')
+                : animal.snail ? t('Eww, slimy! Back to the start!', '으, 미끌미끌! 처음 자리로 돌아가요!')
+                : t('Ouch, prickly! Back to the start!', '아야, 따가워! 처음 자리로 돌아가요!'));
+            player.x = player.fromX = start.x;
+            player.y = player.fromY = start.y;
+            player.progress = 1;
+            player.tunnelled = false;
+            player.sliding = false;
+            queuedDir = null;
+            safeUntil = clockMs + 1200;
+        }
+
+        /* ---------- the game loop ---------- */
+        let lastFrame = 0;
+
+        function frame(now) {
+            const dt = Math.min(now - (lastFrame || now), 100);   // a hidden tab pauses the game
+            lastFrame = now;
+            update(dt);
+            draw();
+            requestAnimationFrame(frame);
+        }
+
+        function update(dt) {
+            if (state !== 'play') return;
+            clockMs += dt;
+
+            /* the player: finish the current step, then take the next one */
+            if (player.progress < 1) {
+                player.progress = Math.min(1, player.progress + dt / (player.sliding ? SLIDE_MS : STEP_MS));
+                if (player.progress >= 1) arrive();
+            }
+            if (state === 'play' && player.progress >= 1) {
+                const dir = queuedDir || heldDirs[heldDirs.length - 1];
+                queuedDir = null;
+                if (dir) tryMove(dir);
+            }
+
+            /* the animals */
+            animals.forEach(function (a) {
+                if (a.snail) {
+                    a.progress += dt / a.stepMs;
+                    while (a.progress >= 1) {
+                        a.progress -= 1;
+                        a.prev = a.at;
+                        a.at = a.next;
+                        a.next = snailNext(a);
+                    }
+                    if (a.next.x !== a.at.x) a.facing = a.next.x > a.at.x ? 1 : -1;
+                    return;
+                }
+                if (a.path.length < 2) return;
+                a.progress += dt / a.stepMs;
+                while (a.progress >= 1) {
+                    a.progress -= 1;
+                    a.index += a.step;
+                    if (!a.path[a.index + a.step]) a.step = -a.step;
+                }
+                const next = a.path[a.index + a.step];
+                if (next.x !== a.path[a.index].x) a.facing = next.x > a.path[a.index].x ? 1 : -1;
+            });
+
+            /* bumping into an animal */
+            if (state === 'play' && clockMs > safeUntil) {
+                const here = player.progress < 0.5 ? { x: player.fromX, y: player.fromY } : player;
+                animals.forEach(function (a) {
+                    if (state !== 'play' || clockMs <= safeUntil) return;
+                    const spot = animalSpot(a).cell;
+                    if (spot.x === here.x && spot.y === here.y) bump(a);
+                });
+            }
+
+            /* the timer */
+            if (state === 'play' && started) {
+                elapsed += dt / 1000;
+                if (timeLimit && elapsed >= timeLimit) timeUp();
+                renderTimer();
+            }
+        }
+
+        /* ---------- drawing the maze ---------- */
+        function layout() {
+            const dpr = window.devicePixelRatio || 1;
+            const maxW = Math.min(window.innerWidth - 32, 980);
+            const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+            const maxH = Math.max(240, window.innerHeight - (coarse ? 330 : 210));
+            tile = Math.max(8, Math.min(44, Math.floor(Math.min(maxW / cols, maxH / rows))));
+            const canvas = document.getElementById('board');
+            canvas.width = cols * tile * dpr;
+            canvas.height = rows * tile * dpr;
+            canvas.style.width = cols * tile + 'px';
+            canvas.style.height = rows * tile + 'px';
+            drawStatic();
+        }
+
+        /* the hedges and paths don't move, so they are drawn once */
+        function drawStatic() {
+            const dpr = window.devicePixelRatio || 1;
+            staticLayer = document.createElement('canvas');
+            staticLayer.width = cols * tile * dpr;
+            staticLayer.height = rows * tile * dpr;
+            const ctx = staticLayer.getContext('2d');
+            ctx.scale(dpr, dpr);
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (grid[y][x] === '~') drawIce(ctx, x, y, tile);
+                    else if (grid[y][x] !== '#') drawPath(ctx, x, y, tile);
+                }
+            }
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (grid[y][x] === '#') drawHedge(ctx, x, y, tile);
+                }
+            }
+            Object.keys(holes).forEach(function (n) {
+                holes[n].forEach(function (h) {
+                    drawHole(ctx, h.x * tile + tile / 2, h.y * tile + tile / 2, tile, TUNNEL_COLOURS[n]);
+                });
+            });
+            drawExit(ctx, exit.x * tile + tile / 2, exit.y * tile + tile / 2, tile);
+        }
+
+        function draw() {
+            if (state === 'menu' || !staticLayer) return;
+            const canvas = document.getElementById('board');
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const s = tile;
+            const time = clockMs / 1000;
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.drawImage(staticLayer, 0, 0);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const centre = function (v) { return v * s + s / 2; };
+
+            /* locked gates */
+            for (let y = 0; y < rows; y++) {
+                for (let x = 0; x < cols; x++) {
+                    if (isGate(grid[y][x])) drawGate(ctx, centre(x), centre(y), s, grid[y][x].toLowerCase());
+                }
+            }
+            /* things to collect, bobbing gently */
+            items.forEach(function (item, i) {
+                if (item.got) return;
+                const bob = Math.sin(time * 3 + i) * s * 0.05;
+                ellipse(ctx, centre(item.x), centre(item.y) + s * 0.3, s * 0.2, s * 0.06, 0, 'rgba(0,0,0,0.1)');
+                DRAW_ITEM[character](ctx, centre(item.x), centre(item.y) + bob, s * 0.95);
+            });
+            keysOnMap.forEach(function (k) {
+                if (!k.got) drawKey(ctx, centre(k.x), centre(k.y) + Math.sin(time * 3) * s * 0.04, s * 0.9, k.colour);
+            });
+            /* animals */
+            animals.forEach(function (a) {
+                const p = animalSpot(a);
+                if (a.snail) drawSnail(ctx, centre(p.x), centre(p.y), s * 0.9, a.facing, time, a.winter);
+                else if (a.bee && a.winter) drawRobin(ctx, centre(p.x), centre(p.y) + Math.sin(time * 6) * s * 0.06, s, time, a.facing);
+                else if (a.bee) drawBee(ctx, centre(p.x), centre(p.y) + Math.sin(time * 6) * s * 0.06, s, time);
+                else if (a.winter) drawPenguin(ctx, centre(p.x), centre(p.y), s * 0.95, a.facing, time);
+                else drawHedgehog(ctx, centre(p.x), centre(p.y), s * 0.9, a.facing);
+            });
+            /* a swirl at both ends of a tunnel you just went through */
+            if (puff && clockMs - puff.at < 450) {
+                const k = (clockMs - puff.at) / 450;
+                [puff.from, puff.to].forEach(function (p) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255,' + (1 - k) + ')';
+                    ctx.lineWidth = Math.max(1, s * 0.06);
+                    ctx.beginPath();
+                    ctx.arc(centre(p.x), centre(p.y), s * (0.2 + 0.5 * k), 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+            }
+            /* the player, with a little hop on each step (and blinking just after a bump) */
+            const px = player.fromX + (player.x - player.fromX) * player.progress;
+            const py = player.fromY + (player.y - player.fromY) * player.progress;
+            const hop = player.sliding ? 0 : Math.sin(player.progress * Math.PI) * s * 0.12;
+            const blink = clockMs < safeUntil && Math.floor(clockMs / 120) % 2;
+            if (!blink) {
+                ellipse(ctx, centre(px), centre(py) + s * 0.36, s * 0.24, s * 0.07, 0, 'rgba(0,0,0,0.15)');
+                DRAW_CHARACTER[character](ctx, centre(px), centre(py) - hop, s * 1.05);
+            }
+
+            /* autumn leaves drifting down over the Wild Garden */
+            if (LEVELS[levelIndex].wild) {
+                const count = Math.round(cols * rows / 40);
+                for (let i = 0; i < count; i++) {
+                    const fall = (time * (0.5 + 0.4 * noise(i, 1, 3)) + noise(i, 2, 3) * (rows + 2)) % (rows + 2) - 1;
+                    const sway = Math.sin(time * (1 + noise(i, 3, 3)) + i) * 0.6;
+                    drawLeaf(ctx, (noise(i, 4, 3) * cols + sway) * s, fall * s, s * 0.7, time * (1 + noise(i, 5, 3)) + i,
+                             ['#d9692c', '#e8a23a', '#b5461c'][i % 3]);
+                }
+            }
+
+            /* snow falling over the Snowy Garden */
+            if (LEVELS[levelIndex].winter) {
+                const count = Math.round(cols * rows / 12);
+                for (let i = 0; i < count; i++) {
+                    const fall = (time * (0.6 + 0.5 * noise(i, 1, 4)) + noise(i, 2, 4) * (rows + 2)) % (rows + 2) - 1;
+                    const sway = Math.sin(time * (0.8 + noise(i, 3, 4)) + i) * 0.4;
+                    circle(ctx, (noise(i, 4, 4) * cols + sway) * s, fall * s, s * (0.04 + 0.05 * noise(i, 5, 4)),
+                           'rgba(255, 255, 255, 0.9)');
+                }
+            }
+
+            /* night: darkness everywhere except around your lantern (smaller in a snowy night) */
+            if (LEVELS[levelIndex].night) {
+                ctx.save();
+                const winter = LEVELS[levelIndex].winter;
+                const dark = ctx.createRadialGradient(centre(px), centre(py), s * (winter ? 1.0 : 1.2), centre(px), centre(py), s * (winter ? 2.8 : 3.4));
+                dark.addColorStop(0, 'rgba(12, 20, 40, 0)');
+                dark.addColorStop(1, 'rgba(12, 20, 40, 0.94)');
+                ctx.fillStyle = dark;
+                ctx.fillRect(0, 0, cols * s, rows * s);
+                ctx.restore();
+                /* faraway things still twinkle a little, and the gate has a lamp */
+                items.concat(keysOnMap).forEach(function (thing, i) {
+                    if (thing.got) return;
+                    const glow = 0.25 + 0.25 * Math.sin(time * 4 + i * 1.7);
+                    circle(ctx, centre(thing.x), centre(thing.y), s * 0.08, 'rgba(255, 240, 180,' + glow + ')');
+                });
+                /* tunnel holes glow faintly in their colours */
+                Object.keys(holes).forEach(function (n) {
+                    holes[n].forEach(function (h) {
+                        ctx.globalAlpha = 0.35 + 0.15 * Math.sin(time * 3);
+                        circle(ctx, centre(h.x), centre(h.y), s * 0.14, TUNNEL_COLOURS[n]);
+                        ctx.globalAlpha = 1;
+                    });
+                });
+                const lamp = ctx.createRadialGradient(centre(exit.x), centre(exit.y), 0, centre(exit.x), centre(exit.y), s * 0.9);
+                lamp.addColorStop(0, 'rgba(255, 220, 120, 0.7)');
+                lamp.addColorStop(1, 'rgba(255, 220, 120, 0)');
+                ctx.fillStyle = lamp;
+                ctx.fillRect(centre(exit.x) - s, centre(exit.y) - s, s * 2, s * 2);
+            }
+        }
+
+        /* ---------- the top bar ---------- */
+        function formatTime(sec) {
+            sec = Math.max(0, Math.ceil(sec));
+            return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+        }
+
+        function renderTimer() {
+            const chip = document.getElementById('timer-chip');
+            chip.classList.toggle('hidden', !timeLimit);
+            if (!timeLimit) return;
+            const left = timeLimit - elapsed;
+            chip.textContent = '⏱️ ' + formatTime(left);
+            chip.classList.toggle('low', left <= 10);
+        }
+
+        function renderHud() {
+            if (state === 'menu') return;
+            const c = CHARACTERS[character];
+            document.getElementById('level-chip').textContent = t('Level ', '레벨 ') + (levelIndex + 1);
+            const got = items.filter(function (i) { return i.got; }).length;
+            document.getElementById('items-chip').textContent = c.emoji + ' ' + got + ' / ' + items.length;
+            const keysChip = document.getElementById('keys-chip');
+            keysChip.classList.toggle('hidden', !keysOnMap.length);
+            keysChip.innerHTML = '🗝️' + keysOnMap.map(function (k) {
+                const colour = KEY_COLOURS[k.colour];
+                return '<span class="key-dot" style="background:' + (k.got ? colour.fill : 'transparent') +
+                    ';border-color:' + colour.line + '"></span>';
+            }).join('');
+            renderTimer();
+            document.getElementById('sound-btn').innerHTML = '<i class="bi ' + (soundOn ? 'bi-volume-up-fill' : 'bi-volume-mute-fill') + '"></i>';
+            document.getElementById('restart-btn').innerHTML = '<i class="bi bi-arrow-counterclockwise"></i> ' + t('Restart', '다시 시작');
+            document.getElementById('menu-btn').innerHTML = '<i class="bi bi-grid-3x3-gap-fill"></i> ' + t('Levels', '레벨 목록');
+            document.getElementById('controls-hint').textContent = t(
+                '⌨️ Arrow keys or W A S D to move · R to restart · on a phone, swipe or use the arrows',
+                '⌨️ 방향키나 W A S D로 움직여요 · R은 다시 시작 · 휴대폰은 밀거나 화살표 버튼');
+        }
+
+        /* ---------- controls ---------- */
+        const KEY_DIRS = {
+            ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+            KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right'
+        };
+
+        function pressDir(dir) {
+            if (state === 'intro') beginPlay();
+            if (state !== 'play') return;
+            heldDirs = heldDirs.filter(function (d) { return d !== dir; });
+            heldDirs.push(dir);
+            queuedDir = dir;
+        }
+
+        function releaseDir(dir) {
+            heldDirs = heldDirs.filter(function (d) { return d !== dir; });
+        }
+
+        document.addEventListener('keydown', function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey || state === 'menu') return;
+            const dir = KEY_DIRS[e.code];
+            if (dir) {
+                e.preventDefault();
+                if (!e.repeat) pressDir(dir);
+                return;
+            }
+            if (e.code === 'KeyR') startLevel(levelIndex);
+            if (e.code === 'Enter' || e.code === 'Space') {
+                e.preventDefault();
+                const go = document.querySelector('#overlay:not(.hidden) .go-btn');
+                if (go) go.click();
+            }
+        });
+
+        document.addEventListener('keyup', function (e) {
+            const dir = KEY_DIRS[e.code];
+            if (dir) releaseDir(dir);
+        });
+
+        window.addEventListener('blur', function () { heldDirs = []; });
+
+        /* swiping on the maze */
+        let swipe = null;
+        const wrap = document.getElementById('board-wrap');
+        wrap.addEventListener('pointerdown', function (e) {
+            if (e.target.closest('button')) return;
+            swipe = { x: e.clientX, y: e.clientY };
+        });
+        wrap.addEventListener('pointerup', function (e) {
+            if (!swipe) return;
+            const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+            swipe = null;
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+            const dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+            pressDir(dir);
+            releaseDir(dir);
+        });
+
+        /* the arrow buttons: hold to keep walking */
+        document.querySelectorAll('#dpad button').forEach(function (btn) {
+            const dir = btn.getAttribute('data-dir');
+            btn.addEventListener('pointerdown', function (e) { e.preventDefault(); pressDir(dir); });
+            ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+                btn.addEventListener(ev, function () { releaseDir(dir); });
+            });
+        });
+
+        window.addEventListener('resize', function () {
+            if (state !== 'menu') layout();
+        });
+
+        /* ---------- English / Korean ---------- */
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ko' : 'en';
+            document.getElementById('lang-toggle').textContent =
+                currentLang === 'en' ? '한국어' : 'English';
+
+            document.querySelectorAll('[data-en]').forEach(function (el) {
+                el.textContent = el.getAttribute('data-' + currentLang);
+            });
+            document.title = document.querySelector('title').getAttribute('data-' + currentLang);
+            document.documentElement.lang = currentLang;
+
+            renderMenu();
+            renderHud();
+            if (state === 'intro') showIntro();
+        }
+
+        /* a clicked button keeps focus, and Space or Enter would click it again */
+        document.addEventListener('click', function (e) {
+            const button = e.target.closest('button');
+            if (button) button.blur();
+        });
+
+        /* ---------- start up ---------- */
+        renderMenu();
+        requestAnimationFrame(frame);
+    </script>
+
+</body>
+</html>
